@@ -50,7 +50,7 @@ fun CommentsSheet(
     val visible = song != null && target != null
     val scheme = MiuixTheme.colorScheme
     val scrollState = rememberScrollState()
-    val state = remember { PickerSheetState(PickerSheetPhase.Loading("正在加载评论")) }
+    val state = remember { PickerSheetState(PickerSheetPhase.Loading("Caricamento commenti")) }
     var comments by remember { mutableStateOf<List<SongComment>>(emptyList()) }
     var page by remember { mutableIntStateOf(1) }
     var loading by remember { mutableStateOf(true) }
@@ -61,7 +61,7 @@ fun CommentsSheet(
     LaunchedEffect(key, visible) {
         if (!visible) return@LaunchedEffect
         loading = true
-        state.loading("正在加载评论")
+        state.loading("Caricamento commenti")
         comments = emptyList()
         endReached = false
         page = 1
@@ -70,7 +70,7 @@ fun CommentsSheet(
         page = 2
         endReached = result.endReached || comments.size >= MAX_COMMENTS
         loading = false
-        state.submit(comments, MiuixIcons.Symbol.Messages.toImageVector(), "没有评论")
+        state.submit(comments, MiuixIcons.Symbol.Messages.toImageVector(), "Nessun commento")
         scrollState.scrollTo(0)
     }
 
@@ -97,7 +97,7 @@ fun CommentsSheet(
 
     PickerSheet(
         visible = visible,
-        title = "评论",
+        title = "Commenti",
         onDismiss = onDismiss,
         backdrop = backdrop,
         state = state,

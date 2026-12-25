@@ -90,13 +90,13 @@ internal object SongRecommender {
         }
         seeds.take(SEED_LIMIT).forEach { song ->
             if (keywords.size >= KEYWORD_LIMIT) return@forEach
-            song.artists.firstOrNull { it.isNotBlank() && it != "未知艺术家" }?.let { name ->
+            song.artists.firstOrNull { it.isNotBlank() && it != "Artista sconosciuto" }?.let { name ->
                 addKeyword(name.trim(), ARTIST_RESULT_LIMIT)
             }
         }
         seeds.take(SEED_LIMIT).forEach { song ->
             if (keywords.size >= KEYWORD_LIMIT) return@forEach
-            if (song.album.isNotBlank() && song.album != "未知专辑") {
+            if (song.album.isNotBlank() && song.album != "Album sconosciuto") {
                 addKeyword(song.album.trim(), ALBUM_RESULT_LIMIT)
             }
         }

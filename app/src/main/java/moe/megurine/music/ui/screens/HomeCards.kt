@@ -120,7 +120,7 @@ internal fun RadioModeCard(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "不知道听什么？点击收听 LISTEN.moe 吧",
+                text = "Non sai cosa ascoltare? Prova LISTEN.moe",
                 color = AppColors.RadioCardText.copy(alpha = 0.8f),
                 fontSize = 13.sp,
             )

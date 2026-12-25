@@ -97,7 +97,7 @@ fun ColumnScope.PlaylistSearchScreen(
                         onMore = onMore,
                         onLoadMore = {},
                         loadingMore = false,
-                        emptyText = "无搜索结果",
+                        emptyText = "Nessun risultato",
                         emptyModifier = emptyModifier,
                     )
                 }

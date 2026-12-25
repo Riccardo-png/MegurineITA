@@ -1110,7 +1110,7 @@ object MusicLibrary {
     }
 
     fun createPlaylist(name: String): Playlist {
-        val title = name.trim().ifBlank { "新建歌单" }
+        val title = name.trim().ifBlank { "Nuova playlist" }
         val playlist = Playlist(id = UUID.randomUUID().toString(), name = title)
         val list = _playlists.value + playlist
         setPlaylists(list)

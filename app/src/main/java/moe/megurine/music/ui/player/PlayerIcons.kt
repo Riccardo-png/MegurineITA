@@ -87,9 +87,9 @@ internal fun PlayModeButton(
             label = "playModeIcon",
         ) { target ->
             val description = when (target) {
-                PlayMode.ORDER -> "列表循环"
-                PlayMode.SHUFFLE -> "随机播放"
-                PlayMode.REPEAT_ONE -> "单曲循环"
+                PlayMode.ORDER -> "Ripeti tutto"
+                PlayMode.SHUFFLE -> "Casuale"
+                PlayMode.REPEAT_ONE -> "Ripeti brano"
             }
             if (target == PlayMode.ORDER) {
                 Image(

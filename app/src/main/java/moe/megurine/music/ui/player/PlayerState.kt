@@ -78,8 +78,8 @@ class PlayerState(
         get() {
             val song = playback.song
             return PlayerTrack(
-                title = song?.name ?: "未播放歌曲",
-                artist = song?.artistText ?: "快去邂逅合拍的节奏吧",
+                title = song?.name ?: "Nessun brano in riproduzione",
+                artist = song?.artistText ?: "Trova il ritmo che fa per te",
                 album = song?.albumText ?: "",
                 durationMs = if (playback.durationMs > 0) playback.durationMs else (song?.durationMs ?: 0L),
                 coverUrl = song?.let {

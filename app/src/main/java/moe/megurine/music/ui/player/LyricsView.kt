@@ -571,7 +571,7 @@ fun LyricsView(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "暂无歌词",
+                    text = "Nessun testo",
                     color = LocalPlayerPalette.current.primary.copy(alpha = 0.6f),
                     fontSize = 17.sp,
                     textAlign = TextAlign.Center,

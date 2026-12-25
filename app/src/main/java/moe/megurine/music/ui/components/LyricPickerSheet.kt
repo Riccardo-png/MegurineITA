@@ -140,11 +140,11 @@ fun LyricPickerSheet(
         immersive = true,
         progressiveBlur = true,
         scrollOffset = { activeScrollOffset },
-        title = "选择歌词",
+        title = "Scegli testo",
         startAction = {
             TopBarGlassAction(
                 imageVector = MiuixIcons.Symbol.Close1.toTopBarVector(),
-                description = "关闭",
+                description = "Chiudi",
                 onClick = onDismiss,
                 modifier = Modifier.padding(start = 12.dp),
             )
@@ -153,7 +153,7 @@ fun LyricPickerSheet(
             Box(modifier = Modifier.padding(end = 12.dp)) {
                 TopBarGlassAction(
                     imageVector = MiuixIcons.Symbol.Reset.toTopBarVector(),
-                    description = "重置歌词",
+                    description = "Ripristina testo",
                     enabled = hasOverride && !fetching,
                     onClick = {
                         val target = song
@@ -197,7 +197,7 @@ fun LyricPickerSheet(
             val plugin = plugins.getOrNull(page)
             if (plugin == null) {
                 EmptyHint(
-                    text = "未导入歌词插件，请在设置中导入",
+                    text = "Nessun plugin testi, importalo nelle impostazioni",
                     icon = MiuixIcons.Symbol.NotesFill.toImageVector(),
                     centered = true,
                     modifier = Modifier.fillMaxWidth().height(boxHeight),
@@ -279,12 +279,12 @@ private fun LyricPluginPage(
     Box(modifier = Modifier.fillMaxWidth().height(boxHeight)) {
         when {
             loading -> RefreshIndicator(
-                text = "正在加载歌词",
+                text = "Caricamento testo",
                 modifier = Modifier.align(Alignment.Center),
             )
             items.isEmpty() -> PickerFade(reveal) {
                 EmptyHint(
-                    text = "无搜索结果",
+                    text = "Nessun risultato",
                     icon = MiuixIcons.Symbol.NotesFill.toImageVector(),
                     centered = true,
                     modifier = Modifier.fillMaxWidth().height(boxHeight),

@@ -61,10 +61,10 @@ object LyricoPlatforms {
 
     private val LABELS = mapOf(
         QQ to "QQ",
-        NETEASE to "网易",
-        KUGOU to "酷狗",
-        KUWO to "酷我",
-        QISHUI to "汽水",
+        NETEASE to "NetEase",
+        KUGOU to "KuGou",
+        KUWO to "Kuwo",
+        QISHUI to "Qishui",
         APPLE to "Apple Music",
     )
 

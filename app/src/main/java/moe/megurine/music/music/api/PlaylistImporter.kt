@@ -35,26 +35,26 @@ object PlaylistImporter {
         onProgress: ((done: Int, total: Int) -> Unit)? = null,
     ): PlaylistImportResult {
         val trimmed = text.trim().trimStart('\uFEFF')
-        if (trimmed.isBlank()) throw IllegalArgumentException("文件内容为空")
+        if (trimmed.isBlank()) throw IllegalArgumentException("Il file è vuoto")
 
         val obj = runCatching { JSONObject(trimmed) }.getOrNull()
         if (obj != null) {
-            val name = obj.optString("name").ifBlank { obj.optString("title") }.ifBlank { "添加歌单" }
+            val name = obj.optString("name").ifBlank { obj.optString("title") }.ifBlank { "Aggiungi playlist" }
             val arr = obj.optJSONArray("songs") ?: obj.optJSONArray("tracks")
-                ?: throw IllegalArgumentException("JSON 中没有找到歌曲列表")
+                ?: throw IllegalArgumentException("Nessun elenco di brani nel JSON")
             return collect(name, arr, onProgress)
         }
 
         val arr = runCatching { JSONArray(trimmed) }.getOrNull()
-            ?: throw IllegalArgumentException("无法识别的 JSON 格式")
+            ?: throw IllegalArgumentException("Formato JSON non riconosciuto")
 
         val first = arr.optJSONObject(0)
         if (first != null && (first.has("songs") || first.has("tracks"))) {
-            val name = first.optString("name").ifBlank { "添加歌单" }
+            val name = first.optString("name").ifBlank { "Aggiungi playlist" }
             val nested = first.optJSONArray("songs") ?: first.optJSONArray("tracks")
             return collect(name, nested, onProgress)
         }
-        return collect("添加歌单", arr, onProgress)
+        return collect("Aggiungi playlist", arr, onProgress)
     }
 
     private suspend fun collect(
@@ -62,7 +62,7 @@ object PlaylistImporter {
         arr: JSONArray?,
         onProgress: ((Int, Int) -> Unit)?,
     ): PlaylistImportResult {
-        if (arr == null || arr.length() == 0) throw IllegalArgumentException("没有可导入的歌曲")
+        if (arr == null || arr.length() == 0) throw IllegalArgumentException("Nessun brano da importare")
         val direct = ArrayList<Song>()
         val refs = ArrayList<TrackRef>()
         for (i in 0 until arr.length()) {

@@ -50,9 +50,9 @@ internal fun CreatePlaylistDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
     backdrop: Backdrop? = null,
-    title: String = "新建歌单",
+    title: String = "Nuova playlist",
     initialName: String = "",
-    confirmText: String = "创建",
+    confirmText: String = "Crea",
 ) {
     var name by remember { mutableStateOf("") }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -91,7 +91,7 @@ internal fun CreatePlaylistDialog(
             DialogTextField(
                 value = name,
                 onValueChange = { name = it },
-                hint = "歌单名称",
+                hint = "Nome della playlist",
                 textStyle = TextStyle(
                     fontSize = 16.sp,
                     color = MiuixTheme.colorScheme.onSurface,
@@ -112,7 +112,7 @@ internal fun CreatePlaylistDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text("取消", style = MiuixTheme.textStyles.button)
+                    Text("Annulla", style = MiuixTheme.textStyles.button)
                 }
                 TextButton(
                     text = confirmText,

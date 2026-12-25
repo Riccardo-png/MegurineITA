@@ -233,10 +233,10 @@ internal fun BottomNavigation(
     }
     val allItems = remember(tabIcons) {
         listOf(
-            GlassNavigationItem(icon = tabIcons[0], label = "首页".unbreakableLabel(), contentDescription = "首页"),
-            GlassNavigationItem(icon = tabIcons[1], label = "榜单".unbreakableLabel(), contentDescription = "榜单"),
-            GlassNavigationItem(icon = tabIcons[2], label = "曲库".unbreakableLabel(), contentDescription = "曲库"),
-            GlassNavigationItem(icon = tabIcons[3], label = "我的".unbreakableLabel(), contentDescription = "我的"),
+            GlassNavigationItem(icon = tabIcons[0], label = "Home".unbreakableLabel(), contentDescription = "Home"),
+            GlassNavigationItem(icon = tabIcons[1], label = "Classifiche".unbreakableLabel(), contentDescription = "Classifiche"),
+            GlassNavigationItem(icon = tabIcons[2], label = "Libreria".unbreakableLabel(), contentDescription = "Libreria"),
+            GlassNavigationItem(icon = tabIcons[3], label = "Profilo".unbreakableLabel(), contentDescription = "Profilo"),
         )
     }
     val currentIndex = selectedTab.coerceIn(allItems.indices)
@@ -370,18 +370,18 @@ internal fun NavigationRail(
 ) {
     val tabs = remember {
         listOf(
-            MiuixIcons.Symbol.Recording.toImageVector() to "首页",
-            MiuixIcons.Symbol.InsuranceFinance.toImageVector() to "榜单",
-            MiuixIcons.Symbol.MultiSplitScreen.toImageVector() to "曲库",
-            MiuixIcons.Symbol.AccountsSync.toImageVector() to "我的",
-            MiuixIcons.Symbol.AppSettings.toImageVector() to "设置",
-            MiuixIcons.Symbol.Search.toImageVector(SymbolWeights.Medium) to "搜索",
+            MiuixIcons.Symbol.Recording.toImageVector() to "Home",
+            MiuixIcons.Symbol.InsuranceFinance.toImageVector() to "Classifiche",
+            MiuixIcons.Symbol.MultiSplitScreen.toImageVector() to "Libreria",
+            MiuixIcons.Symbol.AccountsSync.toImageVector() to "Profilo",
+            MiuixIcons.Symbol.AppSettings.toImageVector() to "Impostazioni",
+            MiuixIcons.Symbol.Search.toImageVector(SymbolWeights.Medium) to "Cerca",
         )
     }
     val secondary = remember {
         listOf(
-            MiuixIcons.Symbol.FavoritesFill.toImageVector() to "收藏",
-            MiuixIcons.Symbol.Item.toImageVector() to "歌单",
+            MiuixIcons.Symbol.FavoritesFill.toImageVector() to "Preferiti",
+            MiuixIcons.Symbol.Item.toImageVector() to "Playlist",
         )
     }
     val items = remember(tabs) {

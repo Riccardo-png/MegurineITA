@@ -154,7 +154,7 @@ object PlaybackController {
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            _state.update { it.copy(error = error.message ?: "播放失败", isLoading = false) }
+            _state.update { it.copy(error = error.message ?: "Riproduzione non riuscita", isLoading = false) }
             if (radioActive) {
                 scope.launch {
                     delay(2500)
@@ -472,11 +472,11 @@ object PlaybackController {
         val p = player ?: return
         val index = p.currentMediaItemIndex.coerceAtLeast(0)
         if (queue.size <= 1) {
-            Toast.makeText(MegurineApp.instance, "加载失败", Toast.LENGTH_SHORT).show()
+            Toast.makeText(MegurineApp.instance, "Caricamento non riuscito", Toast.LENGTH_SHORT).show()
             p.pause()
             return
         }
-        Toast.makeText(MegurineApp.instance, "加载失败，已切换到下一首", Toast.LENGTH_SHORT).show()
+        Toast.makeText(MegurineApp.instance, "Caricamento non riuscito, passo al successivo", Toast.LENGTH_SHORT).show()
         val target = (index + 1) % queue.size
         p.seekTo(target, 0L)
         p.prepare()
@@ -570,7 +570,7 @@ object PlaybackController {
         if (songs.isEmpty()) return
         val requested = songs[startIndex.coerceIn(0, songs.lastIndex)]
         if (!requested.isLocal && !requested.isCloud && MusicFreePluginStore.enabledPlugins().isEmpty()) {
-            Toast.makeText(MegurineApp.instance, "没有可用音源，请在设置中导入", Toast.LENGTH_SHORT).show()
+            Toast.makeText(MegurineApp.instance, "Nessuna sorgente disponibile, importala nelle impostazioni", Toast.LENGTH_SHORT).show()
             return
         }
         leaveRadio()
@@ -683,7 +683,7 @@ object PlaybackController {
     private fun radioPlaceholder(station: ListenMoeStation) = Song(
         id = "listenmoe:${station.key}:loading",
         name = "LISTEN.moe ${station.shortLabel}",
-        artists = listOf("正在连接"),
+        artists = listOf("Connessione in corso"),
         album = station.label,
         picId = "",
         lyricId = "",

@@ -29,7 +29,7 @@ object MusicFreePluginStore {
     private const val DIR = "mf_plugins"
     private const val INDEX = "index.json"
 
-    const val DEFAULT_CUSTOM_NAME = "自定义音源"
+    const val DEFAULT_CUSTOM_NAME = "Sorgente personalizzata"
     private val SAFE_PLUGIN_ID = Regex("[A-Za-z0-9_-]+")
 
     private val _plugins = MutableStateFlow<List<MusicFreePlugin>>(emptyList())
@@ -318,13 +318,13 @@ object MusicFreePlatforms {
     )
 
     private val LABELS = mapOf(
-        NETEASE to "网易",
+        NETEASE to "NetEase",
         QQ to "QQ",
-        KUGOU to "酷狗",
-        KUWO to "酷我",
-        MIGU to "咪咕",
-        QISHUI to "汽水",
-        OTHER to "在线",
+        KUGOU to "KuGou",
+        KUWO to "Kuwo",
+        MIGU to "Migu",
+        QISHUI to "Qishui",
+        OTHER to "Online",
     )
 
     private val BRAND_COLORS = mapOf(

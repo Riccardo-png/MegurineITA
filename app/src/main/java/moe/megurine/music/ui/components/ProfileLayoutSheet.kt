@@ -86,14 +86,14 @@ fun ProfileLayoutSheet(
         visible = visible,
         onDismiss = onDismiss,
         backdrop = backdrop,
-        title = "自定义",
+        title = "Personalizzato",
         insideMargin = DpSize(0.dp, 0.dp),
         progressiveBlur = true,
         bodyScroll = true,
         startAction = {
             TopBarGlassAction(
                 imageVector = MiuixIcons.Symbol.Close1.toTopBarVector(),
-                description = "关闭",
+                description = "Chiudi",
                 onClick = onDismiss,
                 modifier = Modifier.padding(start = 12.dp),
             )
@@ -102,7 +102,7 @@ fun ProfileLayoutSheet(
             Row(modifier = Modifier.padding(end = 12.dp)) {
                 TopBarGlassAction(
                     imageVector = MiuixIcons.Symbol.Ok.toTopBarVector(),
-                    description = "保存",
+                    description = "Salva",
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         appActions.library.setProfileLayout(draft)
@@ -205,7 +205,7 @@ fun ProfileLayoutSheet(
                         insideMargin = PaddingValues(horizontal = 16.dp, vertical = 17.dp),
                     ) {
                         Text(
-                            text = "重置",
+                            text = "Ripristina",
                             color = scheme.primary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Medium,

@@ -53,7 +53,7 @@ object WebDavApi {
 
         val timeLabel: String
             get() {
-                if (isLegacy) return "旧版备份"
+                if (isLegacy) return "Backup di vecchia versione"
                 val raw = name.removePrefix("Megurine-backup-").substringBeforeLast('.')
                 return runCatching {
                     val parsed = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).parse(raw)
@@ -159,24 +159,24 @@ object WebDavApi {
 
     suspend fun checkConnection(): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!configured()) throw IOException("尚未配置 WebDAV 服务器")
+            if (!configured()) throw IOException("Server WebDAV non ancora configurato")
             val root = request("PROPFIND", baseUrl(), depth = "0")
             root.use { response ->
                 when (response.code()) {
-                    401, 403 -> throw IOException("用户名或密码错误")
-                    404 -> throw IOException("服务器地址不正确")
+                    401, 403 -> throw IOException("Nome utente o password errati")
+                    404 -> throw IOException("Indirizzo del server non corretto")
                 }
-                if (!response.isSuccessful) throw IOException("无法连接到服务器（${response.code()}）")
+                if (!response.isSuccessful) throw IOException("Impossibile connettersi al server (${response.code()})")
             }
             val folder = request("PROPFIND", folderUrl(), depth = "1")
             folder.use { response ->
                 when (response.code()) {
-                    404 -> throw IOException("服务器根目录下没有 $FOLDER 文件夹")
-                    401, 403 -> throw IOException("没有访问 $FOLDER 文件夹的权限")
+                    404 -> throw IOException("Manca la cartella $FOLDER nella radice del server")
+                    401, 403 -> throw IOException("Nessun permesso di accesso alla cartella $FOLDER")
                 }
-                if (!response.isSuccessful) throw IOException("云端文件夹读取失败（${response.code()}）")
+                if (!response.isSuccessful) throw IOException("Lettura della cartella cloud non riuscita (${response.code()})")
             }
-            "连接成功"
+            "Connessione riuscita"
         }
     }
 
@@ -187,7 +187,7 @@ object WebDavApi {
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val base = url.trim().trimEnd('/')
-            if (base.isBlank()) throw IOException("请先填写服务器地址")
+            if (base.isBlank()) throw IOException("Inserisci prima l'indirizzo del server")
             val auth = if (username.isBlank()) null else Credentials.basic(username.trim(), password)
             val response = client.newCall(
                 Request.Builder()
@@ -199,18 +199,18 @@ object WebDavApi {
             ).execute()
             response.use { resp ->
                 when (resp.code()) {
-                    401, 403 -> throw IOException("用户名或密码错误")
-                    404 -> throw IOException("服务器地址不正确")
+                    401, 403 -> throw IOException("Nome utente o password errati")
+                    404 -> throw IOException("Indirizzo del server non corretto")
                 }
-                if (!resp.isSuccessful) throw IOException("无法连接到服务器（${resp.code()}）")
+                if (!resp.isSuccessful) throw IOException("Impossibile connettersi al server (${resp.code()})")
             }
-            "连接成功"
+            "Connessione riuscita"
         }
     }
 
     suspend fun listSongs(): Result<List<Song>> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!configured()) throw IOException("尚未配置 WebDAV 服务器")
+            if (!configured()) throw IOException("Server WebDAV non ancora configurato")
             val fullScan = settings().webdavFullScan
             val songs = if (fullScan) {
                 val all = songEntries(baseUrl(), strict = false)
@@ -252,14 +252,14 @@ object WebDavApi {
             val entries = response.use { resp ->
                 when (resp.code()) {
                     404 -> if (strict && key == rootKey) {
-                        throw IOException("服务器根目录下没有 $FOLDER 文件夹")
+                        throw IOException("Manca la cartella $FOLDER nella radice del server")
                     } else emptyList()
                     401, 403 -> if (strict && key == rootKey) {
-                        throw IOException("没有访问 $FOLDER 文件夹的权限")
+                        throw IOException("Nessun permesso di accesso alla cartella $FOLDER")
                     } else emptyList()
                     else -> if (!resp.isSuccessful) {
                         if (strict && key == rootKey) {
-                            throw IOException("云端歌曲读取失败（${resp.code()}）")
+                            throw IOException("Lettura dei brani cloud non riuscita (${resp.code()})")
                         }
                         emptyList()
                     } else {
@@ -365,11 +365,11 @@ object WebDavApi {
 
     suspend fun upload(context: Context, song: Song): Result<Song> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!song.isLocal) throw IOException("只能上传本地歌曲")
-            if (!configured()) throw IOException("尚未配置 WebDAV 服务器")
+            if (!song.isLocal) throw IOException("Si possono caricare solo brani locali")
+            if (!configured()) throw IOException("Server WebDAV non ancora configurato")
             val uri = Uri.parse(song.localUri)
             val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: throw IOException("无法读取本地歌曲")
+                ?: throw IOException("Impossibile leggere il brano locale")
             val extension = song.localUri.substringAfterLast('.', "mp3").lowercase(Locale.US)
                 .takeIf { audioExtensions.contains(it) } ?: "mp3"
             val pattern = settings().downloadNamePattern
@@ -382,7 +382,7 @@ object WebDavApi {
                 pattern == MusicSettings.DOWNLOAD_NAME_SONG && namePart.isNotBlank() -> namePart
                 artistPart.isNotBlank() -> "$namePart - $artistPart"
                 else -> namePart
-            }.ifBlank { "未命名歌曲" }
+            }.ifBlank { "Brano senza nome" }
             val path = "$stem.$extension"
             val response = request(
                 method = "PUT",
@@ -393,7 +393,7 @@ object WebDavApi {
                 ),
             )
             response.use { resp ->
-                if (!resp.isSuccessful) throw IOException("上传失败（${resp.code()}）")
+                if (!resp.isSuccessful) throw IOException("Caricamento non riuscito (${resp.code()})")
             }
             songFromPath("$FOLDER/$path")
         }
@@ -401,12 +401,12 @@ object WebDavApi {
 
     suspend fun delete(song: Song): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!song.isCloud) throw IOException("不是云端歌曲")
-            if (!configured()) throw IOException("尚未配置 WebDAV 服务器")
+            if (!song.isCloud) throw IOException("Non è un brano cloud")
+            if (!configured()) throw IOException("Server WebDAV non ancora configurato")
             val response = request("DELETE", remoteUrl(song))
             response.use { resp ->
                 if (!resp.isSuccessful && resp.code() != 404) {
-                    throw IOException("删除失败（${resp.code()}）")
+                    throw IOException("Eliminazione non riuscita (${resp.code()})")
                 }
             }
             appContext?.let { ctx ->
@@ -419,7 +419,7 @@ object WebDavApi {
 
     suspend fun uploadBackup(): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!configured()) throw IOException("尚未配置 WebDAV 服务器")
+            if (!configured()) throw IOException("Server WebDAV non ancora configurato")
             val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
             val fileName = "$BACKUP_PREFIX-$stamp.json"
             val bytes = BackupStore.snapshot().toByteArray(Charsets.UTF_8)
@@ -432,7 +432,7 @@ object WebDavApi {
                 ),
             )
             response.use { resp ->
-                if (!resp.isSuccessful) throw IOException("云端备份失败（${resp.code()}）")
+                if (!resp.isSuccessful) throw IOException("Backup cloud non riuscito (${resp.code()})")
             }
             fileName
         }
@@ -440,14 +440,14 @@ object WebDavApi {
 
     suspend fun listBackups(): Result<List<CloudBackup>> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!configured()) throw IOException("尚未配置 WebDAV 服务器")
+            if (!configured()) throw IOException("Server WebDAV non ancora configurato")
             val response = request("PROPFIND", folderUrl(), depth = "1")
             val entries = response.use { resp ->
                 when (resp.code()) {
-                    404 -> throw IOException("服务器根目录下没有 $FOLDER 文件夹")
-                    401, 403 -> throw IOException("没有访问 $FOLDER 文件夹的权限")
+                    404 -> throw IOException("Manca la cartella $FOLDER nella radice del server")
+                    401, 403 -> throw IOException("Nessun permesso di accesso alla cartella $FOLDER")
                 }
-                if (!resp.isSuccessful) throw IOException("云端备份读取失败（${resp.code()}）")
+                if (!resp.isSuccessful) throw IOException("Lettura del backup cloud non riuscita (${resp.code()})")
                 parsePropfind(resp.body()?.string().orEmpty())
             }
             entries.asSequence()
@@ -466,14 +466,14 @@ object WebDavApi {
 
     suspend fun downloadBackup(name: String): Result<String?> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!configured()) throw IOException("尚未配置 WebDAV 服务器")
+            if (!configured()) throw IOException("Server WebDAV non ancora configurato")
             if (name.contains('/') || !name.endsWith(".json", ignoreCase = true)) {
-                throw IOException("备份文件名无效")
+                throw IOException("Nome del file di backup non valido")
             }
             val response = request("GET", "${folderUrl()}/${encodePath(name)}")
             response.use { resp ->
-                if (resp.code() == 404) throw IOException("云端备份已不存在")
-                if (!resp.isSuccessful) throw IOException("云端恢复失败（${resp.code()}）")
+                if (resp.code() == 404) throw IOException("Il backup cloud non esiste più")
+                if (!resp.isSuccessful) throw IOException("Ripristino dal cloud non riuscito (${resp.code()})")
                 resp.body()?.string()
             }
         }
@@ -499,11 +499,11 @@ object WebDavApi {
                 file.parentFile?.mkdirs()
                 val response = request("GET", remoteUrl(song))
                 response.use { resp ->
-                    if (!resp.isSuccessful) throw IOException("云端歌曲缓存失败（${resp.code()}）")
-                    val source = resp.body()?.byteStream() ?: throw IOException("云端歌曲缓存失败")
+                    if (!resp.isSuccessful) throw IOException("Cache del brano cloud non riuscita (${resp.code()})")
+                    val source = resp.body()?.byteStream() ?: throw IOException("Cache del brano cloud non riuscita")
                     partial.outputStream().use { out -> source.copyTo(out) }
                 }
-                if (!partial.renameTo(file)) throw IOException("云端歌曲缓存失败")
+                if (!partial.renameTo(file)) throw IOException("Cache del brano cloud non riuscita")
             } finally {
                 inFlight.remove(song.id)
             }
@@ -568,7 +568,7 @@ object WebDavApi {
             id = "$SOURCE:$path",
             name = name,
             artists = artists,
-            album = "云端音乐",
+            album = "Musica nel cloud",
             picId = "",
             lyricId = "",
             source = SOURCE,

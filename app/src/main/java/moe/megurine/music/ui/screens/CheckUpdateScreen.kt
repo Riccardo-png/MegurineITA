@@ -145,7 +145,7 @@ fun CheckUpdateScreen(
             result = checked
             checking = false
             if (checked is UpdateCheckResult.Failed) {
-                Toast.makeText(context, "检查更新失败", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Controllo aggiornamenti non riuscito", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -181,7 +181,7 @@ fun CheckUpdateScreen(
             ) { progress = it }
             downloading = false
             if (uri == null) {
-                Toast.makeText(context, "下载失败", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Download non riuscito", Toast.LENGTH_SHORT).show()
                 return@launch
             }
 
@@ -229,8 +229,8 @@ fun CheckUpdateScreen(
             ) {
                 StableTopAppBarInset {
                 GlassTopAppBar(
-                    title = if (available != null) "发现新版本" else "",
-                    largeTitle = if (available != null) "发现新版本" else "",
+                    title = if (available != null) "Nuova versione disponibile" else "",
+                    largeTitle = if (available != null) "Nuova versione disponibile" else "",
                     contentModifier = Modifier
                         .stableTopAppBarHorizontalInsets()
                         .padding(start = LocalRailContentInset.current()),
@@ -319,7 +319,7 @@ fun CheckUpdateScreen(
                     Spacer(Modifier.height(28.dp))
 
                     Text(
-                        text = if (checking) "正在检查更新..." else "$versionName | 已经是最新版本",
+                        text = if (checking) "Controllo aggiornamenti..." else "$versionName | Versione più recente",
                         fontSize = 14.sp,
                         color = scheme.onSurfaceVariantSummary,
                         textAlign = TextAlign.Center,
@@ -333,7 +333,7 @@ fun CheckUpdateScreen(
                     enabled = !checking,
                     colors = ButtonDefaults.buttonColors(),
                 ) {
-                    Text(text = "检查更新")
+                    Text(text = "Controlla aggiornamenti")
                 }
                 Spacer(Modifier.height(16.dp))
             }
@@ -364,9 +364,9 @@ fun CheckUpdateScreen(
                     ) {
                         Text(
                             text = if (downloading) {
-                                "下载更新 ${(progress * 100).toInt()}%"
+                                "Download ${(progress * 100).toInt()}%"
                             } else {
-                                "下载更新"
+                                "Scarica aggiornamento"
                             },
                         )
                     }
@@ -394,7 +394,7 @@ fun CheckUpdateScreen(
             GlassMenuSection(
                 options = listOf(
                     GlassMenuOption(
-                        label = "获取测试版更新",
+                        label = "Ricevi versioni beta",
                         selected = includePrerelease,
                     ) {
                         val next = !includePrerelease
@@ -468,7 +468,7 @@ private fun UpdateCard(info: UpdateInfo) {
                         .padding(24.dp),
                 ) {
                     Text(
-                        text = "更新日志",
+                        text = "Novità",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = cardText,
@@ -515,7 +515,7 @@ private fun UpdateCard(info: UpdateInfo) {
                             .then(cardMask(RoundedCornerShape(16.dp), logoBlend)),
                     )
                     Spacer(Modifier.height(4.dp))
-                    val releaseType = if (info.isPrerelease) "测试版" else "正式版"
+                    val releaseType = if (info.isPrerelease) "Beta" else "Stabile"
                     val sizeText = if (info.apkSizeBytes > 0L) {
                         "$releaseType | %.1f MB".format(info.apkSizeBytes / (1024f * 1024f))
                     } else {
@@ -537,7 +537,7 @@ private fun UpdateCard(info: UpdateInfo) {
                             NotesButton(onClick = { showNotes = true }, tint = cardText)
                             Spacer(Modifier.height(12.dp))
                             Text(
-                                text = "点击查看更新日志",
+                                text = "Tocca per vedere le novità",
                                 fontSize = 14.sp,
                                 color = cardText.copy(alpha = 0.85f),
                                 textAlign = TextAlign.Center,

@@ -54,15 +54,15 @@ fun WallpaperScreen(
             val ok = WallpaperManager.setImage(context, uri)
             Toast.makeText(
                 context,
-                if (ok) "壁纸已设置" else "图片读取失败",
+                if (ok) "Sfondo impostato" else "Impossibile leggere l'immagine",
                 Toast.LENGTH_SHORT,
             ).show()
         }
     }
 
     DetailPage(
-        title = "更换壁纸",
-        subtitle = "建议配合调整显示模式使视觉效果更佳",
+        title = "Cambia sfondo",
+        subtitle = "Regola anche la modalità di visualizzazione per un effetto migliore",
         onBack = onBack,
         backdrop = backdrop,
         header = {},
@@ -79,17 +79,17 @@ fun WallpaperScreen(
                     colors = cardGlassColors(),
                 ) {
                     ArrowPreference(
-                        title = if (state.hasImage) "更改壁纸" else "选择壁纸",
+                        title = if (state.hasImage) "Cambia sfondo" else "Scegli sfondo",
                         onClick = { picker.launch("image/*") },
                     )
                     if (state.hasImage) {
                         SwitchPreference(
-                            title = "关闭壁纸",
+                            title = "Disattiva sfondo",
                             checked = !state.enabled,
                             onCheckedChange = { WallpaperManager.setEnabled(!it) },
                         )
                         BasicComponent(
-                            title = "移除壁纸",
+                            title = "Rimuovi sfondo",
                             titleColor = BasicComponentDefaults.titleColor(color = scheme.primary),
                             onClick = { showDeleteDialog = true },
                         )
@@ -112,7 +112,7 @@ fun WallpaperScreen(
                         SliderPreference(
                             value = state.blur,
                             onValueChange = { WallpaperManager.setBlur(it) },
-                            title = "壁纸模糊",
+                            title = "Sfocatura sfondo",
                             valueText = "%.1f".format(state.blur) + "dp",
                             valueRange = 0f..WallpaperManager.MAX_BLUR,
                             steps = 0,
@@ -120,7 +120,7 @@ fun WallpaperScreen(
                         SliderPreference(
                             value = state.dim,
                             onValueChange = { WallpaperManager.setDim(it) },
-                            title = "壁纸压暗",
+                            title = "Oscuramento sfondo",
                             valueText = "${(state.dim * 100).toInt()}%",
                             valueRange = 0f..WallpaperManager.MAX_DIM,
                             steps = 16,
@@ -128,7 +128,7 @@ fun WallpaperScreen(
                         SliderPreference(
                             value = state.cardOpacity,
                             onValueChange = { WallpaperManager.setCardOpacity(it) },
-                            title = "卡片不透明度",
+                            title = "Opacità delle schede",
                             valueText = "${(state.cardOpacity * 100).toInt()}%",
                             valueRange = WallpaperManager.MIN_CARD_OPACITY..1f,
                             steps = 0,
@@ -136,7 +136,7 @@ fun WallpaperScreen(
                         SliderPreference(
                             value = state.cardBlur,
                             onValueChange = { WallpaperManager.setCardBlur(it) },
-                            title = "卡片模糊",
+                            title = "Sfocatura delle schede",
                             valueText = "${state.cardBlur.toInt()}dp",
                             valueRange = 0f..WallpaperManager.MAX_CARD_BLUR,
                             steps = 29,
@@ -150,13 +150,13 @@ fun WallpaperScreen(
 
     ConfirmDialog(
         show = showDeleteDialog,
-        title = "移除壁纸",
-        summary = "是否确认移除壁纸？",
-        confirmText = "移除",
+        title = "Rimuovi sfondo",
+        summary = "Rimuovere lo sfondo?",
+        confirmText = "Rimuovi",
         onConfirm = {
             showDeleteDialog = false
             WallpaperManager.clear()
-            Toast.makeText(context, "壁纸已删除", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Sfondo eliminato", Toast.LENGTH_SHORT).show()
         },
         onDismiss = { showDeleteDialog = false },
         backdrop = rememberPopupBackdrop(),

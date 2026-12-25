@@ -151,7 +151,7 @@ fun PlayerPageContent(
                     val startAt = ListenMoeController.positionMs()
                     appActions.playback.playSongs(listOf(match), 0, startAt)
                 } else {
-                    Toast.makeText(context, "未找到同名歌曲", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Nessun brano con lo stesso nome", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -187,7 +187,7 @@ fun PlayerPageContent(
                 if (immersiveModeAllowed) {
                     if (state.toggleImmersiveMode()) {
                         systemHaptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        Toast.makeText(context, "沉浸模式", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Modalità immersiva", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -270,7 +270,7 @@ fun PlayerPageContent(
             AppSheet(
                 visible = showLyricsSheet,
                 onDismiss = { showLyricsSheet = false },
-                title = "歌词设置",
+                title = "Impostazioni testo",
                 progressiveBlur = true,
                 bodyScroll = true,
             ) {
@@ -282,12 +282,12 @@ fun PlayerPageContent(
                     }
                     Spacer(Modifier.height(8.dp))
                     LyricsSheetCard {
-                        LyricsFontRows(dropEmptyTitle = "删除空白行")
+                        LyricsFontRows(dropEmptyTitle = "Rimuovi righe vuote")
                     }
                     Spacer(Modifier.height(8.dp))
                     LyricsSheetCard {
                         ArrowPreference(
-                            title = "自定义歌词",
+                            title = "Testo personalizzato",
                             onClick = {
                                 showLyricsSheet = false
                                 scope.launch {

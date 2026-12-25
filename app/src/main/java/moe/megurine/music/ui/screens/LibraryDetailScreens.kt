@@ -164,12 +164,12 @@ fun PlaylistDetailScreen(
                 count = picked.size,
                 actions = listOf(
                     SelectionAction(
-                        label = "添加到",
+                        label = "Aggiungi a",
                         icon = MiuixIcons.Symbol.AddCircle.toImageVector(),
                         enabled = hasPicked,
                     ) { onBatchAddToPlaylist(picked) },
                     SelectionAction(
-                        label = "加入队列",
+                        label = "Metti in coda",
                         icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                         enabled = hasPicked,
                     ) {
@@ -177,14 +177,14 @@ fun PlaylistDetailScreen(
                         exitSelect()
                     },
                     SelectionAction(
-                        label = "删除",
+                        label = "Elimina",
                         icon = MiuixIcons.Symbol.Delete.toImageVector(),
                         tint = scheme.error,
                         enabled = hasPicked,
                     ) { confirmDelete = true },
                 ),
                 selectAllAction = SelectionAction(
-                    label = if (allSelected) "取消全选" else "全选",
+                    label = if (allSelected) "Deseleziona tutto" else "Seleziona tutto",
                     icon = MiuixIcons.Symbol.SelectAll.toTopBarVector(),
                     tint = if (allSelected) scheme.primary else Color.Unspecified,
                 ) { toggleSelectAll() },
@@ -219,7 +219,7 @@ fun PlaylistDetailScreen(
         ) {
             TopBarIcon(
                 symbol = MiuixIcons.Symbol.SelectAll,
-                contentDescription = if (allSelected) "取消全选" else "全选",
+                contentDescription = if (allSelected) "Deseleziona tutto" else "Seleziona tutto",
                 tint = (if (allSelected) scheme.primary else Color.Unspecified).takeOrElse { MiuixTheme.colorScheme.onSurface },
             )
         }
@@ -236,14 +236,14 @@ fun PlaylistDetailScreen(
         ) {
             TopBarIcon(
                 symbol = MiuixIcons.Symbol.Search,
-                contentDescription = "搜索歌单歌曲",
+                contentDescription = "Cerca nella playlist",
             )
         }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
     DetailPage(
-        title = playlist?.name ?: "歌单",
+        title = playlist?.name ?: "Playlist",
         onBack = onBack,
         backdrop = backdrop,
         compactTitle = true,
@@ -296,7 +296,7 @@ fun PlaylistDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = playlist?.name ?: "歌单",
+                        text = playlist?.name ?: "Playlist",
                         color = scheme.onSurface,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
@@ -305,7 +305,7 @@ fun PlaylistDetailScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "${songs.size} 首歌曲",
+                        text = "Brani: ${songs.size}",
                         color = scheme.onSurfaceVariantSummary,
                         style = MiuixTheme.textStyles.footnote1,
                     )
@@ -321,7 +321,7 @@ fun PlaylistDetailScreen(
                             Icon(
                                 modifier = Modifier.size(20.dp),
                                 imageVector = MiuixIcons.Symbol.Play.toImageVector(),
-                                contentDescription = "播放全部",
+                                contentDescription = "Riproduci tutto",
                                 tint = scheme.onSurfaceVariantSummary,
                             )
                         }
@@ -337,7 +337,7 @@ fun PlaylistDetailScreen(
                             Icon(
                                 modifier = Modifier.size(20.dp),
                                 imageVector = ShuffleIcon,
-                                contentDescription = "随机播放",
+                                contentDescription = "Casuale",
                                 tint = scheme.onSurfaceVariantSummary,
                             )
                         }
@@ -351,7 +351,7 @@ fun PlaylistDetailScreen(
                                 Icon(
                                     modifier = Modifier.size(20.dp),
                                     imageVector = MiuixIcons.Symbol.Forward.toImageVector(),
-                                    contentDescription = "导出歌单",
+                                    contentDescription = "Esporta playlist",
                                     tint = scheme.onSurfaceVariantSummary,
                                 )
                             }
@@ -366,7 +366,7 @@ fun PlaylistDetailScreen(
                                 Icon(
                                     modifier = Modifier.size(20.dp),
                                     imageVector = MiuixIcons.Symbol.Cutout.toImageVector(),
-                                    contentDescription = "清除封面",
+                                    contentDescription = "Rimuovi copertina",
                                     tint = scheme.onSurfaceVariantSummary,
                                 )
                             }
@@ -379,7 +379,7 @@ fun PlaylistDetailScreen(
             if (shownSongs.isEmpty()) {
                 EmptyStateOverlay(
                     icon = MiuixIcons.Symbol.Music2.toImageVector(),
-                    text = "歌单还没有歌曲",
+                    text = "La playlist non ha ancora brani",
                 )
             }
         },
@@ -413,8 +413,8 @@ fun PlaylistDetailScreen(
 
     ConfirmDialog(
         show = confirmDelete,
-        title = "删除歌曲",
-        summary = "是否删除这些歌曲？",
+        title = "Elimina brano",
+        summary = "Eliminare questi brani?",
         onConfirm = {
             confirmDelete = false
             val targets = songs.filter { it.id in selectedIds }
@@ -427,15 +427,15 @@ fun PlaylistDetailScreen(
 
     ConfirmDialog(
         show = confirmRemoveCover,
-        title = "删除歌单封面",
-        summary = "确认移除歌单封面吗？移除后歌单封面将显示第一首歌曲的专辑封面",
-        confirmText = "确定",
+        title = "Elimina copertina playlist",
+        summary = "Rimuovere la copertina? Verrà usata quella del primo brano",
+        confirmText = "OK",
         onConfirm = {
             confirmRemoveCover = false
             val old = appActions.library.playlist(playlistId)?.cover.orEmpty()
             appActions.library.setPlaylistCover(playlistId, "")
             PlaylistCoverStore.delete(old)
-            Toast.makeText(context, "已移除歌单封面", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Copertina rimossa", Toast.LENGTH_SHORT).show()
         },
         onDismiss = { confirmRemoveCover = false },
         backdrop = rememberPopupBackdrop(),
@@ -515,12 +515,12 @@ fun FolderSongsScreen(
                 count = picked.size,
                 actions = listOf(
                     SelectionAction(
-                        label = "添加到",
+                        label = "Aggiungi a",
                         icon = MiuixIcons.Symbol.AddCircle.toImageVector(),
                         enabled = hasPicked,
                     ) { onBatchAddToPlaylist(picked) },
                     SelectionAction(
-                        label = "加入队列",
+                        label = "Metti in coda",
                         icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                         enabled = hasPicked,
                     ) {
@@ -531,7 +531,7 @@ fun FolderSongsScreen(
                         if (!isCloud) {
                             add(
                                 SelectionAction(
-                                    label = "隐藏",
+                                    label = "Nascondi",
                                     icon = MiuixIcons.Symbol.Hide.toImageVector(),
                                     enabled = hasPicked,
                                 ) {
@@ -540,7 +540,7 @@ fun FolderSongsScreen(
                             )
                             add(
                                 SelectionAction(
-                                    label = "删除",
+                                    label = "Elimina",
                                     icon = MiuixIcons.Symbol.Delete.toImageVector(),
                                     tint = scheme.error,
                                     enabled = hasPicked,
@@ -553,7 +553,7 @@ fun FolderSongsScreen(
                     }.toTypedArray(),
                 ),
                 selectAllAction = SelectionAction(
-                    label = if (allSelected) "取消全选" else "全选",
+                    label = if (allSelected) "Deseleziona tutto" else "Seleziona tutto",
                     icon = MiuixIcons.Symbol.SelectAll.toTopBarVector(),
                     tint = if (allSelected) scheme.primary else Color.Unspecified,
                 ) { toggleSelectAll() },
@@ -579,9 +579,9 @@ fun FolderSongsScreen(
 
     ConfirmDialog(
         show = confirmHide,
-        title = "隐藏歌曲",
-        summary = "是否要隐藏${selectedIds.size}首歌曲？",
-        confirmText = "隐藏",
+        title = "Nascondi brani",
+        summary = "Nascondere ${selectedIds.size} brani?",
+        confirmText = "Nascondi",
         onConfirm = {
             val picked = songs.filter { it.id in selectedIds }
             confirmHide = false
@@ -609,7 +609,7 @@ fun FolderSongsScreen(
             ) {
                 TopBarIcon(
                     symbol = MiuixIcons.Symbol.Tune,
-                    contentDescription = "排序方式",
+                    contentDescription = "Ordina per",
                     modifier = Modifier.glassPopupAnchorContent(sortAnchor),
                     tint = scheme.onSurface,
                 )
@@ -636,7 +636,7 @@ fun FolderSongsScreen(
             ) {
                 TopBarIcon(
                     symbol = MiuixIcons.Symbol.SelectAll,
-                    contentDescription = if (allSelected) "取消全选" else "全选",
+                    contentDescription = if (allSelected) "Deseleziona tutto" else "Seleziona tutto",
                     tint = (if (allSelected) scheme.primary else Color.Unspecified)
                         .takeOrElse { scheme.onSurface },
                 )
@@ -668,7 +668,7 @@ fun FolderSongsScreen(
                     } else {
                         MiuixIcons.Symbol.FolderFill.toImageVector()
                     },
-                    text = "文件夹里还没有歌曲",
+                    text = "La cartella non ha ancora brani",
                 )
             }
         },
@@ -701,7 +701,7 @@ fun FolderSongsScreen(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "${songs.size} 首歌曲",
+                    text = "Brani: ${songs.size}",
                     color = scheme.onSurfaceVariantSummary,
                     style = MiuixTheme.textStyles.footnote1,
                     textAlign = TextAlign.Center,
@@ -773,7 +773,7 @@ fun FolderSongsScreen(
             GlassMenuSection(
                 options = listOf(
                     GlassMenuOption(
-                        label = "倒序",
+                        label = "Ordine inverso",
                         selected = sortDescending,
                     ) {
                         appActions2.library.setLibrarySort(
@@ -842,12 +842,12 @@ fun FavoritesScreen(
                 count = picked.size,
                 actions = listOf(
                     SelectionAction(
-                        label = "添加到",
+                        label = "Aggiungi a",
                         icon = MiuixIcons.Symbol.AddCircle.toImageVector(),
                         enabled = hasPicked,
                     ) { onBatchAddToPlaylist(picked) },
                     SelectionAction(
-                        label = "加入队列",
+                        label = "Metti in coda",
                         icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                         enabled = hasPicked,
                     ) {
@@ -855,14 +855,14 @@ fun FavoritesScreen(
                         exitSelect()
                     },
                     SelectionAction(
-                        label = "删除",
+                        label = "Elimina",
                         icon = MiuixIcons.Symbol.Delete.toImageVector(),
                         tint = scheme.error,
                         enabled = hasPicked,
                     ) { confirmUnfavorite = true },
                 ),
                 selectAllAction = SelectionAction(
-                    label = if (allSelected) "取消全选" else "全选",
+                    label = if (allSelected) "Deseleziona tutto" else "Seleziona tutto",
                     icon = MiuixIcons.Symbol.SelectAll.toTopBarVector(),
                     tint = if (allSelected) scheme.primary else Color.Unspecified,
                 ) { toggleSelectAll() },
@@ -893,13 +893,13 @@ fun FavoritesScreen(
         TopBarSlotGlassButton(onClick = { onOpenSearch(songs) }) {
             TopBarIcon(
                 symbol = MiuixIcons.Symbol.Search,
-                contentDescription = "搜索收藏歌曲",
+                contentDescription = "Cerca nei preferiti",
             )
         }
     }
 
     DetailPage(
-        title = "我喜欢的歌曲",
+        title = "Brani che mi piacciono",
         onBack = onBack,
         backdrop = backdrop,
         compactTitle = true,
@@ -919,7 +919,7 @@ fun FavoritesScreen(
             ) {
                 TopBarIcon(
                     symbol = MiuixIcons.Symbol.SelectAll,
-                    contentDescription = if (allSelected) "取消全选" else "全选",
+                    contentDescription = if (allSelected) "Deseleziona tutto" else "Seleziona tutto",
                     tint = (if (allSelected) scheme.primary else Color.Unspecified)
                         .takeOrElse { scheme.onSurface },
                 )
@@ -929,7 +929,7 @@ fun FavoritesScreen(
             if (shownSongs.isEmpty()) {
                 EmptyStateOverlay(
                     icon = MiuixIcons.Symbol.FavoritesFill.toImageVector(),
-                    text = "暂无收藏的歌曲",
+                    text = "Nessun brano preferito",
                 )
             }
         },
@@ -950,7 +950,7 @@ fun FavoritesScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "我喜欢的歌曲",
+                        text = "Brani che mi piacciono",
                         color = scheme.onSurface,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
@@ -959,7 +959,7 @@ fun FavoritesScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "${songs.size} 首歌曲",
+                        text = "Brani: ${songs.size}",
                         color = scheme.onSurfaceVariantSummary,
                         style = MiuixTheme.textStyles.footnote1,
                     )
@@ -978,7 +978,7 @@ fun FavoritesScreen(
                             Icon(
                                 modifier = Modifier.size(20.dp),
                                 imageVector = MiuixIcons.Symbol.Play.toImageVector(),
-                                contentDescription = "播放全部",
+                                contentDescription = "Riproduci tutto",
                                 tint = scheme.onSurfaceVariantSummary,
                             )
                         }
@@ -994,7 +994,7 @@ fun FavoritesScreen(
                             Icon(
                                 modifier = Modifier.size(20.dp),
                                 imageVector = ShuffleIcon,
-                                contentDescription = "随机播放",
+                                contentDescription = "Casuale",
                                 tint = scheme.onSurfaceVariantSummary,
                             )
                         }
@@ -1031,9 +1031,9 @@ fun FavoritesScreen(
 
     ConfirmDialog(
         show = confirmUnfavorite,
-        title = "取消收藏",
-        summary = "是否取消收藏这些歌曲？",
-        confirmText = "取消收藏",
+        title = "Togli dai preferiti",
+        summary = "Togliere questi brani dai preferiti?",
+        confirmText = "Togli dai preferiti",
         onConfirm = {
             confirmUnfavorite = false
             val targets = songs.filter { it.id in selectedIds }

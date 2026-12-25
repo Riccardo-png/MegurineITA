@@ -246,7 +246,7 @@ object LocalLyrics {
             uri.scheme == "file" -> File(uri.path.orEmpty()).inputStream()
             uriText.startsWith("/") -> File(uriText).inputStream()
             else -> app.contentResolver.openInputStream(uri)
-                ?: throw IllegalStateException("无法打开 $uriText")
+                ?: throw IllegalStateException("Impossibile aprire $uriText")
         }
         return input.use { stream ->
             val buffer = ByteArray(HEAD_LIMIT)

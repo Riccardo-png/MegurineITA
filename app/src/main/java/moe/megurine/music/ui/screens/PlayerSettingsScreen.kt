@@ -130,7 +130,7 @@ fun PlayerSettingsScreen(
     val effectiveDark = resolveDarkTheme(themeMode, systemDark)
 
     SettingsPage(
-        title = "主题与个性化",
+        title = "Tema e personalizzazione",
         onBack = onBack,
         backdrop = backdrop,
     ) {
@@ -145,7 +145,7 @@ fun PlayerSettingsScreen(
                     colors = cardGlassColors(),
                 ) {
                     SwitchPreference(
-                        title = "跟随系统",
+                        title = "Segui il sistema",
                         checked = themeMode == ThemeModeSystem,
                         onCheckedChange = { checked ->
                             pickTheme(if (checked) ThemeModeSystem else if (systemDark) ThemeModeDark else ThemeModeLight)
@@ -153,36 +153,36 @@ fun PlayerSettingsScreen(
                     )
                 }
 
-                SettingsSection(title = "颜色与材质") {
+                SettingsSection(title = "Colori e materiali") {
                     OverlayDropdownMenu(
-                        title = "主题颜色",
+                        title = "Colore del tema",
 
                         enabled = !settings.dynamicColor,
                         entry = remember(themeColor) {
                             DropdownEntry(
                                 items = listOf(
                                     DropdownItem(
-                                    text = "澎湃蓝",
+                                    text = "Blu HyperOS",
                                     selected = themeColor == "default",
                                     onClick = { pickThemeColor("default") },
                                 ),
                                 DropdownItem(
-                                    text = "初音绿",
+                                    text = "Verde Miku",
                                     selected = themeColor == "miku",
                                     onClick = { pickThemeColor("miku") },
                                 ),
                                 DropdownItem(
-                                    text = "巡音粉",
+                                    text = "Rosa Luka",
                                     selected = themeColor == "luka",
                                     onClick = { pickThemeColor("luka") },
                                 ),
                                 DropdownItem(
-                                    text = "镜音橙",
+                                    text = "Arancione Kagamine",
                                     selected = themeColor == "kagamine",
                                     onClick = { pickThemeColor("kagamine") },
                                 ),
                                 DropdownItem(
-                                    text = "重音红",
+                                    text = "Rosso Teto",
                                     selected = themeColor == "red",
                                     onClick = { pickThemeColor("red") },
                                 ),
@@ -192,8 +192,8 @@ fun PlayerSettingsScreen(
                         backdrop = dropdownBackdrop,
                     )
                     SwitchPreference(
-                        title = "动态取色",
-                        summary = "根据来源调整应用配色",
+                        title = "Colori dinamici",
+                        summary = "Adatta i colori dell'app alla fonte",
                         checked = settings.dynamicColor,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -207,7 +207,7 @@ fun PlayerSettingsScreen(
                         exit = fadeOut(tween(140)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
                     ) {
                         OverlayDropdownMenu(
-                            title = "颜色来源",
+                            title = "Fonte del colore",
                             entry = remember(settings.dynamicColorSource) {
                                 DropdownEntry(
                                     items = MusicSettings.DYNAMIC_COLOR_SOURCES.mapIndexed { index, source ->
@@ -226,8 +226,8 @@ fun PlayerSettingsScreen(
                         )
                     }
                     SwitchPreference(
-                        title = "高级材质",
-                        summary = "开启后会同时启用歌词模糊",
+                        title = "Materiali avanzati",
+                        summary = "Attiva anche la sfocatura del testo",
                         checked = settings.advancedMaterial,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -236,9 +236,9 @@ fun PlayerSettingsScreen(
                     )
                 }
 
-                SettingsSection(title = "主界面") {
+                SettingsSection(title = "Schermata principale") {
                     SwitchPreference(
-                        title = "歌曲列表隐藏时长数据",
+                        title = "Nascondi la durata negli elenchi",
                         checked = settings.hideSongDuration,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -246,7 +246,7 @@ fun PlayerSettingsScreen(
                         },
                     )
                     SwitchPreference(
-                        title = "预测性返回手势",
+                        title = "Gesto indietro predittivo",
                         checked = settings.predictiveBack,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -255,7 +255,7 @@ fun PlayerSettingsScreen(
                     )
                 }
 
-                SettingsSection(title = "播放界面") {
+                SettingsSection(title = "Schermata di riproduzione") {
                     PlayInterfaceThemeRows(
                         settings = settings,
                         dropdownBackdrop = dropdownBackdrop,
@@ -322,7 +322,7 @@ private fun ThemeModePreview(
             ThemeModeIllustration(dark = dark)
         }
         Text(
-            text = if (dark) "深色模式" else "浅色模式",
+            text = if (dark) "Tema scuro" else "Tema chiaro",
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             color = if (isSelected) MiuixTheme.colorScheme.primary
             else MiuixTheme.colorScheme.onSurfaceSecondary,
@@ -393,33 +393,33 @@ fun LyricsSettingsScreen(
     val lyricPlugins by LyricoPlugins.state.collectAsStateWithLifecycle()
     var showRemoveLyricPlugins by remember { mutableStateOf(false) }
     val pluginSummary = when {
-        lyricPlugins.busy -> "正在获取插件..."
-        lyricPlugins.failed -> "下载插件失败，请稍后重试"
+        lyricPlugins.busy -> "Recupero plugin..."
+        lyricPlugins.failed -> "Download del plugin non riuscito, riprova più tardi"
         lyricPlugins.installed -> {
             val version = lyricPlugins.versionName.trim().trimStart('v', 'V')
             val date = lyricDateText(lyricPlugins.updatedAt)
             when {
-                version.isBlank() -> "更新于 $date"
-                date.isBlank() -> "版本号 v$version"
-                else -> "版本号 v$version | 更新于 $date"
+                version.isBlank() -> "Aggiornato il $date"
+                date.isBlank() -> "Versione v$version"
+                else -> "Versione v$version | aggiornato il $date"
             }
         }
-        else -> "点击从云端下载插件"
+        else -> "Tocca per scaricare il plugin"
     }
     SettingsPage(
-        title = "歌词设置",
+        title = "Impostazioni testo",
         onBack = onBack,
         backdrop = backdrop,
         topPadding = 0.dp,
     ) {
-                SettingsSection(title = "界面显示") {
+                SettingsSection(title = "Interfaccia") {
                     OverlayDropdownMenu(
-                        title = "标题位置",
+                        title = "Posizione del titolo",
                         entry = remember(settings.titleCentered) {
                             DropdownEntry(
                                 items = listOf(
                                     DropdownItem(
-                                        text = "居中",
+                                        text = "Centrato",
                                         selected = settings.titleCentered,
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -427,7 +427,7 @@ fun LyricsSettingsScreen(
                                         },
                                     ),
                                     DropdownItem(
-                                        text = "左对齐",
+                                        text = "A sinistra",
                                         selected = !settings.titleCentered,
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -441,9 +441,9 @@ fun LyricsSettingsScreen(
                     )
                     LyricsPositionRows(backdrop = dropdownBackdrop)
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                    LyricsFontRows(dropEmptyTitle = "删除空白行")
+                    LyricsFontRows(dropEmptyTitle = "Rimuovi righe vuote")
                     SwitchPreference(
-                        title = "播放栏歌词",
+                        title = "Testo nella barra del player",
                         checked = settings.playBarLyrics,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -457,7 +457,7 @@ fun LyricsSettingsScreen(
                         exit = fadeOut(tween(140)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
                     ) {
                         SwitchPreference(
-                            title = "播放栏显示歌词翻译",
+                            title = "Traduzione nella barra del player",
                             checked = settings.playBarLyricsTranslation,
                             onCheckedChange = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -466,16 +466,16 @@ fun LyricsSettingsScreen(
                         )
                     }
                 }
-                SettingsSection(title = "歌词翻译") {
+                SettingsSection(title = "Traduzione del testo") {
                     LyricsTranslationRows(
-                        translationTitle = "启用歌词翻译",
+                        translationTitle = "Attiva traduzione",
                         includeRomanMode = true,
                         backdrop = dropdownBackdrop,
                     )
                 }
-                SettingsSection(title = "歌词优化") {
+                SettingsSection(title = "Ottimizzazione testi") {
                     ArrowPreference(
-                        title = "从 Lyrico 获取歌词插件",
+                        title = "Scarica il plugin testi di Lyrico",
                         summary = pluginSummary,
                         enabled = !lyricPlugins.busy,
                         onClick = {
@@ -485,7 +485,7 @@ fun LyricsSettingsScreen(
                         },
                     )
                     ArrowPreference(
-                        title = "移除歌词插件",
+                        title = "Rimuovi plugin testi",
                         titleColor = lyricErrorTitleColors(),
                         enabled = lyricPlugins.installed,
                         onClick = {
@@ -498,9 +498,9 @@ fun LyricsSettingsScreen(
 
     ConfirmDialog(
         show = showRemoveLyricPlugins,
-        title = "移除歌词插件",
-        summary = "确定移除下载的 Lyrico 歌词插件吗？移除后将无法使用歌词优化",
-        confirmText = "移除",
+        title = "Rimuovi plugin testi",
+        summary = "Rimuovere il plugin Lyrico? L'ottimizzazione dei testi non sarà più disponibile",
+        confirmText = "Rimuovi",
         onConfirm = {
             showRemoveLyricPlugins = false
             LyricoPlugins.clear()
@@ -529,12 +529,12 @@ private fun PlayInterfaceThemeRows(
     val appActions4 = LocalAppActions.current
     val haptic = LocalHapticFeedback.current
     OverlayDropdownMenu(
-        title = "背景风格",
+        title = "Stile dello sfondo",
         entry = remember(settings.playerBackground) {
             DropdownEntry(
                 items = listOf(
                     DropdownItem(
-                        text = "封面模糊",
+                        text = "Copertina sfocata",
                         selected = settings.playerBackground == "blur",
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -542,7 +542,7 @@ private fun PlayInterfaceThemeRows(
                         },
                     ),
                     DropdownItem(
-                        text = "动态流光",
+                        text = "Luce dinamica",
                         selected = settings.playerBackground == "flow",
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -561,12 +561,12 @@ private fun PlayInterfaceThemeRows(
         exit = fadeOut(tween(140)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
     ) {
         OverlayDropdownMenu(
-            title = "流光样式",
+            title = "Stile della luce",
             entry = remember(settings.flowStyle) {
                 DropdownEntry(
                     items = listOf(
                         DropdownItem(
-                            text = "跟随应用设置",
+                            text = "Come l'app",
                             selected = settings.flowStyle == "system",
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -574,7 +574,7 @@ private fun PlayInterfaceThemeRows(
                             },
                         ),
                         DropdownItem(
-                            text = "深色流光",
+                            text = "Scura",
                             selected = settings.flowStyle == "dark",
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -582,7 +582,7 @@ private fun PlayInterfaceThemeRows(
                             },
                         ),
                         DropdownItem(
-                            text = "浅色流光",
+                            text = "Chiara",
                             selected = settings.flowStyle == "light",
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -596,12 +596,12 @@ private fun PlayInterfaceThemeRows(
         )
     }
     OverlayDropdownMenu(
-        title = "封面形状",
+        title = "Forma della copertina",
         entry = remember(settings.coverCircular, settings.immersiveCover) {
             DropdownEntry(
                 items = listOf(
                     DropdownItem(
-                        text = "矩形",
+                        text = "Rettangolare",
                         selected = !settings.coverCircular && !settings.immersiveCover,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -610,7 +610,7 @@ private fun PlayInterfaceThemeRows(
                         },
                     ),
                     DropdownItem(
-                        text = "圆形",
+                        text = "Rotonda",
                         selected = settings.coverCircular && !settings.immersiveCover,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -619,7 +619,7 @@ private fun PlayInterfaceThemeRows(
                         },
                     ),
                     DropdownItem(
-                        text = "沉浸",
+                        text = "Immersiva",
                         selected = settings.immersiveCover,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -639,7 +639,7 @@ private fun PlayInterfaceThemeRows(
         exit = fadeOut(tween(140)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
     ) {
         SwitchPreference(
-            title = "封面旋转",
+            title = "Rotazione copertina",
             checked = settings.coverRotate,
             enabled = !settings.immersiveCover,
             onCheckedChange = {

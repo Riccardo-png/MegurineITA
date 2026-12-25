@@ -219,7 +219,7 @@ fun ColumnScope.ArtistSearchScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    RefreshIndicator(text = "正在搜索", size = 22.dp, strokeWidth = 2.dp)
+                    RefreshIndicator(text = "Ricerca in corso", size = 22.dp, strokeWidth = 2.dp)
                 }
             }
 
@@ -258,7 +258,7 @@ fun ColumnScope.ArtistSearchScreen(
                                 } else {
                                     if (albums.isEmpty() && !loading) {
                                         EmptyHint(
-                                            text = "没有找到相关专辑",
+                                            text = "Nessun album trovato",
                                             modifier = emptyModifier,
                                             centered = true,
                                             icon = MiuixIcons.Symbol.Album2.toImageVector(),
@@ -286,7 +286,7 @@ fun ColumnScope.ArtistSearchScreen(
                     }
 
                     SearchTabRowLayer(
-                        tabs = listOf("歌曲", "专辑"),
+                        tabs = listOf("Brani", "Album"),
                         selectedIndex = pagerState.currentPage,
                         onSelect = { index ->
                             scope.launch { pagerState.animateScrollToPage(index) }

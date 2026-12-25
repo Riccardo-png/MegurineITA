@@ -151,7 +151,7 @@ internal fun GlassSearchOverlay(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
-    label: String = "搜索歌曲、歌手和专辑...",
+    label: String = "Cerca brani, artisti e album...",
     query: String,
     onQueryChange: (String) -> Unit,
     backEnabled: Boolean = true,

@@ -168,7 +168,7 @@ fun ProfileScreen(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = "所有内容已隐藏",
+                            text = "Tutto è nascosto",
                             color = MiuixTheme.colorScheme.onSurfaceSecondary,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Medium,
@@ -176,7 +176,7 @@ fun ProfileScreen(
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "您已隐藏所有内容，可在下方“自定义”中开启显示",
+                            text = "Hai nascosto tutto: riattivalo da «Personalizzato» qui sotto",
                             color = MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.7f),
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,
@@ -217,7 +217,7 @@ fun ProfileScreen(
                 when (entry.section) {
                     ProfileSection.Albums -> {
                         SectionHeading(
-                            text = "专辑库",
+                            text = "Album",
                             startPadding = titleStart,
                             endPadding = titleEnd,
                         )
@@ -233,7 +233,7 @@ fun ProfileScreen(
 
                     ProfileSection.Favorites -> {
                         SectionHeading(
-                            text = "收藏",
+                            text = "Preferiti",
                             startPadding = titleStart,
                             endPadding = titleEnd,
                         )
@@ -275,11 +275,11 @@ fun ProfileScreen(
                             ) {
                                 CardInfoSection(
                                     icon = MiuixIcons.Symbol.Item.toImageVector(),
-                                    title = "还没有歌单",
-                                    subtitle = "可导入从QQ音乐/网易云音乐/酷狗音乐等平台分享的歌单，也可以手动创建",
+                                    title = "Ancora nessuna playlist",
+                                    subtitle = "Importa playlist condivise da QQ Music, NetEase, KuGou e altri, o creane una",
                                     actions = listOf(
-                                        CardInfoAction(label = "导入歌单", onClick = onImportPlaylist),
-                                        CardInfoAction(label = "手动创建", onClick = onCreatePlaylist),
+                                        CardInfoAction(label = "Importa playlist", onClick = onImportPlaylist),
+                                        CardInfoAction(label = "Crea manualmente", onClick = onCreatePlaylist),
                                     ),
                                 )
                             }
@@ -330,8 +330,8 @@ fun ProfileScreen(
                             ) {
                                 CardInfoSection(
                                     icon = MiuixIcons.Symbol.ContactsCircle.toImageVector(),
-                                    title = "还没有关注歌手",
-                                    subtitle = "你喜欢的歌手将显示在这里",
+                                    title = "Non segui ancora artisti",
+                                    subtitle = "Qui vedrai gli artisti che ti piacciono",
                                 )
                             }
                         } else {
@@ -403,7 +403,7 @@ private fun ProfileCustomLayoutButton(
                     .cardGlass(shape, baseColor = MiuixTheme.colorScheme.secondaryVariant),
                 colors = buttonColors,
             ) {
-                Text(text = "自定义")
+                Text(text = "Personalizzato")
             }
         }
     } else {
@@ -412,7 +412,7 @@ private fun ProfileCustomLayoutButton(
             modifier = modifier.cardGlass(shape, baseColor = MiuixTheme.colorScheme.secondaryVariant),
             colors = buttonColors,
         ) {
-            Text(text = "自定义")
+            Text(text = "Personalizzato")
         }
     }
 }
@@ -487,7 +487,7 @@ private fun ProfileFollowedArtistsHeading(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "关注歌手",
+            text = "Artisti seguiti",
             color = MiuixTheme.colorScheme.onSurface,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
@@ -495,7 +495,7 @@ private fun ProfileFollowedArtistsHeading(
         )
         Icon(
             imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(),
-            contentDescription = "查看关注的歌手",
+            contentDescription = "Vedi artisti seguiti",
             modifier = Modifier.size(18.dp),
             tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
         )
@@ -515,7 +515,7 @@ fun FollowedArtistsScreen(
     val columns = artistAlbumColumns()
 
     DetailPage(
-        title = "关注歌手",
+        title = "Artisti seguiti",
         onBack = onBack,
         backdrop = backdrop,
         header = {},
@@ -523,7 +523,7 @@ fun FollowedArtistsScreen(
             if (artists.isEmpty()) {
                 EmptyState(
                     icon = MiuixIcons.Symbol.ContactsCircle.toImageVector(),
-                    text = "暂无关注歌手",
+                    text = "Nessun artista seguito",
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
@@ -630,7 +630,7 @@ private fun ProfilePlaylistsHeading(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "歌单",
+            text = "Playlist",
             color = MiuixTheme.colorScheme.onSurface,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
@@ -638,7 +638,7 @@ private fun ProfilePlaylistsHeading(
         )
         Icon(
             imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(),
-            contentDescription = "查看歌单",
+            contentDescription = "Vedi playlist",
             modifier = Modifier.size(18.dp),
             tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
         )
@@ -657,14 +657,14 @@ private fun ProfileFavoritesCard(
 
     CardInfoSection(
         icon = MiuixIcons.Symbol.MyServices.toImageVector(),
-        title = if (hasSongs) "共${count}首收藏歌曲" else "还没有收藏歌曲",
-        subtitle = if (hasSongs) "点击管理收藏的歌曲" else "快收藏几首喜欢的歌曲吧",
+        title = if (hasSongs) "Brani preferiti: ${count}" else "Ancora nessun preferito",
+        subtitle = if (hasSongs) "Tocca per gestire i preferiti" else "Aggiungi qualche brano che ti piace",
         modifier = Modifier.chipBounce(bounce),
         trailing = {
             if (covers.isNotEmpty()) ProfileFavoritesCoverStack(covers)
         },
         actions = listOf(
-            CardInfoAction(label = "查看收藏", enabled = hasSongs, onClick = onOpen),
+            CardInfoAction(label = "Vedi preferiti", enabled = hasSongs, onClick = onOpen),
         ),
     )
 }

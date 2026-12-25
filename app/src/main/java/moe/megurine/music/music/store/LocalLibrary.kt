@@ -26,7 +26,7 @@ object LocalLibrary {
     private const val CACHE_FILE = "local_library.json"
     private const val CACHE_VERSION = 2
     private const val MAX_CACHE_BYTES = 32L * 1024 * 1024
-    private const val UNKNOWN = "未知"
+    private const val UNKNOWN = "Sconosciuto"
     private const val UNKNOWN_TAG = "<unknown>"
     private const val CUSTOM_FOLDER_MAX_DEPTH = 8
 
@@ -269,7 +269,7 @@ object LocalLibrary {
                 val props = readAudioProps(app, uri)
                 if (isRawTier(props)) continue
                 val title = clean(if (titleCol >= 0) c.getString(titleCol) else null)
-                    ?: displayName.substringBeforeLast('.', displayName).ifBlank { "未知歌曲" }
+                    ?: displayName.substringBeforeLast('.', displayName).ifBlank { "Brano sconosciuto" }
                 val artist = clean(if (artistCol >= 0) c.getString(artistCol) else null)
                 val album = clean(if (albumCol >= 0) c.getString(albumCol) else null)
                 val folderRaw = if (folderCol >= 0) c.getString(folderCol).orEmpty() else ""
@@ -395,7 +395,7 @@ object LocalLibrary {
         return Song(
             id = "local:$uriText",
             name = clean(tags?.title)
-                ?: displayName.substringBeforeLast('.', displayName).ifBlank { "未知歌曲" },
+                ?: displayName.substringBeforeLast('.', displayName).ifBlank { "Brano sconosciuto" },
             artists = SongText.splitArtists(clean(tags?.artist).orEmpty()).ifEmpty { listOf(UNKNOWN) },
             album = clean(tags?.album) ?: UNKNOWN,
             picId = "",
@@ -418,7 +418,7 @@ object LocalLibrary {
         val app = context.applicationContext
         val name = queryDisplayName(app, uri)
             ?: uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { null }
-            ?: "未知歌曲"
+            ?: "Brano sconosciuto"
         return runCatching {
             if (uri.scheme.equals("content", ignoreCase = true)) {
                 buildFromDocument(app, uri, name, 0L, 0L)
@@ -456,7 +456,7 @@ object LocalLibrary {
         return Song(
             id = "local:$uriText",
             name = clean(tags?.title)
-                ?: file.name.substringBeforeLast('.', file.name).ifBlank { "未知歌曲" },
+                ?: file.name.substringBeforeLast('.', file.name).ifBlank { "Brano sconosciuto" },
             artists = SongText.splitArtists(clean(tags?.artist).orEmpty()).ifEmpty { listOf(UNKNOWN) },
             album = clean(tags?.album) ?: UNKNOWN,
             picId = "",

@@ -113,12 +113,12 @@ fun SettingsScreen(
         item {
             SettingsSection {
                 ArrowPreference(
-                    title = "播放与音频",
+                    title = "Riproduzione e audio",
                     startAction = { SettingsBadge(SettingsBadgeBlue, MiuixIcons.Symbol.SoundVibration) },
                     onClick = onOpenPlaybackSettings,
                 )
                 ArrowPreference(
-                    title = "在线音源",
+                    title = "Sorgenti online",
                     startAction = { SettingsBadge(SettingsBadgeRed, MiuixIcons.Symbol.SoundWave) },
                     onClick = onOpenSourceSettings,
                 )
@@ -128,27 +128,27 @@ fun SettingsScreen(
             SettingsSection {
                 val homeTab = appActions.library.defaultHomeTab.collectAsStateWithLifecycle().value
                 OverlayDropdownMenu(
-                    title = "默认主页",
+                    title = "Pagina iniziale",
                     entry = remember(homeTab) {
                         DropdownEntry(
                             items = listOf(
                                 DropdownItem(
-                                    text = "首页",
+                                    text = "Home",
                                     selected = homeTab == 0,
                                     onClick = { appActions.library.setDefaultHomeTab(0) },
                                 ),
                                 DropdownItem(
-                                    text = "榜单",
+                                    text = "Classifiche",
                                     selected = homeTab == 1,
                                     onClick = { appActions.library.setDefaultHomeTab(1) },
                                 ),
                                 DropdownItem(
-                                    text = "曲库",
+                                    text = "Libreria",
                                     selected = homeTab == 2,
                                     onClick = { appActions.library.setDefaultHomeTab(2) },
                                 ),
                                 DropdownItem(
-                                    text = "我的",
+                                    text = "Profilo",
                                     selected = homeTab == 3,
                                     onClick = { appActions.library.setDefaultHomeTab(3) },
                                 ),
@@ -159,17 +159,17 @@ fun SettingsScreen(
                     startAction = { SettingsBadge(SettingsBadgeYellow, MiuixIcons.Symbol.HomeScreen) },
                 )
                 ArrowPreference(
-                    title = "更换壁纸",
+                    title = "Cambia sfondo",
                     startAction = { SettingsBadge(SettingsBadgePink, MiuixIcons.Symbol.Wallpaper) },
                     onClick = onOpenWallpaper,
                 )
                 ArrowPreference(
-                    title = "主题与个性化",
+                    title = "Tema e personalizzazione",
                     startAction = { InterfaceSettingsBadge() },
                     onClick = onOpenPlayerSettings,
                 )
                 ArrowPreference(
-                    title = "歌词设置",
+                    title = "Impostazioni testo",
                     startAction = { SettingsBadge(SettingsBadgeRed, MiuixIcons.Symbol.AfterSalesPolicy) },
                     onClick = onOpenLyricsSettings,
                 )
@@ -178,22 +178,22 @@ fun SettingsScreen(
         item {
             SettingsSection {
                 ArrowPreference(
-                    title = "下载设置",
+                    title = "Impostazioni download",
                     startAction = { SettingsBadge(SettingsBadgeGreen, MiuixIcons.Symbol.ArrowDown) },
                     onClick = onOpenDownloadSettings,
                 )
                 ArrowPreference(
-                    title = "本地曲库",
+                    title = "Libreria locale",
                     startAction = { SettingsBadge(SettingsBadgeOrange, MiuixIcons.Symbol.FolderFill) },
                     onClick = onOpenScanMusic,
                 )
                 ArrowPreference(
-                    title = "云端服务器",
+                    title = "Server cloud",
                     startAction = { SettingsBadge(SettingsBadgeYellow, MiuixIcons.Symbol.CloudFill) },
                     onClick = onOpenCloudServerSettings,
                 )
                 ArrowPreference(
-                    title = "数据管理",
+                    title = "Gestione dati",
                     startAction = { SettingsBadge(SettingsBadgeBlue, MiuixIcons.Symbol.BackupData) },
                     onClick = onOpenDataSettings,
                 )
@@ -202,7 +202,7 @@ fun SettingsScreen(
         item {
             SettingsSection {
                 ArrowPreference(
-                    title = "实验室",
+                    title = "Laboratorio",
                     startAction = { SettingsBadge(SettingsBadgeOrange, MiuixIcons.Symbol.Rocket) },
                     onClick = onOpenLabSettings,
                 )
@@ -211,12 +211,12 @@ fun SettingsScreen(
         item {
             SettingsSection {
                 ArrowPreference(
-                    title = "关于应用",
+                    title = "Informazioni sull'app",
                     startAction = { SettingsBadge(SettingsBadgeGray, MiuixIcons.Symbol.MyDevice) },
                     onClick = onOpenAbout,
                 )
                 ArrowPreference(
-                    title = "检查更新",
+                    title = "Controlla aggiornamenti",
                     startAction = { SettingsBadge(SettingsBadgePurple, MiuixIcons.Symbol.SystemUpdate) },
                     onClick = onOpenCheckUpdate,
                 )

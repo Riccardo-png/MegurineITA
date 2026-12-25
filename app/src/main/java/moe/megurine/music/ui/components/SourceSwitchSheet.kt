@@ -151,7 +151,7 @@ fun SourceSwitchSheet(
     val state = remember(plugins) {
         PickerSheetState(
             if (plugins.isEmpty()) {
-                PickerSheetPhase.Empty(MiuixIcons.Symbol.SoundWave.toImageVector(), "没有可用音源")
+                PickerSheetPhase.Empty(MiuixIcons.Symbol.SoundWave.toImageVector(), "Nessuna sorgente disponibile")
             } else {
                 PickerSheetPhase.Content
             },
@@ -160,7 +160,7 @@ fun SourceSwitchSheet(
 
     PickerSheet(
         visible = visible && target != null,
-        title = "选择音源",
+        title = "Scegli sorgente",
         onDismiss = onDismiss,
         state = state,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -203,7 +203,7 @@ fun SourceSwitchSheet(
                             plugin.id,
                         )
                     } else {
-                        Toast.makeText(context, "未找到同名歌曲", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Nessun brano con lo stesso nome", Toast.LENGTH_SHORT).show()
                     }
                 }
             }

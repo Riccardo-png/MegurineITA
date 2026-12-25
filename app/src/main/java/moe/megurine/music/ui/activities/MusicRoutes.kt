@@ -3,8 +3,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import top.yukonga.miuix.kmp.nav.core.NavKey
 
-internal val TAB_TITLES = listOf("首页", "榜单", "曲库", "我的")
-internal val LIBRARY_TAB_TITLES = listOf("本地", "云端", "文件夹")
+internal val TAB_TITLES = listOf("Home", "Classifiche", "Libreria", "Profilo")
+internal val LIBRARY_TAB_TITLES = listOf("Locali", "Cloud", "Cartelle")
 
 internal const val PlayerPageShrink = 0.15f
 internal const val PlayerPageMaxBlurPx = 36f

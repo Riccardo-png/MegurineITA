@@ -34,8 +34,8 @@ internal fun AlbumLibrary(
         ) {
             CardInfoSection(
                 icon = MiuixIcons.Symbol.Album2.toImageVector(),
-                title = "专辑库为空",
-                subtitle = "为喜爱的专辑点亮红心吧",
+                title = "Nessun album",
+                subtitle = "Metti un cuore agli album che ami",
             )
         }
         return

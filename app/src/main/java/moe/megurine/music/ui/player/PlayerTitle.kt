@@ -53,8 +53,8 @@ internal val PlayerTitleEdgeFadeWidth = 12.dp
 internal fun copyTrackInfo(context: Context, track: PlayerTrack) {
     val text = track.title + " - " + track.artist
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText("歌曲信息", text))
-    Toast.makeText(context, "已将信息复制到剪贴板", Toast.LENGTH_SHORT).show()
+    clipboard.setPrimaryClip(ClipData.newPlainText("Informazioni brano", text))
+    Toast.makeText(context, "Informazioni copiate negli appunti", Toast.LENGTH_SHORT).show()
 }
 
 @Composable

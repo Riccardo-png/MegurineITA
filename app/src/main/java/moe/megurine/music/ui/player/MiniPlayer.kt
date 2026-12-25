@@ -520,7 +520,7 @@ internal fun MiniPlayerBarContent(
         ) {
             MiniPlayerControl(
                 imageVector = MiuixIcons.Symbol.Playlist.toImageVector(SymbolWeights.Demibold),
-                description = "播放列表",
+                description = "Coda",
 
                 iconSize = 26.dp,
                 enabled = touchEnabled,

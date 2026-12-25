@@ -57,7 +57,7 @@ internal object SongText {
             else -> text.split(SLASH)
         }
         return parts.map { it.trim() }
-            .filter { it.isNotEmpty() && it != "未知艺术家" }
+            .filter { it.isNotEmpty() && it != "Artista sconosciuto" }
             .distinct()
     }
 
@@ -556,9 +556,9 @@ internal object SourceArtist {
     }
 
     private fun hasCompleteInfo(song: Song): Boolean =
-        song.name.isNotBlank() && song.name != "未知歌曲" &&
+        song.name.isNotBlank() && song.name != "Brano sconosciuto" &&
             song.artists.isNotEmpty() &&
-            song.artists.none { it.isBlank() || it == "未知艺术家" } &&
+            song.artists.none { it.isBlank() || it == "Artista sconosciuto" } &&
             song.album.isNotBlank() &&
             song.cover.isNotBlank() &&
             song.durationMs > 0L

@@ -23,7 +23,7 @@ object Downloader {
         val settings = MusicLibrary.settings.value
         val br = settings.downloadQuality.br
         val info = StreamApi.resolveStream(song, br)
-            ?: return@withContext Result.Failure("获取下载地址失败")
+            ?: return@withContext Result.Failure("Impossibile ottenere il link di download")
 
         val tempFile = File(context.cacheDir, "dl_${System.nanoTime()}.tmp")
         val taggedFile = File(context.cacheDir, "tg_${System.nanoTime()}.tmp")
@@ -37,7 +37,7 @@ object Downloader {
                 }
             }
             if (code !in 200..299) {
-                val msg = if (code < 0) "下载失败" else "下载失败（HTTP $code）"
+                val msg = if (code < 0) "Download non riuscito" else "Download non riuscito (HTTP $code)"
                 return@withContext Result.Failure(msg)
             }
 
@@ -84,19 +84,19 @@ object Downloader {
     ): Result {
         val displayName = fileName.substringBeforeLast('.')
         val dir = DocumentFile.fromTreeUri(context, treeUri)
-            ?: return Result.Failure("无法打开选择的文件夹")
-        if (!dir.canWrite()) return Result.Failure("选择的文件夹不可写入")
+            ?: return Result.Failure("Impossibile aprire la cartella scelta")
+        if (!dir.canWrite()) return Result.Failure("La cartella scelta non è scrivibile")
         val doc = dir.createFile(mime, displayName)
-            ?: return Result.Failure("无法在选择的文件夹创建文件")
+            ?: return Result.Failure("Impossibile creare il file nella cartella scelta")
         return try {
             context.contentResolver.openOutputStream(doc.uri)?.use { output ->
                 source.inputStream().use { input -> input.copyTo(output, 64 * 1024) }
-            } ?: return Result.Failure("写入文件失败")
+            } ?: return Result.Failure("Scrittura del file non riuscita")
             val display = MusicLibrary.settings.value.downloadPath
-            Result.Success("已保存到 $display$fileName")
+            Result.Success("Salvato in $display$fileName")
         } catch (t: Throwable) {
             runCatching { doc.delete() }.let {}
-            Result.Failure(t.message ?: "下载失败")
+            Result.Failure(t.message ?: "Download non riuscito")
         }
     }
 
@@ -121,12 +121,12 @@ object Downloader {
             }
         }
         val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
-            ?: return Result.Failure("无法创建下载文件")
+            ?: return Result.Failure("Impossibile creare il file di download")
 
         try {
             resolver.openOutputStream(uri)?.use { output ->
                 source.inputStream().use { input -> input.copyTo(output, 64 * 1024) }
-            } ?: return Result.Failure("写入文件失败")
+            } ?: return Result.Failure("Scrittura del file non riuscita")
 
             resolver.update(
                 uri,
@@ -136,8 +136,8 @@ object Downloader {
             )
         } catch (t: Throwable) {
             runCatching { resolver.delete(uri, null, null) }.let {}
-            return Result.Failure(t.message ?: "下载失败")
+            return Result.Failure(t.message ?: "Download non riuscito")
         }
-        return Result.Success("已保存到 音乐/$fileName")
+        return Result.Success("Salvato in Musica/$fileName")
     }
 }

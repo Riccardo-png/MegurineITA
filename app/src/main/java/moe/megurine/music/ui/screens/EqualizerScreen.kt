@@ -65,16 +65,16 @@ fun EqualizerScreen(
     val equalizerInteractive = !settings.advancedEffectsEnabled
 
     SettingsPage(
-        title = "均衡器",
+        title = "Equalizzatore",
         onBack = onBack,
         backdrop = backdrop,
         topPadding = 0.dp,
     ) {
                 SettingsSection(
-                    title = "均衡器调节",
+                    title = "Regolazione equalizzatore",
                     titleTrailing = {
                         Text(
-                            text = "重置",
+                            text = "Ripristina",
                             style = MiuixTheme.textStyles.subtitle,
                             color = MiuixTheme.colorScheme.primary,
                             modifier = Modifier
@@ -148,9 +148,9 @@ fun EqualizerScreen(
                         }
                     }
                 }
-                SettingsSection(title = "高级音效") {
+                SettingsSection(title = "Effetti audio avanzati") {
                     SwitchPreference(
-                        title = "启用高级音效",
+                        title = "Attiva effetti avanzati",
                         checked = settings.advancedEffectsEnabled,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)

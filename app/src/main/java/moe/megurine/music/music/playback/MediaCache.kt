@@ -303,7 +303,7 @@ object MediaCache {
                 if (type.contains("text/html", true) || type.contains("application/json", true)) {
                     ds.close()
                     delegate = null
-                    throw IOException("非音频响应: $type")
+                    throw IOException("Risposta non audio: $type")
                 }
 
                 val total = totalAudioSize(ds)
@@ -316,7 +316,7 @@ object MediaCache {
                         MediaCache.removeVirtualKey(MegurineApp.instance, uri.toString())
                         MediaCache.markSuspect(MegurineApp.instance, uri.toString())
                         StreamApi.invalidateStreamUrl(id, br, source)
-                        throw IOException("上游文件已更换: $stored -> $total")
+                        throw IOException("File sul server cambiato: $stored -> $total")
                     }
                 }
 
@@ -366,12 +366,12 @@ object MediaCache {
 
         override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
             val result = delegate?.read(buffer, offset, length)
-                ?: throw IOException("DataSource 尚未打开")
+                ?: throw IOException("DataSource non ancora aperto")
             if (bytesRemainingCheck != C.LENGTH_UNSET.toLong()) {
                 if (result == C.RESULT_END_OF_INPUT) {
                     val id = streamId
                     if (id != null) StreamApi.invalidateStreamUrl(id, streamBr, streamSource)
-                    throw IOException("上游提前断流，还差 $bytesRemainingCheck 字节")
+                    throw IOException("Flusso interrotto in anticipo, mancano $bytesRemainingCheck byte")
                 }
                 bytesRemainingCheck -= result
                 if (bytesRemainingCheck <= 0L) bytesRemainingCheck = C.LENGTH_UNSET.toLong()
@@ -437,7 +437,7 @@ object MediaCache {
 
         override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
             delegate?.read(buffer, offset, length)
-                ?: throw IOException("DataSource 尚未打开")
+                ?: throw IOException("DataSource non ancora aperto")
 
         override fun getUri(): Uri = delegate?.uri ?: Uri.EMPTY
 

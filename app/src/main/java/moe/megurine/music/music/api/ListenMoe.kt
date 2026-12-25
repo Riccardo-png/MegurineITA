@@ -36,14 +36,14 @@ enum class ListenMoeStation(
 ) {
     JPOP(
         key = "jpop",
-        label = "日语流行",
+        label = "Pop giapponese",
         shortLabel = "JPOP",
         streamUrl = "https://listen.moe/fallback",
         gatewayUrl = "wss://listen.moe/gateway_v2",
     ),
     KPOP(
         key = "kpop",
-        label = "韩语流行",
+        label = "Pop coreano",
         shortLabel = "KPOP",
         streamUrl = "https://listen.moe/kpop/fallback",
         gatewayUrl = "wss://listen.moe/kpop/gateway_v2",
@@ -248,7 +248,7 @@ object ListenMoeController {
     private fun onStationFailed(station: ListenMoeStation) {
         val state = _state.value
         if (state.active && state.station == station && state.song == null) {
-            _state.update { it.copy(error = "LISTEN.moe 连接失败") }
+            _state.update { it.copy(error = "Connessione a LISTEN.moe non riuscita") }
         }
     }
 
@@ -418,7 +418,7 @@ internal class ListenMoeGateway(
         }
         out.write(request.toByteArray())
         out.flush()
-        if (!readHeaders(input).contains(" 101 ")) throw IOException("握手失败")
+        if (!readHeaders(input).contains(" 101 ")) throw IOException("Handshake non riuscito")
         output = out
         startHeartbeat()
         this.input = input
@@ -431,7 +431,7 @@ internal class ListenMoeGateway(
         var matched = 0
         while (buffer.size() < 16_384) {
             val b = input.read()
-            if (b < 0) throw IOException("连接已断开")
+            if (b < 0) throw IOException("Connessione interrotta")
             buffer.write(b)
             matched = when {
                 b == '\r'.code && (matched == 0 || matched == 2) -> matched + 1
@@ -462,13 +462,13 @@ internal class ListenMoeGateway(
     }
 
     private fun readFrames() {
-        val input = input ?: throw IOException("连接未建立")
+        val input = input ?: throw IOException("Connessione non stabilita")
         val builder = ByteArrayOutputStream()
         while (running) {
             val first = input.read()
-            if (first < 0) throw IOException("连接已断开")
+            if (first < 0) throw IOException("Connessione interrotta")
             val second = input.read()
-            if (second < 0) throw IOException("连接已断开")
+            if (second < 0) throw IOException("Connessione interrotta")
             val fin = first and 0x80 != 0
             val opcode = first and 0x0F
             val masked = second and 0x80 != 0
@@ -480,7 +480,7 @@ internal class ListenMoeGateway(
                 repeat(8) { value = (value shl 8) or readByte(input).toLong() }
                 length = value
             }
-            if (length < 0L || length > 4L * 1024 * 1024) throw IOException("帧长度异常")
+            if (length < 0L || length > 4L * 1024 * 1024) throw IOException("Lunghezza del frame anomala")
             val mask = if (masked) ByteArray(4).also { readFully(input, it) } else null
             val payload = ByteArray(length.toInt()).also { readFully(input, it) }
             if (mask != null) {
@@ -507,7 +507,7 @@ internal class ListenMoeGateway(
                 }
                 0x8 -> {
                     runCatching { writeFrame(0x8, ByteArray(0)) }.let {}
-                    throw IOException("连接已关闭")
+                    throw IOException("Connessione chiusa")
                 }
             }
         }
@@ -539,7 +539,7 @@ internal class ListenMoeGateway(
 
     private fun readByte(input: InputStream): Int {
         val value = input.read()
-        if (value < 0) throw IOException("连接已断开")
+        if (value < 0) throw IOException("Connessione interrotta")
         return value
     }
 
@@ -547,7 +547,7 @@ internal class ListenMoeGateway(
         var offset = 0
         while (offset < target.size) {
             val read = input.read(target, offset, target.size - offset)
-            if (read < 0) throw IOException("连接已断开")
+            if (read < 0) throw IOException("Connessione interrotta")
             offset += read
         }
     }

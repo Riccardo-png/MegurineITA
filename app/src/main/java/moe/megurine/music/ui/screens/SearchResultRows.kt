@@ -116,7 +116,7 @@ internal fun SearchResults(
                         .padding(top = topPadding),
                     contentAlignment = Alignment.Center,
                 ) {
-                    RefreshIndicator(text = "正在搜索", size = 22.dp, strokeWidth = 2.dp)
+                    RefreshIndicator(text = "Ricerca in corso", size = 22.dp, strokeWidth = 2.dp)
                 }
             } else when (category) {
             0 -> SongResultList(
@@ -128,13 +128,13 @@ internal fun SearchResults(
                 onMore = onMore,
                 onLoadMore = onLoadMoreSongs,
                 loadingMore = loadingMoreSongs,
-                emptyText = if (sourceMissing) "请先选择音源" else "没有找到相关歌曲",
+                emptyText = if (sourceMissing) "Scegli prima una sorgente" else "Nessun brano trovato",
                 emptyModifier = emptyModifier,
             )
 
             1 -> if (artists.isEmpty() && !loading) {
                 EmptyHint(
-                    text = if (sourceMissing) "请先选择音源" else "没有找到相关歌手",
+                    text = if (sourceMissing) "Scegli prima una sorgente" else "Nessun artista trovato",
                     modifier = emptyModifier,
                     centered = true,
                     icon = MiuixIcons.Symbol.ContactsCircle.toImageVector(),
@@ -157,7 +157,7 @@ internal fun SearchResults(
 
             2 -> if (albums.isEmpty() && !loading) {
                 EmptyHint(
-                    text = if (sourceMissing) "请先选择音源" else "没有找到相关专辑",
+                    text = if (sourceMissing) "Scegli prima una sorgente" else "Nessun album trovato",
                     modifier = emptyModifier,
                     centered = true,
                     icon = MiuixIcons.Symbol.Album2.toImageVector(),
@@ -180,7 +180,7 @@ internal fun SearchResults(
 
             3 -> if (playlists.isEmpty() && !loading) {
                 EmptyHint(
-                    text = if (sourceMissing) "请先选择音源" else "没有找到相关歌单",
+                    text = if (sourceMissing) "Scegli prima una sorgente" else "Nessuna playlist trovata",
                     modifier = emptyModifier,
                     centered = true,
                     icon = MiuixIcons.Symbol.Item.toImageVector(),
@@ -205,7 +205,7 @@ internal fun SearchResults(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                RefreshIndicator(text = "正在加载", size = 20.dp, strokeWidth = 2.dp)
+                                RefreshIndicator(text = "Caricamento", size = 20.dp, strokeWidth = 2.dp)
                             }
                         }
                     }
@@ -226,7 +226,7 @@ internal fun SongResultList(
     onMore: (Song) -> Unit,
     onLoadMore: () -> Unit,
     loadingMore: Boolean,
-    emptyText: String = "没有找到相关歌曲",
+    emptyText: String = "Nessun brano trovato",
     emptyModifier: Modifier = Modifier,
 ) {
     val columns = songColumns()
@@ -270,7 +270,7 @@ internal fun SongResultList(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        RefreshIndicator(text = "正在加载", size = 20.dp, strokeWidth = 2.dp)
+                        RefreshIndicator(text = "Caricamento", size = 20.dp, strokeWidth = 2.dp)
                     }
                 }
             }
@@ -318,7 +318,7 @@ internal fun ArtistResultRow(
             if (artist.songCount > 0) {
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "${artist.songCount} 首歌曲",
+                    text = "Brani: ${artist.songCount}",
                     color = scheme.onSurfaceVariantSummary,
                     fontSize = 13.sp,
                     maxLines = 1,
@@ -391,8 +391,8 @@ internal fun AlbumResultRow(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = buildString {
-                    append(album.artist.ifBlank { "未知艺人" })
-                    if (album.size > 0) append(" · ${album.size} 首歌曲")
+                    append(album.artist.ifBlank { "Artista sconosciuto" })
+                    if (album.size > 0) append(" · brani: ${album.size}")
                 },
                 color = scheme.onSurfaceVariantSummary,
                 fontSize = 13.sp,
@@ -417,7 +417,7 @@ internal fun AlbumResultRow(
         ) {
             FavoriteHeartIcon(
                 liked = isFavorite,
-                contentDescription = if (isFavorite) "取消收藏专辑" else "收藏专辑",
+                contentDescription = if (isFavorite) "Togli album dai preferiti" else "Aggiungi album ai preferiti",
                 label = "albumResultFavoriteHeart",
             )
         }
@@ -477,8 +477,8 @@ internal fun PlaylistResultRow(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = buildString {
-                    append(playlist.creator.ifBlank { "网易云音乐" })
-                    if (playlist.trackCount > 0) append(" · ${playlist.trackCount} 首")
+                    append(playlist.creator.ifBlank { "NetEase Cloud Music" })
+                    if (playlist.trackCount > 0) append(" · brani: ${playlist.trackCount}")
                 },
                 color = scheme.onSurfaceVariantSummary,
                 fontSize = 13.sp,
@@ -500,7 +500,7 @@ internal fun PlaylistResultRow(
         ) {
             Image(
                 imageVector = MiuixIcons.Symbol.Add.toImageVector(),
-                contentDescription = "添加到歌单",
+                contentDescription = "Aggiungi alla playlist",
                 modifier = Modifier.size(24.dp).graphicsLayer { alpha = if (adding) 0.35f else 1f },
                 colorFilter = ColorFilter.tint(scheme.onSurface),
             )

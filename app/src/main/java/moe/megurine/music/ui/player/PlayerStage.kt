@@ -587,14 +587,14 @@ internal fun CoverActionOverlay(
                                 val ok = CoverSaver.save(context, track.coverUrl, track.title)
                                 Toast.makeText(
                                     context,
-                                    if (ok) "已保存封面到 Pictures/Megurine" else "封面保存失败",
+                                    if (ok) "Copertina salvata in Pictures/Megurine" else "Salvataggio copertina non riuscito",
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             }
                         }
                     },
                     icon = MiuixIcons.Symbol.FileDownloads.toImageVector(SymbolWeights.Demibold),
-                    description = "下载封面",
+                    description = "Scarica copertina",
                     tint = scheme.onSurface,
                 )
                 CoverActionButton(
@@ -606,7 +606,7 @@ internal fun CoverActionOverlay(
                         }
                     },
                     icon = MiuixIcons.Symbol.Photos.toImageVector(SymbolWeights.Demibold),
-                    description = "更换封面",
+                    description = "Cambia copertina",
                     tint = scheme.onSurface,
                 )
                 if (keepRestoreButton) {
@@ -619,7 +619,7 @@ internal fun CoverActionOverlay(
                             }
                         },
                         icon = MiuixIcons.Symbol.DeletedApps.toImageVector(SymbolWeights.Demibold),
-                        description = "还原封面",
+                        description = "Ripristina copertina",
                         tint = scheme.onSurface,
                     )
                 }
@@ -692,7 +692,7 @@ private fun NoLyricsHint(
             )
             Spacer(Modifier.height(14.dp))
             Text(
-                text = if (loading) "加载歌词中..." else "没有歌词",
+                text = if (loading) "Caricamento testo..." else "Nessun testo",
                 color = palette.secondary,
                 fontSize = 17.sp,
             )

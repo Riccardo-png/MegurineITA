@@ -124,7 +124,7 @@ fun DataSettingsScreen(
         scope.launch {
             val payload = withContext(Dispatchers.IO) { BackupStore.read(context, uri) }
             if (payload == null) {
-                Toast.makeText(context, "备份文件无法读取", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Impossibile leggere il backup", Toast.LENGTH_SHORT).show()
             } else {
                 pendingRestore = payload
             }
@@ -132,13 +132,13 @@ fun DataSettingsScreen(
     }
 
     SettingsPage(
-        title = if (cloudOnly) "云端服务器" else "数据管理",
+        title = if (cloudOnly) "Server cloud" else "Gestione dati",
         onBack = onBack,
         backdrop = backdrop,
         endAction = {
             if (cloudOnly) {
             AppTooltip(
-                text = "配置服务前，为保证应用正常与云端同步，建议先在根目录创建 Megurine 文件夹",
+                text = "Prima di configurare, crea una cartella Megurine nella radice per la sincronizzazione",
                 state = infoTooltip,
             ) {
                 GlassIconButton(
@@ -149,7 +149,7 @@ fun DataSettingsScreen(
                 ) {
                     TopBarIcon(
                         symbol = MiuixIcons.Symbol.Info,
-                        contentDescription = "说明",
+                        contentDescription = "Informazioni",
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
                 }
@@ -160,30 +160,30 @@ fun DataSettingsScreen(
                 if (cloudOnly) {
                 SettingsSection {
                     ArrowPreference(
-                        title = "WebDAV 服务器配置",
+                        title = "Configurazione server WebDAV",
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                             showWebDavDialog = true
                         },
                     )
                     ArrowPreference(
-                        title = "连通性检验",
+                        title = "Prova connessione",
                         enabled = webdavReady,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                             scope.launch {
                                 val result = WebDavApi.checkConnection()
                                 val message = result.getOrElse {
-                                    "连接失败：${it.message ?: "请检查服务器配置"}"
+                                    "Connessione non riuscita: ${it.message ?: "controlla il server"}il server"}"
                                 }
                                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                             }
                         },
                     )
                 }
-                SettingsSection(title = "自定义") {
+                SettingsSection(title = "Personalizzato") {
                     SwitchPreference(
-                        title = "全盘扫描",
+                        title = "Scansione completa",
                         checked = settings.webdavFullScan,
                         enabled = webdavReady,
                         onCheckedChange = { enabled ->
@@ -192,7 +192,7 @@ fun DataSettingsScreen(
                         },
                     )
                     SwitchPreference(
-                        title = "边听边存",
+                        title = "Salva durante l'ascolto",
                         checked = settings.webdavCacheWhileListening,
                         enabled = webdavReady,
                         onCheckedChange = { enabled ->
@@ -204,7 +204,7 @@ fun DataSettingsScreen(
                                     cloudCacheBytes = 0L
                                     Toast.makeText(
                                         context,
-                                        "已关闭边听边存，云端歌曲缓存已清理",
+                                        "Salvataggio disattivato, cache cloud cancellata",
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                 }
@@ -212,26 +212,26 @@ fun DataSettingsScreen(
                         },
                     )
                 }
-                SettingsSection(title = "备份与恢复") {
+                SettingsSection(title = "Backup e ripristino") {
                     ArrowPreference(
-                        title = "云端备份",
-                        summary = "将歌单、收藏等数据备份到云端",
+                        title = "Backup nel cloud",
+                        summary = "Salva playlist, preferiti e altri dati nel cloud",
                         enabled = webdavReady,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                             scope.launch {
                                 val result = WebDavApi.uploadBackup()
                                 val message = result.fold(
-                                    onSuccess = { name -> "已备份到云端：$name" },
-                                    onFailure = { "云端备份失败：${it.message ?: "请稍后重试"}" },
+                                    onSuccess = { name -> "Backup salvato nel cloud: $name" },
+                                    onFailure = { "Backup cloud non riuscito: ${it.message ?: "riprova più tardi"} più tardi"}" },
                                 )
                                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                             }
                         },
                     )
                     ArrowPreference(
-                        title = "云端恢复",
-                        summary = if (restoring) "正在读取云端备份…" else "选择云端保存的备份以恢复",
+                        title = "Ripristino dal cloud",
+                        summary = if (restoring) "Lettura dei backup cloud…" else "Scegli un backup salvato nel cloud",
                         enabled = webdavReady && !restoring,
                         onClick = {
                             if (restoring) return@ArrowPreference
@@ -243,13 +243,13 @@ fun DataSettingsScreen(
                                 result.onFailure {
                                     Toast.makeText(
                                         context,
-                                        it.message ?: "云端备份读取失败",
+                                        it.message ?: "Lettura del backup cloud non riuscita",
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                 }
                                 val list = result.getOrNull() ?: return@launch
                                 if (list.isEmpty()) {
-                                    Toast.makeText(context, "云端还没有备份文件", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Nessun backup nel cloud", Toast.LENGTH_SHORT).show()
                                 } else {
                                     backupFiles = list
                                     showBackupSheet = true
@@ -262,7 +262,7 @@ fun DataSettingsScreen(
                 SettingsSection {
                     val cacheOptions = AppCache.MAX_CACHE_OPTIONS_MB
                     SliderPreference(
-                        title = "最大缓存大小",
+                        title = "Dimensione massima cache",
                         value = cacheOptions.indexOf(maxCacheMb).coerceAtLeast(0).toFloat(),
                         onValueChange = { index ->
                             val target = cacheOptions[index.toInt().coerceIn(cacheOptions.indices)]
@@ -284,7 +284,7 @@ fun DataSettingsScreen(
                     )
                     val historyOptions = AppCache.MAX_HISTORY_OPTIONS
                     SliderPreference(
-                        title = "历史记录储存数量",
+                        title = "Voci in cronologia",
                         value = historyOptions.indexOf(maxHistoryCount).coerceAtLeast(0).toFloat(),
                         onValueChange = { index ->
                             val target = historyOptions[index.toInt().coerceIn(historyOptions.indices)]
@@ -293,17 +293,17 @@ fun DataSettingsScreen(
                                 AppCache.setMaxHistoryCount(context, target)
                             }
                         },
-                        valueText = "$maxHistoryCount 首",
+                        valueText = "$maxHistoryCount brani",
                         valueRange = 0f..(historyOptions.lastIndex).toFloat(),
                         steps = (historyOptions.size - 2).coerceAtLeast(0),
                         keyPoints = historyOptions.indices.map { it.toFloat() },
                         showKeyPoints = true,
                     )
                 }
-                SettingsSection(title = "备份与恢复") {
+                SettingsSection(title = "Backup e ripristino") {
                     ArrowPreference(
-                        title = "导出数据",
-                        summary = if (exporting) "正在导出…" else "支持备份歌单、收藏、历史与应用设置",
+                        title = "Esporta dati",
+                        summary = if (exporting) "Esportazione…" else "Playlist, preferiti, cronologia e impostazioni",
                         onClick = {
                             if (exporting) return@ArrowPreference
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -315,15 +315,15 @@ fun DataSettingsScreen(
                                 exporting = false
                                 Toast.makeText(
                                     context,
-                                    if (name != null) "已导出到 Download/$name" else "导出失败",
+                                    if (name != null) "Esportato in Download/$name" else "Esportazione non riuscita",
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             }
                         },
                     )
                     ArrowPreference(
-                        title = "恢复数据",
-                        summary = "从备份的 JSON 文件恢复",
+                        title = "Ripristina dati",
+                        summary = "Ripristina da un backup JSON",
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                             restoreLauncher.launch(
@@ -333,9 +333,9 @@ fun DataSettingsScreen(
                     )
                 }
 
-                SettingsSection(title = "清除数据") {
+                SettingsSection(title = "Cancella dati") {
                     ArrowPreference(
-                        title = "清理云端歌曲缓存",
+                        title = "Cancella cache brani cloud",
                         titleColor = errorTitleColors(),
                         endActions = {
                             Text(
@@ -350,7 +350,7 @@ fun DataSettingsScreen(
                         },
                     )
                     ArrowPreference(
-                        title = "清理匹配数据缓存",
+                        title = "Cancella cache abbinamenti",
                         titleColor = errorTitleColors(),
                         endActions = {
                             Text(
@@ -365,7 +365,7 @@ fun DataSettingsScreen(
                         },
                     )
                     ArrowPreference(
-                        title = "清理其他缓存",
+                        title = "Cancella altre cache",
                         titleColor = errorTitleColors(),
                         endActions = {
                             Text(
@@ -400,9 +400,9 @@ fun DataSettingsScreen(
 
     ConfirmDialog(
         show = showClearCacheDialog,
-        title = "清理其他缓存",
-        summary = "是否清理本地缓存？",
-        confirmText = "清理",
+        title = "Cancella altre cache",
+        summary = "Cancellare la cache locale?",
+        confirmText = "Cancella",
         onConfirm = {
             showClearCacheDialog = false
             scope.launch {
@@ -413,7 +413,7 @@ fun DataSettingsScreen(
                 PlayerArtwork.clear()
                 cacheBytes = left
                 cloudCacheBytes = withContext(Dispatchers.IO) { WebDavApi.offlineCacheSize(context) }
-                Toast.makeText(context, "缓存已清理", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Cache cancellata", Toast.LENGTH_SHORT).show()
             }
         },
         onDismiss = { showClearCacheDialog = false },
@@ -422,15 +422,15 @@ fun DataSettingsScreen(
 
     ConfirmDialog(
         show = showClearMatchedDataDialog,
-        title = "清理匹配数据缓存",
-        summary = "是否清理所有手动为歌曲匹配的专辑封面、歌词等元数据缓存？",
-        confirmText = "清理",
+        title = "Cancella cache abbinamenti",
+        summary = "Cancellare i metadati abbinati a mano (copertine, testi, ecc.)?",
+        confirmText = "Cancella",
         onConfirm = {
             showClearMatchedDataDialog = false
             scope.launch {
                 withContext(Dispatchers.IO) { AppCache.clearMatchedData(context) }
                 refreshSizes()
-                Toast.makeText(context, "匹配数据缓存已清理", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Cache abbinamenti cancellata", Toast.LENGTH_SHORT).show()
             }
         },
         onDismiss = { showClearMatchedDataDialog = false },
@@ -439,15 +439,15 @@ fun DataSettingsScreen(
 
     ConfirmDialog(
         show = showClearCloudCacheDialog,
-        title = "清理云端歌曲缓存",
-        summary = "是否清理已缓存到本机的云端歌曲？",
-        confirmText = "清理",
+        title = "Cancella cache brani cloud",
+        summary = "Cancellare i brani cloud salvati sul dispositivo?",
+        confirmText = "Cancella",
         onConfirm = {
             showClearCloudCacheDialog = false
             scope.launch {
                 withContext(Dispatchers.IO) { WebDavApi.clearOfflineCache(context) }
                 cloudCacheBytes = withContext(Dispatchers.IO) { WebDavApi.offlineCacheSize(context) }
-                Toast.makeText(context, "云端歌曲缓存已清理", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Cache brani cloud cancellata", Toast.LENGTH_SHORT).show()
             }
         },
         onDismiss = { showClearCloudCacheDialog = false },
@@ -456,9 +456,9 @@ fun DataSettingsScreen(
 
     ConfirmDialog(
         show = pendingRestore != null,
-        title = "恢复数据",
-        summary = "将覆盖当前所有歌单、收藏、播放历史、关注艺人、专辑库与应用设置，确定要恢复吗？",
-        confirmText = "恢复",
+        title = "Ripristina dati",
+        summary = "Playlist, preferiti, cronologia, artisti seguiti, album e impostazioni verranno sovrascritti. Ripristinare?",
+        confirmText = "Ripristina",
         onConfirm = {
             val payload = pendingRestore
             pendingRestore = null
@@ -477,7 +477,7 @@ fun DataSettingsScreen(
                 }
                 appActions.library.replaceFollowedArtists(payload.followedArtists)
                 appActions.library.replaceFavoriteAlbums(payload.favoriteAlbums)
-                Toast.makeText(context, "恢复成功", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Ripristino completato", Toast.LENGTH_SHORT).show()
             }
         },
         onDismiss = { pendingRestore = null },
@@ -486,7 +486,7 @@ fun DataSettingsScreen(
 
     PickerSheet(
         visible = showBackupSheet,
-        title = "选择备份",
+        title = "Scegli backup",
         onDismiss = { showBackupSheet = false },
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     ) {
@@ -498,14 +498,14 @@ fun DataSettingsScreen(
                     result.onFailure {
                         Toast.makeText(
                             context,
-                            it.message ?: "云端恢复失败",
+                            it.message ?: "Ripristino dal cloud non riuscito",
                             Toast.LENGTH_SHORT,
                         ).show()
                     }
                     val raw = result.getOrNull() ?: return@launch
                     val payload = withContext(Dispatchers.IO) { BackupStore.parse(raw) }
                     if (payload == null) {
-                        Toast.makeText(context, "云端备份文件无法读取", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Impossibile leggere il backup cloud", Toast.LENGTH_SHORT).show()
                     } else {
                         pendingRestore = payload
                     }
@@ -608,12 +608,12 @@ private fun WebDavConfigDialog(
     GlassDialog(
         show = show,
         onDismissRequest = { if (!connecting) close() },
-        title = "WebDAV 服务器",
+        title = "Server WebDAV",
         backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
         material = glassSurfaceMaterial(),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            FieldLabel(text = "服务器地址")
+            FieldLabel(text = "Indirizzo del server")
             DialogTextField(
                 value = url,
                 onValueChange = {
@@ -629,14 +629,14 @@ private fun WebDavConfigDialog(
                 onDone = { close() },
                 modifier = Modifier.padding(bottom = 14.dp),
             )
-            FieldLabel(text = "用户名")
+            FieldLabel(text = "Nome utente")
             DialogTextField(
                 value = username,
                 onValueChange = {
                     username = it
                     removeArmed = false
                 },
-                hint = "用户名由服务商指定",
+                hint = "Nome utente fornito dal servizio",
                 textStyle = TextStyle(
                     fontSize = 16.sp,
                     color = scheme.onSurface,
@@ -645,14 +645,14 @@ private fun WebDavConfigDialog(
                 onDone = { close() },
                 modifier = Modifier.padding(bottom = 14.dp),
             )
-            FieldLabel(text = "密码")
+            FieldLabel(text = "Password")
             DialogTextField(
                 value = password,
                 onValueChange = {
                     password = it
                     removeArmed = false
                 },
-                hint = "请填写授权密码",
+                hint = "Inserisci la password di autorizzazione",
                 textStyle = TextStyle(
                     fontSize = 16.sp,
                     color = scheme.onSurface,
@@ -677,18 +677,18 @@ private fun WebDavConfigDialog(
                     enabled = !connecting,
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text("取消", style = MiuixTheme.textStyles.button)
+                    Text("Annulla", style = MiuixTheme.textStyles.button)
                 }
 
                 if (current.webdavUrl.isNotBlank()) {
                     TextButton(
-                        text = "移除",
+                        text = "Rimuovi",
                         enabled = !connecting,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                             if (!removeArmed) {
                                 removeArmed = true
-                                Toast.makeText(context, "再次点击清空内容", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Tocca ancora per cancellare", Toast.LENGTH_SHORT).show()
                             } else {
                                 removeArmed = false
                                 hideIme()
@@ -697,7 +697,7 @@ private fun WebDavConfigDialog(
                                 password = ""
 
                                 onRemove()
-                                Toast.makeText(context, "已清空服务器信息", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Dati del server cancellati", Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier.weight(1f),
@@ -710,12 +710,12 @@ private fun WebDavConfigDialog(
                     )
                 }
                 TextButton(
-                    text = if (connecting) "连接中" else "确定",
+                    text = if (connecting) "Connessione" else "OK",
                     enabled = !connecting,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         if (url.isBlank()) {
-                            Toast.makeText(context, "请先填写服务器地址", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Inserisci prima l'indirizzo del server", Toast.LENGTH_SHORT).show()
                             return@TextButton
                         }
                         removeArmed = false
@@ -727,13 +727,13 @@ private fun WebDavConfigDialog(
                             result.fold(
                                 onSuccess = {
                                     onSave(url.trim(), username, password)
-                                    Toast.makeText(context, "添加成功", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Aggiunto", Toast.LENGTH_SHORT).show()
                                     onDismiss()
                                 },
                                 onFailure = { error ->
                                     Toast.makeText(
                                         context,
-                                        "连接失败：${error.message ?: "请检查服务器信息"}",
+                                        "Connessione non riuscita: ${error.message ?: "controlla i dati del server"}i dati del server"}",
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                 },

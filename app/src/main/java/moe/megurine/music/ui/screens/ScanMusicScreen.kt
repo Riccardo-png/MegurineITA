@@ -87,7 +87,7 @@ fun ScanMusicScreen(
         if (granted) {
             scanRequest++
         } else {
-            Toast.makeText(context, "没有音频读取权限，无法扫描本地音乐", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Senza il permesso di leggere l'audio non posso cercare la musica locale", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -119,7 +119,7 @@ fun ScanMusicScreen(
             customFolders = customFolders,
             shortAudioMinSeconds = settings.shortAudioMinSeconds,
         )
-        Toast.makeText(context, "扫描完成，共${total}首本地歌曲", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Scansione completata, brani locali: ${total}", Toast.LENGTH_SHORT).show()
     }
 
     fun startScan() {
@@ -132,12 +132,12 @@ fun ScanMusicScreen(
     }
 
     SettingsPage(
-        title = "本地曲库",
+        title = "Libreria locale",
         onBack = onBack,
         backdrop = backdrop,
         endAction = {
             AppTooltipIconButton(
-                lines = listOf("本应用不支持播放 RAW / Opus 等超高码率格式的音频，因此扫描歌曲的数量可能会比实际数量要少"),
+                lines = listOf("I formati ad altissimo bitrate (RAW, Opus, ecc.) non sono supportati: i brani trovati potrebbero essere meno di quelli reali"),
             )
         },
     ) {
@@ -149,9 +149,9 @@ fun ScanMusicScreen(
                     ) {
                         Text(
                             text = when {
-                                scanning -> "已找到${scannedCount}首"
-                            songs.isNotEmpty() -> "共${songs.size}首本地歌曲"
-                            else -> "还没有扫描过本地音乐"
+                                scanning -> "Trovati: ${scannedCount}"
+                            songs.isNotEmpty() -> "Brani locali: ${songs.size}"
+                            else -> "Musica locale non ancora scansionata"
                         },
                         color = MiuixTheme.colorScheme.onSurface,
                         fontSize = 16.sp,
@@ -171,16 +171,16 @@ fun ScanMusicScreen(
                             colors = ButtonDefaults.buttonColorsPrimary(),
                         ) {
                             Text(
-                                text = if (scanning) "正在扫描…" else "开始扫描",
+                                text = if (scanning) "Scansione…" else "Avvia scansione",
                                 fontSize = 16.sp,
                             )
                         }
                     }
                 }
 
-                SettingsSection(title = "自定义文件夹") {
+                SettingsSection(title = "Cartelle personalizzate") {
                     ArrowPreference(
-                        title = "添加自定义文件夹",
+                        title = "Aggiungi cartella",
                         onClick = { folderLauncher.launch(null) },
                     )
                     settings.scanFolders.forEach { raw ->
@@ -194,9 +194,9 @@ fun ScanMusicScreen(
                     }
                 }
 
-                SettingsSection(title = "扫描选项") {
+                SettingsSection(title = "Opzioni di scansione") {
                     SwitchPreference(
-                        title = "跳过短音频",
+                        title = "Ignora audio brevi",
                         checked = settings.skipShortAudio,
                         onCheckedChange = { enabled ->
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -219,8 +219,8 @@ fun ScanMusicScreen(
                                 val index = value.toInt().coerceIn(options.indices)
                                 appActions.library.setShortAudioMinSeconds(options[index])
                             },
-                            title = "音频最短时长",
-                            valueText = "${settings.shortAudioMinSeconds} 秒",
+                            title = "Durata minima",
+                            valueText = "${settings.shortAudioMinSeconds} s",
                             valueRange = 0f..(options.lastIndex.toFloat()),
                             steps = options.size - 2,
                             showKeyPoints = true,
@@ -229,13 +229,13 @@ fun ScanMusicScreen(
                     }
                 }
 
-                SettingsSection(title = "隐藏") {
+                SettingsSection(title = "Nascondi") {
                     ArrowPreference(
-                        title = "被隐藏的歌曲",
+                        title = "Brani nascosti",
                         onClick = onOpenHiddenSongs,
                     )
                     ArrowPreference(
-                        title = "被隐藏的文件夹",
+                        title = "Cartelle nascoste",
                         onClick = onOpenHiddenFolders,
                     )
                 }
@@ -243,9 +243,9 @@ fun ScanMusicScreen(
 
     ConfirmDialog(
         show = pendingRemoval != null,
-        title = "移除文件夹",
-        summary = "确认移除该文件夹吗？已扫描的歌曲需要刷新后才会消失",
-        confirmText = "移除",
+        title = "Rimuovi cartella",
+        summary = "Rimuovere la cartella? I brani spariranno dopo l'aggiornamento",
+        confirmText = "Rimuovi",
         onConfirm = {
             val raw = pendingRemoval
             pendingRemoval = null
@@ -310,15 +310,15 @@ private fun ScanFolderRow(
 }
 
 private fun scanSummary(count: Int, lastScanAt: Long): String {
-    if (lastScanAt <= 0L) return "首次使用前，请点击扫描歌曲刷新曲库状态"
+    if (lastScanAt <= 0L) return "Al primo utilizzo, avvia la scansione per aggiornare la libreria"
     val minutes = (System.currentTimeMillis() - lastScanAt) / 60_000L
     val whenText = when {
-        minutes < 1 -> "刚刚"
-        minutes < 60 -> "${minutes}分钟前"
-        minutes < 60 * 24 -> "${minutes / 60}小时前"
-        else -> "${minutes / (60 * 24)}天前"
+        minutes < 1 -> "Adesso"
+        minutes < 60 -> "${minutes} min fa"
+        minutes < 60 * 24 -> "${minutes / 60} h fa"
+        else -> "${minutes / (60 * 24)} g fa"
     }
-    return if (count > 0) "上次扫描时间：$whenText" else "上次扫描时间：$whenText，没有找到歌曲"
+    return if (count > 0) "Ultima scansione: $whenText" else "Ultima scansione: $whenText, nessun brano trovato"
 }
 
 internal fun customFolderDisplayPath(uriString: String): String {

@@ -242,7 +242,7 @@ fun AlbumScreen(
                 when {
                     mainArtists.size > 1 -> "Various Artists"
                     mainArtists.size == 1 -> mainArtists.first()
-                    else -> "未知专辑艺术家"
+                    else -> "Artista album sconosciuto"
                 }
             }
         }
@@ -305,7 +305,7 @@ fun AlbumScreen(
                     cover = cover,
                     title = albumTitle,
                     artist = albumArtistLabel,
-                    summary = "${songs.size} 首歌曲" + if (publishDate.isNotBlank()) " · $publishDate" else "",
+                    summary = "Brani: ${songs.size}" + if (publishDate.isNotBlank()) " · $publishDate" else "",
                     hasWiki = albumWiki.isNotBlank(),
                     isFavorite = isAlbumFavorite,
                     onWiki = {
@@ -332,10 +332,10 @@ fun AlbumScreen(
                             .align(Alignment.Center)
                             .graphicsLayer { alpha = loadingAlpha },
                     ) {
-                        RefreshIndicator(text = "正在加载", size = 22.dp, strokeWidth = 2.dp)
+                        RefreshIndicator(text = "Caricamento", size = 22.dp, strokeWidth = 2.dp)
                     }
                 } else if (songs.isEmpty()) {
-                    EmptyStateOverlay(icon = null, text = "暂无歌曲")
+                    EmptyStateOverlay(icon = null, text = "Nessun brano")
                 }
             },
         ) {
@@ -395,7 +395,7 @@ internal fun AlbumWikiSheet(
     }
     PickerSheet(
         visible = visible,
-        title = "专辑百科",
+        title = "Scheda album",
         onDismiss = onDismiss,
         onDismissFinished = { PopupPaletteOverride.colors = null },
         material = glassSurfaceMaterial(dark),
@@ -535,7 +535,7 @@ internal fun AlbumHeroHeader(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "百科",
+                        text = "Scheda",
                         color = controlBackground.copy(alpha = 0.78f),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
@@ -619,7 +619,7 @@ internal fun AlbumPlayAllPill(
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = "播放全部",
+            text = "Riproduci tutto",
             color = content,
             fontSize = 15.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -649,7 +649,7 @@ internal fun AlbumShuffleButton(
     ) {
         Icon(
             imageVector = ShuffleIcon,
-            contentDescription = "随机播放",
+            contentDescription = "Casuale",
             tint = content,
             modifier = Modifier.size(18.dp),
         )
@@ -679,7 +679,7 @@ internal fun AlbumFavoriteButton(
     ) {
         FavoriteHeartIcon(
             liked = isFavorite,
-            contentDescription = if (isFavorite) "取消收藏专辑" else "收藏专辑",
+            contentDescription = if (isFavorite) "Togli album dai preferiti" else "Aggiungi album ai preferiti",
             iconSize = 18.dp,
             unselectedTint = content,
             selectedTint = content,

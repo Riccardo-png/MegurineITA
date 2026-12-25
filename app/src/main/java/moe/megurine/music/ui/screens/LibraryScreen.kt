@@ -107,7 +107,7 @@ data class LocalFolder(
         get() = path.trimEnd('/').substringAfterLast('/').ifBlank { path }
 
     val displayName: String
-        get() = if (isDownload) "下载文件夹" else name
+        get() = if (isDownload) "Cartella download" else name
 
     val key: String get() = if (isCloud) "cloud:$path" else path
 }
@@ -268,14 +268,14 @@ fun LibraryScreen(
                 actions = buildList {
                     add(
                         SelectionAction(
-                            label = "添加到",
+                            label = "Aggiungi a",
                             icon = MiuixIcons.Symbol.AddCircle.toImageVector(),
                             enabled = hasPicked,
                         ) { onBatchAddToPlaylist(picked) },
                     )
                     add(
                         SelectionAction(
-                            label = "加入队列",
+                            label = "Metti in coda",
                             icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                             enabled = hasPicked,
                         ) {
@@ -287,7 +287,7 @@ fun LibraryScreen(
                     if (tab == 0) {
                         add(
                             SelectionAction(
-                                label = "隐藏",
+                                label = "Nascondi",
                                 icon = MiuixIcons.Symbol.Hide.toImageVector(),
                                 enabled = hasPicked,
                             ) { confirmHideSongs = true },
@@ -295,7 +295,7 @@ fun LibraryScreen(
                     }
                     add(
                         SelectionAction(
-                            label = "删除",
+                            label = "Elimina",
                             icon = MiuixIcons.Symbol.Delete.toImageVector(),
                             tint = scheme.error,
                             enabled = hasPicked,
@@ -312,13 +312,13 @@ fun LibraryScreen(
 
     ConfirmDialog(
         show = confirmDelete,
-        title = "删除歌曲",
+        title = "Elimina brano",
         summary = if (tab == 1) {
-            "确认从云端删除 ${selectedIds.size} 首歌曲吗？"
+            "Eliminare ${selectedIds.size} brani dal cloud?"
         } else {
-            "确认从下载文件夹中删除 ${selectedIds.size} 首歌曲吗？"
+            "Eliminare ${selectedIds.size} brani dalla cartella dei download?"
         },
-        confirmText = "删除",
+        confirmText = "Elimina",
         onConfirm = {
             val picked = songs.filter { it.id in selectedIds }
             confirmDelete = false
@@ -331,9 +331,9 @@ fun LibraryScreen(
 
     ConfirmDialog(
         show = confirmHideSongs,
-        title = "隐藏歌曲",
-        summary = "是否要隐藏${selectedIds.size}首歌曲？",
-        confirmText = "隐藏",
+        title = "Nascondi brani",
+        summary = "Nascondere ${selectedIds.size} brani?",
+        confirmText = "Nascondi",
         onConfirm = {
             val picked = songs.filter { it.id in selectedIds }
             confirmHideSongs = false
@@ -347,9 +347,9 @@ fun LibraryScreen(
     val folderToHide = hideFolderTarget
     ConfirmDialog(
         show = folderToHide != null,
-        title = "隐藏文件夹",
-        summary = "是否隐藏该文件夹及其所有歌曲？",
-        confirmText = "隐藏",
+        title = "Nascondi cartella",
+        summary = "Nascondere la cartella e tutti i suoi brani?",
+        confirmText = "Nascondi",
         onConfirm = {
             val target = hideFolderTarget
             hideFolderTarget = null
@@ -395,7 +395,7 @@ fun LibraryScreen(
                             result.exceptionOrNull()?.let { error ->
                                 Toast.makeText(
                                     context,
-                                    error.message ?: "云端歌曲读取失败",
+                                    error.message ?: "Lettura dei brani cloud non riuscita",
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             }
@@ -405,7 +405,7 @@ fun LibraryScreen(
             },
             pullToRefreshState = pullState,
             contentPadding = PaddingValues(top = topInset),
-            refreshTexts = listOf("下拉刷新", "松开刷新", "正在刷新", "刷新成功"),
+            refreshTexts = listOf("Trascina per aggiornare", "Rilascia per aggiornare", "Aggiornamento", "Aggiornato"),
         ) {
         HorizontalPager(
             state = pagerState,
@@ -556,9 +556,9 @@ fun LibraryScreen(
                                 else -> MiuixIcons.Symbol.FolderFill.toImageVector()
                             },
                             text = when (page) {
-                                0 -> "没有本地歌曲"
-                                1 -> "没有云端歌曲"
-                                else -> "没有文件夹"
+                                0 -> "Nessun brano locale"
+                                1 -> "Nessun brano nel cloud"
+                                else -> "Nessuna cartella"
                             },
                         )
                     }
@@ -654,7 +654,7 @@ private fun LazyListScope.folderPage(
                     },
                 ),
                 title = entry.displayName,
-                summary = if (entry.isCloud) "云端 · ${entry.path}" else entry.path,
+                summary = if (entry.isCloud) "Cloud · ${entry.path}" else entry.path,
                 startAction = {
                     Image(
                         imageVector = when {

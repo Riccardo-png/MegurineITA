@@ -148,7 +148,7 @@ fun ArtistPickerSheet(
 
     PickerSheet(
         visible = song != null,
-        title = "选择歌手",
+        title = "Scegli artista",
         onDismiss = onDismiss,
         backdrop = backdrop,
     ) {

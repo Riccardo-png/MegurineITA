@@ -115,7 +115,7 @@ object MetadataEditBridge {
         song: Song,
         uris: EditorUris,
     ) {
-        val displayTitle = listOfNotNull(song.name, song.artistText.takeIf { it != "未知艺术家" })
+        val displayTitle = listOfNotNull(song.name, song.artistText.takeIf { it != "Artista sconosciuto" })
             .filter { it.isNotBlank() }
             .joinToString(" - ")
             .ifBlank { song.name }

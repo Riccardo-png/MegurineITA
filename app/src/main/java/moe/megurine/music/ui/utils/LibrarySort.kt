@@ -2,12 +2,12 @@ package moe.megurine.music.ui.utils
 import moe.megurine.music.music.Song
 
 enum class LibrarySortKey(val label: String) {
-    TITLE("标题"),
-    ARTIST("歌手"),
-    ALBUM("专辑"),
-    FILE_SIZE("文件大小"),
-    ADDED_TIME("添加时间"),
-    DURATION("时长"),
+    TITLE("Titolo"),
+    ARTIST("Artisti"),
+    ALBUM("Album"),
+    FILE_SIZE("Dimensione file"),
+    ADDED_TIME("Data di aggiunta"),
+    DURATION("Durata"),
 }
 
 enum class LibrarySortTarget {

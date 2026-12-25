@@ -86,7 +86,7 @@ internal fun AppTooltip(
 @Composable
 fun AppTooltipIconButton(
     lines: List<String>,
-    contentDescription: String = "说明",
+    contentDescription: String = "Informazioni",
 ) {
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current

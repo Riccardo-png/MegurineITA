@@ -141,9 +141,9 @@ private val TrackHeaderCardLift = 6.dp
 private fun launchLyricoEditor(context: Context, song: Song) {
     when (MetadataEditBridge.edit(context, song)) {
         MetadataEditBridge.Result.NotInstalled ->
-            Toast.makeText(context, "还没有安装Lyrico", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Lyrico non è installato", Toast.LENGTH_SHORT).show()
         MetadataEditBridge.Result.Failed ->
-            Toast.makeText(context, "无法在Lyrico中编辑该歌曲", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Impossibile modificare il brano in Lyrico", Toast.LENGTH_SHORT).show()
         MetadataEditBridge.Result.Launched -> Unit
     }
 }
@@ -163,7 +163,7 @@ fun TrackMoreSheet(
     onShare: (Song) -> Unit,
     onHide: ((Song) -> Unit)? = null,
     onDelete: ((Song) -> Unit)? = null,
-    deleteLabel: String = "删除歌曲",
+    deleteLabel: String = "Elimina brano",
     deleteIcon: ImageVector = MiuixIcons.Symbol.Delete.toImageVector(),
     showFavoriteOption: Boolean = true,
     showSleepTimerEntry: Boolean = false,
@@ -193,7 +193,7 @@ fun TrackMoreSheet(
         if (text.isBlank()) return
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-        Toast.makeText(context, "已复制$label", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Copiato: $label", Toast.LENGTH_SHORT).show()
     }
 
     val layoutDirection = LocalLayoutDirection.current
@@ -245,19 +245,19 @@ fun TrackMoreSheet(
                 ) {
                     TrackInfoTile(
                         icon = MiuixIcons.Symbol.ContactsCircle.toImageVector(),
-                        label = "艺术家",
+                        label = "Artista",
                         value = target.artistText,
                         modifier = Modifier.weight(1f),
-                        onLongClick = { copyToClipboard("歌手名称", target.artistText) },
+                        onLongClick = { copyToClipboard("Nome artista", target.artistText) },
                     ) { onDismiss(); onOpenArtist(target) }
                     TrackInfoTile(
                         icon = MiuixIcons.Symbol.Album2.toImageVector(),
-                        label = "专辑",
+                        label = "Album",
                         value = target.albumText,
                         modifier = Modifier.weight(1f),
 
                         enabled = target.album.isNotBlank(),
-                        onLongClick = { copyToClipboard("专辑名称", target.albumText) },
+                        onLongClick = { copyToClipboard("Nome album", target.albumText) },
                     ) { onDismiss(); onOpenAlbum(target) }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -308,7 +308,7 @@ fun TrackMoreSheet(
                                 } else {
                                     MiuixIcons.Symbol.Favorites.toImageVector(SymbolWeights.Demibold)
                                 },
-                                contentDescription = if (liked) "取消收藏" else "加入收藏",
+                                contentDescription = if (liked) "Togli dai preferiti" else "Aggiungi ai preferiti",
                                 modifier = Modifier.size(24.dp),
                                 colorFilter = ColorFilter.tint(
                                     if (liked) FavoriteHeartRed else scheme.onSurface.copy(alpha = 0.92f),
@@ -343,7 +343,7 @@ fun TrackMoreSheet(
                     val cloudReady = settings.webdavUrl.isNotBlank()
                     MenuEntry(
                         icon = MiuixIcons.Symbol.UploadCloud.toImageVector(),
-                        text = "上传到云端",
+                        text = "Carica nel cloud",
                         tint = if (cloudReady) {
                             scheme.onSurface
                         } else {
@@ -354,7 +354,7 @@ fun TrackMoreSheet(
                         onDismiss()
                         onUploadToCloud(target)
                     }
-                    MenuEntry(MiuixIcons.Symbol.Edit.toImageVector(), "在 Lyrico 中编辑元数据") {
+                    MenuEntry(MiuixIcons.Symbol.Edit.toImageVector(), "Modifica metadati in Lyrico") {
                         onDismiss()
                         launchLyricoEditor(context, target)
                     }
@@ -362,20 +362,20 @@ fun TrackMoreSheet(
 
                 if (target.isCloud) {
                 } else if (!target.isLocal) {
-                    MenuEntry(MiuixIcons.Symbol.Music1.toImageVector(), "切换音源") {
+                    MenuEntry(MiuixIcons.Symbol.Music1.toImageVector(), "Cambia sorgente") {
                         onDismiss()
                         onOpenSourceSwitch(target)
                     }
-                    MenuEntry(MiuixIcons.Symbol.Reply.toImageVector(), "查看评论") {
+                    MenuEntry(MiuixIcons.Symbol.Reply.toImageVector(), "Vedi commenti") {
                         onDismiss()
                         onOpenComments(target)
                     }
-                    MenuEntry(MiuixIcons.Symbol.Download.toImageVector(), "下载到本地") { onDismiss(); onDownload(target) }
-                    MenuEntry(MiuixIcons.Symbol.Share.toImageVector(), "分享") { onDismiss(); onShare(target) }
+                    MenuEntry(MiuixIcons.Symbol.Download.toImageVector(), "Scarica") { onDismiss(); onDownload(target) }
+                    MenuEntry(MiuixIcons.Symbol.Share.toImageVector(), "Condividi") { onDismiss(); onShare(target) }
                 }
 
                 if (onHide != null && target.isLocal) {
-                    MenuEntry(MiuixIcons.Symbol.Hide.toImageVector(), "隐藏歌曲") {
+                    MenuEntry(MiuixIcons.Symbol.Hide.toImageVector(), "Nascondi brani") {
                         onDismiss()
                         onHide(target)
                     }
@@ -399,11 +399,11 @@ fun TrackMoreSheet(
             onDismiss = { queueAddExpanded.value = false },
             items = listOf(
                 GlassMenuEntry(
-                    label = "下一首播放",
+                    label = "Riproduci dopo",
                     icon = MiuixIcons.Symbol.Add.toImageVector(SymbolWeights.Demibold),
                 ) { onPlayNext(target) },
                 GlassMenuEntry(
-                    label = "插入队列末尾",
+                    label = "Aggiungi in fondo alla coda",
                     icon = MiuixIcons.Symbol.Playlist.toImageVector(SymbolWeights.Demibold),
                 ) { onAddToQueue(target) },
             ),
@@ -431,8 +431,8 @@ private fun TrackSummaryHeader(
                     onLongPress = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("歌曲名称", target.name))
-                        Toast.makeText(context, "已复制歌曲名称", Toast.LENGTH_SHORT).show()
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Titolo del brano", target.name))
+                        Toast.makeText(context, "Titolo copiato", Toast.LENGTH_SHORT).show()
                     },
                 )
             }
@@ -469,11 +469,11 @@ private fun TrackSummaryHeader(
                             )
                         }
                     } else if (target.isCloud) {
-                        SourceBadge(text = "云端", container = SourceColorCloud)
+                        SourceBadge(text = "Cloud", container = SourceColorCloud)
                     } else if (target.isLocal) {
-                        SourceBadge(text = "本地", container = SourceColorLocal)
+                        SourceBadge(text = "Locali", container = SourceColorLocal)
                     } else if (showSourceTags) {
-                        SourceBadge(text = "网易", container = SourceColorNetease)
+                        SourceBadge(text = "NetEase", container = SourceColorNetease)
                     }
                     if (target.isLocal) QualityBadge(target.qualityLabel)
                     Text(
@@ -534,7 +534,7 @@ private fun TrackInfoTile(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = value.ifBlank { "未知" },
+            text = value.ifBlank { "Sconosciuto" },
             color = scheme.onSurface.copy(alpha = contentAlpha),
             fontSize = 15.sp,
             maxLines = 1,

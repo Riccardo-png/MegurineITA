@@ -58,7 +58,7 @@ internal fun PlaylistAddMenuPopup(
 ) {
     GlassPopupHost(expanded, anchor, anchorContent, backdrop, onDismiss) { onItemClick ->
         GlassPopupItem(
-            text = "链接导入",
+            text = "Importa da link",
             icon = MiuixIcons.Symbol.Link.toImageVector(),
             onClick = {
                 onItemClick()
@@ -66,7 +66,7 @@ internal fun PlaylistAddMenuPopup(
             },
         )
         GlassPopupItem(
-            text = "JSON 导入",
+            text = "Importa JSON",
             icon = MiuixIcons.Symbol.Install.toImageVector(),
             onClick = {
                 onItemClick()
@@ -74,7 +74,7 @@ internal fun PlaylistAddMenuPopup(
             },
         )
         GlassPopupItem(
-            text = "手动创建",
+            text = "Crea manualmente",
             icon = MiuixIcons.Symbol.Edit.toImageVector(),
             onClick = {
                 onItemClick()
@@ -122,7 +122,7 @@ internal fun PlaylistLinkImportDialog(
     }
 
     GlassDialog(
-        title = "链接导入",
+        title = "Importa da link",
         show = show,
         onDismissRequest = { if (!busy) dismiss() },
         backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
@@ -132,7 +132,7 @@ internal fun PlaylistLinkImportDialog(
             DialogTextField(
                 value = link,
                 onValueChange = { link = it },
-                hint = "粘贴歌单链接…",
+                hint = "Incolla il link della playlist…",
                 textStyle = TextStyle(
                     fontSize = 16.sp,
                     color = scheme.onSurface,
@@ -155,10 +155,10 @@ internal fun PlaylistLinkImportDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text("取消", style = MiuixTheme.textStyles.button)
+                    Text("Annulla", style = MiuixTheme.textStyles.button)
                 }
                 TextButton(
-                    text = if (busy) "导入中…" else "导入",
+                    text = if (busy) "Importazione…" else "Importa",
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         hideIme()
@@ -185,7 +185,7 @@ internal fun PlaylistJsonImportDialog(
 ) {
     val haptic = LocalHapticFeedback.current
     GlassDialog(
-        title = "JSON 导入",
+        title = "Importa JSON",
         show = show,
         onDismissRequest = { if (!busy) onDismiss() },
         backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
@@ -204,7 +204,7 @@ internal fun PlaylistJsonImportDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text(if (busy) "取消" else "关闭", style = MiuixTheme.textStyles.button)
+                    Text(if (busy) "Annulla" else "Chiudi", style = MiuixTheme.textStyles.button)
                 }
             }
         }

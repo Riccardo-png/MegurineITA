@@ -226,10 +226,10 @@ fun PlaybackQueueSheet(
     val activeScrollOffset by derivedStateOf { scrollOffsetForPage(pagerState.currentPage) }
 
     val tabLabels = when {
-        radioState.active -> listOf("日语流行歌曲", "韩语流行歌曲")
+        radioState.active -> listOf("Canzoni pop giapponesi", "Canzoni pop coreane")
         else -> listOf(
-            "列表 ${if (uiState.queue.isEmpty()) 0 else uiState.index + 1}/${uiState.queue.size}",
-            "历史 ${history.size}",
+            "Coda ${if (uiState.queue.isEmpty()) 0 else uiState.index + 1}/${uiState.queue.size}",
+            "Cronologia ${history.size}",
         )
     }
 
@@ -244,10 +244,10 @@ fun PlaybackQueueSheet(
 
         scrollOffset = { activeScrollOffset },
 
-        title = "播放队列",
+        title = "Coda di riproduzione",
         startAction = {
             TopBarGlassAction(imageVector = MiuixIcons.Symbol.Close1.toTopBarVector(),
-                description = "关闭",
+                description = "Chiudi",
                 onClick = onDismiss,
                 modifier = Modifier.padding(start = 12.dp),
             )
@@ -261,7 +261,7 @@ fun PlaybackQueueSheet(
                 ) {
                     if (selectedTab == 0) {
                         TopBarGlassAction(imageVector = MiuixIcons.Symbol.DigitalStatistics.toTopBarVector(),
-                            description = "定位当前歌曲",
+                            description = "Vai al brano attuale",
                             enabled = uiState.index in uiState.queue.indices,
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -269,7 +269,7 @@ fun PlaybackQueueSheet(
                             },
                         )
                         TopBarGlassAction(imageVector = MiuixIcons.Symbol.Delete.toTopBarVector(),
-                            description = "清空队列",
+                            description = "Svuota coda",
                             enabled = uiState.queue.isNotEmpty(),
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -278,7 +278,7 @@ fun PlaybackQueueSheet(
                         )
                     } else {
                         TopBarGlassAction(imageVector = MiuixIcons.Symbol.Delete.toTopBarVector(),
-                            description = "清空历史记录",
+                            description = "Svuota cronologia",
                             enabled = history.isNotEmpty(),
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -351,7 +351,7 @@ fun PlaybackQueueSheet(
                                 .height(listMaxHeight),
                         ) {
                             EmptyHint(
-                                text = "队列还是空的",
+                                text = "La coda è ancora vuota",
                                 icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                                 centered = true,
                             )
@@ -413,7 +413,7 @@ fun PlaybackQueueSheet(
                                 .height(listMaxHeight),
                         ) {
                             EmptyHint(
-                                text = "没有历史记录",
+                                text = "Nessuna cronologia",
                                 icon = MiuixIcons.Symbol.WorldClock.toImageVector(),
                                 centered = true,
                             )
@@ -440,7 +440,7 @@ fun PlaybackQueueSheet(
                                         .settlingAppear(settleRemovals),
                                     isCurrent = false,
                                     removeIcon = MiuixIcons.Symbol.Close1.toImageVector(),
-                                    removeDescription = "从历史记录中删除",
+                                    removeDescription = "Rimuovi dalla cronologia",
                                     enqueueAction = {
                                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                         appActions.playback.addToQueue(song)
@@ -466,9 +466,9 @@ fun PlaybackQueueSheet(
 
     ConfirmDialog(
         show = confirmClear,
-        title = "清空播放列表",
-        summary = "确定要清空播放列表吗？此操作会终止当前播放的歌曲",
-        confirmText = "清空",
+        title = "Svuota la coda",
+        summary = "Svuotare la coda? Il brano in riproduzione verrà interrotto",
+        confirmText = "Svuota",
         onConfirm = {
             confirmClear = false
             appActions.playback.clearQueue()
@@ -479,9 +479,9 @@ fun PlaybackQueueSheet(
 
     ConfirmDialog(
         show = confirmClearHistory,
-        title = "清空历史记录",
-        summary = "确定要清空全部历史播放记录吗？",
-        confirmText = "清空",
+        title = "Svuota cronologia",
+        summary = "Cancellare tutta la cronologia di ascolto?",
+        confirmText = "Svuota",
         onConfirm = {
             confirmClearHistory = false
             appActions.library.clearHistory()
@@ -500,7 +500,7 @@ private suspend fun switchRadioToOnline(
 ) {
     val match = runCatching { ListenMoeController.findSourceMatch(item) }.getOrNull()
     if (match == null) {
-        Toast.makeText(context, "未找到同名歌曲", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Nessun brano con lo stesso nome", Toast.LENGTH_SHORT).show()
         return
     }
     val startAt = if (item.id == currentSongId) ListenMoeController.positionMs() else 0L
@@ -535,9 +535,9 @@ private fun RadioQueuePage(
         ) {
             EmptyHint(
                 text = if (radioState.station == station && radioState.loading) {
-                    "正在获取播放队列"
+                    "Caricamento della coda"
                 } else {
-                    "队列还是空的"
+                    "La coda è ancora vuota"
                 },
                 icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                 centered = true,
@@ -613,7 +613,7 @@ private fun QueueRow(
     onMove: () -> Unit = {},
     showRemove: Boolean = true,
     removeIcon: ImageVector = MiuixIcons.Symbol.Close1.toImageVector(),
-    removeDescription: String = "从播放列表移除",
+    removeDescription: String = "Rimuovi dalla coda",
     onSwitchOnline: (() -> Unit)? = null,
     switchingOnline: Boolean = false,
     enqueueAction: (() -> Unit)? = null,
@@ -648,7 +648,7 @@ private fun QueueRow(
                     ) {
                         Icon(
                             imageVector = MiuixIcons.Symbol.SoundWave.toImageVector(),
-                            contentDescription = "正在播放",
+                            contentDescription = "In riproduzione",
                             modifier = Modifier.size(22.dp),
                             tint = MiuixTheme.colorScheme.primary,
                         )
@@ -657,7 +657,7 @@ private fun QueueRow(
                 if (onSwitchOnline != null) {
                     QueueRowIcon(
                         icon = MiuixIcons.Symbol.Forward.toImageVector(),
-                        description = "从音源中搜索对应歌曲",
+                        description = "Cerca il brano nelle sorgenti",
                         onClick = onSwitchOnline,
                         dimmed = switchingOnline,
                     )
@@ -666,9 +666,9 @@ private fun QueueRow(
                     QueueRowIcon(
                         icon = if (moveAction == QueueMoveAction.Up) MiuixIcons.Symbol.Undo.toImageVector() else MiuixIcons.Symbol.Redo.toImageVector(),
                         description = if (moveAction == QueueMoveAction.Up) {
-                            "上移播放位置"
+                            "Sposta più su"
                         } else {
-                            "下移播放位置"
+                            "Sposta più giù"
                         },
                         onClick = onMove,
                     )
@@ -676,7 +676,7 @@ private fun QueueRow(
                 if (enqueueAction != null) {
                     QueueRowIcon(
                         icon = MiuixIcons.Symbol.Add.toImageVector(),
-                        description = "加入播放列表",
+                        description = "Aggiungi alla coda",
                         onClick = enqueueAction,
                     )
                 }

@@ -349,7 +349,7 @@ fun ColumnScope.OnlineSearchScreen(
                 addingPlaylistIds = addingPlaylistIds - p.id
                 Toast.makeText(
                     context,
-                    if (ok) "已添加该歌单" else "添加失败，请重试",
+                    if (ok) "Playlist aggiunta" else "Aggiunta non riuscita, riprova",
                     Toast.LENGTH_SHORT,
                 ).show()
             }
@@ -504,7 +504,7 @@ fun ColumnScope.OnlineSearchScreen(
                         .zIndex(2f),
                 ) {
                     GlassTabRow(
-                        tabs = listOf("歌曲", "歌手", "专辑", "歌单"),
+                        tabs = listOf("Brani", "Artisti", "Album", "Playlist"),
                         selectedIndex = pagerState.currentPage,
                         onSelect = { index ->
 
@@ -571,9 +571,9 @@ fun ColumnScope.OnlineSearchScreen(
 
     ConfirmDialog(
         show = showClearHistoryDialog,
-        title = "清除搜索历史",
-        summary = "确认清空所有搜索历史吗？",
-        confirmText = "清空",
+        title = "Cancella cronologia ricerche",
+        summary = "Cancellare tutta la cronologia delle ricerche?",
+        confirmText = "Svuota",
         onConfirm = {
             showClearHistoryDialog = false
             clearingHistory = true
@@ -591,6 +591,6 @@ private fun SearchLoadingView() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        RefreshIndicator(text = "正在搜索", size = 22.dp, strokeWidth = 2.dp)
+        RefreshIndicator(text = "Ricerca in corso", size = 22.dp, strokeWidth = 2.dp)
     }
 }

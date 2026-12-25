@@ -127,7 +127,7 @@ fun PlaylistScreen(
                 count = picked.size,
                 actions = listOf(
                     SelectionAction(
-                        label = "设置封面",
+                        label = "Imposta copertina",
                         icon = MiuixIcons.Symbol.Image.toImageVector(),
                         enabled = picked.size == 1,
                     ) {
@@ -135,7 +135,7 @@ fun PlaylistScreen(
                         exitEdit()
                     },
                     SelectionAction(
-                        label = "重命名",
+                        label = "Rinomina",
                         icon = MiuixIcons.Symbol.Rename.toImageVector(),
                         enabled = picked.size == 1,
                     ) {
@@ -143,7 +143,7 @@ fun PlaylistScreen(
                         exitEdit()
                     },
                     SelectionAction(
-                        label = "删除",
+                        label = "Elimina",
                         icon = MiuixIcons.Symbol.Delete.toImageVector(),
                         tint = scheme.error,
                         enabled = picked.isNotEmpty(),
@@ -161,7 +161,7 @@ fun PlaylistScreen(
                     },
                 ),
                 selectAllAction = SelectionAction(
-                    label = if (allSelected) "取消全选" else "全选",
+                    label = if (allSelected) "Deseleziona tutto" else "Seleziona tutto",
                     icon = MiuixIcons.Symbol.SelectAll.toTopBarVector(),
                     tint = if (allSelected) scheme.primary else Color.Unspecified,
                 ) {
@@ -205,7 +205,7 @@ fun PlaylistScreen(
         ) {
             LibraryEmptyState(
                 icon = MiuixIcons.Symbol.Item.toImageVector(),
-                text = "没有歌单",
+                text = "Nessuna playlist",
             )
         }
         return
@@ -376,7 +376,7 @@ internal fun PlaylistCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${playlist.songs.size} 首",
+                text = "Brani: ${playlist.songs.size}",
                 modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 6.dp),
                 color = scheme.onSurfaceSecondary,
                 fontSize = 12.sp,

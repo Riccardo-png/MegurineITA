@@ -140,7 +140,7 @@ val LocalTabRowCollapse = staticCompositionLocalOf { 0f }
 internal class PullRefreshSpec(
     val isRefreshing: Boolean,
     val onRefresh: () -> Unit,
-    val texts: List<String> = listOf("下拉刷新", "松手刷新", "正在刷新", "刷新成功"),
+    val texts: List<String> = listOf("Trascina per aggiornare", "Rilascia per aggiornare", "Aggiornamento", "Aggiornato"),
 
     val topInset: Dp = 0.dp,
 )
@@ -296,8 +296,8 @@ internal fun DetailPage(
 
     val barTitle = when {
         !multiSelect -> title
-        selectionCount > 0 -> "已选择 $selectionCount 项"
-        else -> "请选择项目"
+        selectionCount > 0 -> "Selezionati: $selectionCount"
+        else -> "Seleziona elementi"
     }
     var shownTitle by remember { mutableStateOf(barTitle) }
     val titleSwap = remember { Animatable(1f) }
@@ -347,7 +347,7 @@ internal fun DetailPage(
                 TopBarSlotGlassButton(onClick = onBack) {
                     TopBarIcon(
                         symbol = MiuixIcons.Symbol.ChevronBackward,
-                        contentDescription = "返回",
+                        contentDescription = "Indietro",
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
                 }
@@ -356,7 +356,7 @@ internal fun DetailPage(
                 TopBarSlotGlassButton(onClick = { (onExitMultiSelect ?: onBack)() }) {
                     TopBarIcon(
                         symbol = MiuixIcons.Symbol.Close1,
-                        contentDescription = "退出多选",
+                        contentDescription = "Esci dalla selezione",
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
                 }
@@ -697,7 +697,7 @@ internal suspend fun saveOnlinePlaylistToLibrary(
     actions: AppActions,
 ): Boolean {
     if (songs.isEmpty()) return false
-    val playlist = actions.library.createPlaylist(name.ifBlank { "在线歌单" })
+    val playlist = actions.library.createPlaylist(name.ifBlank { "Playlist online" })
     actions.library.addSongsToPlaylist(playlist.id, songs)
     if (coverUrl.isNotBlank()) {
         PlaylistCoverStore.importFromUrl(playlist.id, coverUrl)?.let { path ->
@@ -776,7 +776,7 @@ fun OnlinePlaylistScreen(
             adding = false
             Toast.makeText(
                 context,
-                if (ok) "已添加该歌单" else "添加失败，请重试",
+                if (ok) "Playlist aggiunta" else "Aggiunta non riuscita, riprova",
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -819,7 +819,7 @@ fun OnlinePlaylistScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = if (loading) "正在加载" else "${songs.size} 首歌曲",
+                        text = if (loading) "Caricamento" else "Brani: ${songs.size}",
                         color = scheme.onSurfaceVariantSummary,
                         style = MiuixTheme.textStyles.footnote1,
                     )
@@ -835,7 +835,7 @@ fun OnlinePlaylistScreen(
                             Icon(
                                 modifier = Modifier.size(20.dp),
                                 imageVector = MiuixIcons.Symbol.Play.toImageVector(),
-                                contentDescription = "播放全部",
+                                contentDescription = "Riproduci tutto",
                                 tint = scheme.onSurfaceVariantSummary,
                             )
                         }
@@ -851,7 +851,7 @@ fun OnlinePlaylistScreen(
                             Icon(
                                 modifier = Modifier.size(20.dp),
                                 imageVector = ShuffleIcon,
-                                contentDescription = "随机播放",
+                                contentDescription = "Casuale",
                                 tint = scheme.onSurfaceVariantSummary,
                             )
                         }
@@ -864,7 +864,7 @@ fun OnlinePlaylistScreen(
                             Icon(
                                 modifier = Modifier.size(20.dp),
                                 imageVector = MiuixIcons.Symbol.Add.toImageVector(),
-                                contentDescription = "添加歌单",
+                                contentDescription = "Aggiungi playlist",
                                 tint = scheme.onSurfaceVariantSummary,
                             )
                         }
@@ -880,10 +880,10 @@ fun OnlinePlaylistScreen(
                         .align(Alignment.Center)
                         .graphicsLayer { alpha = loadingAlpha },
                 ) {
-                    RefreshIndicator(text = "正在加载")
+                    RefreshIndicator(text = "Caricamento")
                 }
             } else if (songs.isEmpty()) {
-                EmptyStateOverlay(icon = null, text = "歌单没有歌曲")
+                EmptyStateOverlay(icon = null, text = "La playlist non ha brani")
             }
         },
     ) {

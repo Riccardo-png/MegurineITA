@@ -163,7 +163,7 @@ fun SourceSettingsScreen(
                     context.contentResolver.openInputStream(uri)
                         ?.bufferedReader()
                         ?.use { it.readText() }
-                        ?: throw IllegalStateException("无法读取该文件")
+                        ?: throw IllegalStateException("Impossibile leggere il file")
                 }
                 val handled = withContext(Dispatchers.IO) {
                     parseAndInstallRepository(
@@ -176,18 +176,18 @@ fun SourceSettingsScreen(
                 if (handled && tally.installed > 0) {
                     toast(
                         if (tally.failed > 0) {
-                            "已导入 ${tally.installed} 个音源，${tally.failed} 个导入失败"
+                            "Sorgenti importate: ${tally.installed}, non riuscite: ${tally.failed}"
                         } else {
-                            "已导入 ${tally.installed} 个音源"
+                            "Sorgenti importate: ${tally.installed}"
                         }
                     )
                     MusicFreeRuntime.reloadAll()
                 } else {
-                    toast("未找到可用音源")
+                    toast("Nessuna sorgente utilizzabile")
                 }
             } catch (e: Throwable) {
                 if (e is CancellationException) throw e
-                toast(if (e is IllegalStateException) e.message ?: "未找到可用音源" else "未找到可用音源")
+                toast(if (e is IllegalStateException) e.message ?: "Nessuna sorgente utilizzabile" else "Nessuna sorgente utilizzabile")
             } finally {
                 jsImporting = false
             }
@@ -224,7 +224,7 @@ fun SourceSettingsScreen(
                 count = picked.size,
                 actions = listOf(
                     SelectionAction(
-                        label = "删除",
+                        label = "Elimina",
                         icon = MiuixIcons.Symbol.Delete.toImageVector(),
                         tint = errorColor,
                         enabled = picked.isNotEmpty(),
@@ -298,8 +298,8 @@ fun SourceSettingsScreen(
     }
 
     DetailPage(
-        title = "在线音源",
-        subtitle = "支持导入 MusicFree 音源",
+        title = "Sorgenti online",
+        subtitle = "Supporta le sorgenti MusicFree",
         onBack = onBack,
         backdrop = backdrop,
         header = {},
@@ -328,20 +328,20 @@ fun SourceSettingsScreen(
                 ) {
                     TopBarIcon(
                         symbol = MiuixIcons.Symbol.Add,
-                        contentDescription = "获取音源",
+                        contentDescription = "Ottieni sorgenti",
                         modifier = Modifier.glassPopupAnchorContent(addMenuAnchor),
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
                 }
                 AppTooltipIconButton(
-                    lines = listOf("音源列表支持拖拽排序，切换音源时将遵循该列表的排序，列表中的首个音源将作为歌单的数据源"),
+                    lines = listOf("Trascina per ordinare le sorgenti: il cambio segue quest'ordine e la prima fornisce le playlist"),
                 )
             }
         },
     ) {
         item {
             SmallTitle(
-                text = "已导入的音源",
+                text = "Sorgenti importate",
                 modifier = Modifier.padding(top = 0.dp),
             )
         }
@@ -356,7 +356,7 @@ fun SourceSettingsScreen(
                             colors = cardGlassColors(),
                         ) {
                             Text(
-                                text = "尚未导入音源，点击右上角添加",
+                                text = "Nessuna sorgente: aggiungila in alto a destra",
                                 fontSize = 13.sp,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             )
@@ -422,7 +422,7 @@ fun SourceSettingsScreen(
                                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                     val url = plugin.srcUrl
                                     if (url.isBlank()) {
-                                        toast("该音源没有更新地址")
+                                        toast("Questa sorgente non ha un indirizzo di aggiornamento")
                                     } else {
                                         val send = Intent(Intent.ACTION_SEND).apply {
                                             type = "text/plain"
@@ -437,12 +437,12 @@ fun SourceSettingsScreen(
                                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                     val url = plugin.srcUrl
                                     if (url.isBlank()) {
-                                        toast("该音源没有更新地址")
+                                        toast("Questa sorgente non ha un indirizzo di aggiornamento")
                                     } else {
                                         scope.launch {
                                             val code = MusicFreeRuntime.fetchScript(url)
                                             if (code == null) {
-                                                toast("更新失败")
+                                                toast("Aggiornamento non riuscito")
                                             } else {
                                                 val meta = MusicFreeRuntime.probeMeta(code)
                                                 MusicFreePluginStore.install(
@@ -453,7 +453,7 @@ fun SourceSettingsScreen(
                                                     meta = meta,
                                                 )
                                                 MusicFreeRuntime.reloadAll()
-                                                toast("更新成功")
+                                                toast("Aggiornata")
                                             }
                                         }
                                     }
@@ -468,10 +468,10 @@ fun SourceSettingsScreen(
         }
         item {
             Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
-                SettingsSection(title = "歌单偏好") {
+                SettingsSection(title = "Preferenze playlist") {
                     SwitchPreference(
-                        title = "启用偏好",
-                        summary = "对部分音源可能无效",
+                        title = "Attiva preferenze",
+                        summary = "Potrebbe non funzionare con alcune sorgenti",
                         checked = settings.playlistPreferenceEnabled,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -509,10 +509,10 @@ fun SourceSettingsScreen(
         }
         item {
             Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
-                SettingsSection(title = "更多选项") {
+                SettingsSection(title = "Altre opzioni") {
                     val waitOptions = MusicSettings.BUFFER_WAIT_OPTIONS
                     SliderPreference(
-                        title = "缓冲等待时间",
+                        title = "Attesa del buffer",
                         value = waitOptions.indexOf(settings.bufferWaitSeconds)
                             .coerceAtLeast(0)
                             .toFloat(),
@@ -522,14 +522,14 @@ fun SourceSettingsScreen(
                                 appActions.library.setBufferWaitSeconds(target)
                             }
                         },
-                        valueText = "${settings.bufferWaitSeconds} 秒",
+                        valueText = "${settings.bufferWaitSeconds} s",
                         valueRange = 0f..(waitOptions.lastIndex).toFloat(),
                         steps = (waitOptions.size - 2).coerceAtLeast(0),
                         keyPoints = waitOptions.indices.map { it.toFloat() },
                         showKeyPoints = true,
                     )
                     SwitchPreference(
-                        title = "显示音源标签",
+                        title = "Mostra etichetta della sorgente",
                         checked = settings.showSourceTags,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -537,7 +537,7 @@ fun SourceSettingsScreen(
                         },
                     )
                     SwitchPreference(
-                        title = "播放失败时尝试更换音源",
+                        title = "Se fallisce, prova un'altra sorgente",
                         checked = settings.fallbackSourceOnFailure,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -545,7 +545,7 @@ fun SourceSettingsScreen(
                         },
                     )
                     SwitchPreference(
-                        title = "自动跳过30秒音频",
+                        title = "Salta gli audio di 30 secondi",
                         checked = settings.skipShortPreview,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -560,13 +560,13 @@ fun SourceSettingsScreen(
     pendingDelete?.let { plugin ->
         ConfirmDialog(
             show = showDeleteDialog,
-            title = "删除音源",
-            summary = "确定删除「${plugin.displayName}」吗？",
+            title = "Elimina sorgente",
+            summary = "Eliminare «${plugin.displayName}»?",
             onConfirm = {
                 dismissDelete()
                 deleteAnchor = plugins.indexOfFirst { it.id == plugin.id }.coerceAtLeast(0)
                 MusicFreePluginStore.remove(plugin.id)
-                toast("已删除")
+                toast("Eliminata")
                 scope.launch {
                     delay(600)
                     deleteAnchor = -1
@@ -580,8 +580,8 @@ fun SourceSettingsScreen(
 
     ConfirmDialog(
         show = showBatchDeleteDialog,
-        title = "删除音源",
-        summary = "确定删除${selectedIds.size}个音源吗？",
+        title = "Elimina sorgente",
+        summary = "Eliminare ${selectedIds.size} sorgenti?",
         onConfirm = {
             showBatchDeleteDialog = false
             val ids = selectedIds.toSet()
@@ -590,7 +590,7 @@ fun SourceSettingsScreen(
             ids.forEach { MusicFreePluginStore.remove(it) }
             appActions.stream.invalidateAutoOrder()
             scope.launch { MusicFreeRuntime.reloadAll() }
-            toast("已删除")
+            toast("Eliminata")
             scope.launch {
                 delay(600)
                 deleteAnchor = -1
@@ -622,7 +622,7 @@ fun SourceSettingsScreen(
         onLoad = { raw ->
             val urls = raw.split(SourceUrlSeparator).filter { it.isNotBlank() }
             if (urls.isEmpty()) {
-                toast("请输入仓库地址")
+                toast("Inserisci l'indirizzo del repository")
             } else {
                 scope.launch {
                     importing = true
@@ -648,19 +648,19 @@ fun SourceSettingsScreen(
                             showImport = false
                             toast(
                                 if (tally.failed > 0) {
-                                    "已导入 ${tally.installed} 个音源，${tally.failed} 个导入失败"
+                                    "Sorgenti importate: ${tally.installed}, non riuscite: ${tally.failed}"
                                 } else {
-                                    "已导入 ${tally.installed} 个音源"
+                                    "Sorgenti importate: ${tally.installed}"
                                 }
                             )
                             importing = false
                             MusicFreeRuntime.reloadAll()
                         } else {
-                            toast("未找到可用音源")
+                            toast("Nessuna sorgente utilizzabile")
                         }
                     } catch (e: Throwable) {
                         if (e is CancellationException) throw e
-                        toast("未找到可用音源")
+                        toast("Nessuna sorgente utilizzabile")
                     } finally {
                         importing = false
                     }
@@ -683,7 +683,7 @@ fun SourceSettingsScreen(
         onDismiss = { addMenuExpanded = false },
         items = listOf(
             GlassMenuEntry(
-                label = "链接导入",
+                label = "Importa da link",
                 icon = MiuixIcons.Symbol.Link.toImageVector(),
                 onClick = {
                     importing = false
@@ -691,7 +691,7 @@ fun SourceSettingsScreen(
                 },
             ),
             GlassMenuEntry(
-                label = "JS文件导入",
+                label = "Importa file JS",
                 icon = MiuixIcons.Symbol.Install.toImageVector(),
                 onClick = {
                     jsImportLauncher.launch(
@@ -707,7 +707,7 @@ fun SourceSettingsScreen(
             ),
         ),
     )
-    LoadingDialog(show = jsImporting, text = "正在导入音源......")
+    LoadingDialog(show = jsImporting, text = "Importazione sorgente......")
 }
 
 @Composable
@@ -792,35 +792,35 @@ private fun PluginCard(
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )
                 Text(
-                    text = "更新于 ${formatPluginTime(plugin.updatedAt)}",
+                    text = "Aggiornata il ${formatPluginTime(plugin.updatedAt)}",
                     fontSize = 12.sp,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )
             }
             PluginIconButton(
                 imageVector = MiuixIcons.Symbol.Edit.toImageVector(),
-                description = "自定义名称",
+                description = "Nome personalizzato",
                 enabled = !selectionMode,
                 onClick = onRename,
             )
             Spacer(Modifier.width(8.dp))
             PluginIconButton(
                 imageVector = MiuixIcons.Symbol.Share.toImageVector(),
-                description = "分享",
+                description = "Condividi",
                 enabled = !selectionMode,
                 onClick = onShare,
             )
             Spacer(Modifier.width(8.dp))
             PluginIconButton(
                 imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
-                description = "更新",
+                description = "Aggiorna",
                 enabled = !selectionMode,
                 onClick = onRefresh,
             )
             Spacer(Modifier.width(8.dp))
             PluginIconButton(
                 imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
-                description = "删除",
+                description = "Elimina",
                 enabled = !selectionMode,
                 onClick = onDelete,
             )
@@ -888,7 +888,7 @@ private fun SourceImportDialog(
     }
 
     GlassDialog(
-        title = "获取音源",
+        title = "Ottieni sorgenti",
         show = show,
         onDismissRequest = { if (!busy) dismiss() },
         backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
@@ -898,7 +898,7 @@ private fun SourceImportDialog(
             DialogTextField(
                 value = link,
                 onValueChange = { link = it },
-                hint = "在这里输入 MusicFree 音源链接...",
+                hint = "Inserisci il link della sorgente MusicFree...",
                 textStyle = TextStyle(
                     fontSize = 16.sp,
                     color = scheme.onSurface,
@@ -920,10 +920,10 @@ private fun SourceImportDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text("取消", style = MiuixTheme.textStyles.button)
+                    Text("Annulla", style = MiuixTheme.textStyles.button)
                 }
                 TextButton(
-                    text = "获取",
+                    text = "Ottieni",
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         hideIme()
@@ -936,7 +936,7 @@ private fun SourceImportDialog(
             }
         }
 
-        LoadingDialog(show = busy, text = "正在导入音源......")
+        LoadingDialog(show = busy, text = "Importazione sorgente......")
     }
 }
 
@@ -974,7 +974,7 @@ private fun RenameSourceDialog(
     }
 
     GlassDialog(
-        title = "自定义名称",
+        title = "Nome personalizzato",
         show = show,
         onDismissRequest = {
             hideIme()
@@ -988,7 +988,7 @@ private fun RenameSourceDialog(
             DialogTextField(
                 value = name,
                 onValueChange = { name = it },
-                hint = "请输入音源名称",
+                hint = "Inserisci il nome della sorgente",
                 textStyle = TextStyle(
                     fontSize = 16.sp,
                     color = scheme.onSurface,
@@ -1011,10 +1011,10 @@ private fun RenameSourceDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text("取消", style = MiuixTheme.textStyles.button)
+                    Text("Annulla", style = MiuixTheme.textStyles.button)
                 }
                 TextButton(
-                    text = "确定",
+                    text = "OK",
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         hideIme()
@@ -1035,7 +1035,7 @@ private fun pluginMetaText(plugin: MusicFreePlugin): String {
 }
 
 private fun formatPluginTime(time: Long): String {
-    if (time <= 0L) return "未知"
+    if (time <= 0L) return "Sconosciuto"
     val date = Date(time)
     return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(date)
 }
@@ -1098,7 +1098,7 @@ private suspend fun parseAndInstallRepository(
     val name = meta?.name?.trim().orEmpty()
         .ifBlank { fallbackName }
         .ifBlank { pluginNameFromUrl(srcUrl) }
-        .ifBlank { "自定义音源" }
+        .ifBlank { "Sorgente personalizzata" }
     val sourceUrl = srcUrl.ifBlank { meta?.srcUrl.orEmpty() }
     if (MusicFreePluginStore.install(
             "repo_plugin",

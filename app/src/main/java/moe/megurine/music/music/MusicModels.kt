@@ -70,8 +70,8 @@ data class Song(
 
     val isNonPrimarySource: Boolean
         get() = (isMusicFree || isAutoSource) && !MusicFreePlatforms.isPrimary(platformKey)
-    val artistText: String get() = artists.joinToString(" / ").ifBlank { "未知艺术家" }
-    val albumText: String get() = album.ifBlank { "未知专辑" }
+    val artistText: String get() = artists.joinToString(" / ").ifBlank { "Artista sconosciuto" }
+    val albumText: String get() = album.ifBlank { "Album sconosciuto" }
     val subtitle: String get() = "$artistText - $albumText"
 }
 
@@ -156,10 +156,10 @@ fun FavoriteAlbum.matchesAlbum(
 }
 
 enum class AudioQuality(val br: Int, val label: String, val bitrateText: String) {
-    STANDARD(128, "标准", "128Kbps"),
-    HIGH(192, "高品", "192Kbps"),
-    HIGHER(320, "极高", "320Kbps"),
-    LOSSLESS(999, "无损", "FLAC"),
+    STANDARD(128, "Standard", "128Kbps"),
+    HIGH(192, "Alta", "192Kbps"),
+    HIGHER(320, "Molto alta", "320Kbps"),
+    LOSSLESS(999, "Lossless", "FLAC"),
 }
 
 data class MusicSettings(
@@ -260,7 +260,7 @@ data class MusicSettings(
             DYNAMIC_COLOR_SOURCE_ARTWORK,
             DYNAMIC_COLOR_SOURCE_DESKTOP,
         )
-        val DYNAMIC_COLOR_SOURCE_LABELS = listOf("歌曲封面", "桌面壁纸")
+        val DYNAMIC_COLOR_SOURCE_LABELS = listOf("Copertina del brano", "Sfondo")
         const val DEFAULT_BUFFER_WAIT_SECONDS = 15
         const val LYRIC_FONT_WEIGHT_MIN = 100
         const val LYRIC_FONT_WEIGHT_MAX = 900
@@ -296,33 +296,33 @@ data class MusicSettings(
         const val EQUALIZER_PRESET_CUSTOM = 0
         const val KARAOKE_STRENGTH_DEFAULT = 0.85f
         val ADVANCED_EFFECT_TITLES = listOf(
-            "超重低音",
-            "弹性低频",
-            "悦耳人声",
-            "深夜轻听",
+            "Super bassi",
+            "Bassi elastici",
+            "Voce gradevole",
+            "Ascolto notturno",
             "LiveHouse",
-            "大会堂演奏厅",
+            "Sala da concerto",
         )
         val EQUALIZER_PRESET_TABS = listOf(
-            "自定义",
-            "摇滚",
-            "爵士",
-            "流行",
-            "古典",
-            "嘻哈",
-            "布鲁斯",
-            "电子音乐",
-            "金属",
+            "Personalizzato",
+            "Rock",
+            "Jazz",
+            "Pop",
+            "Classica",
+            "Hip hop",
+            "Blues",
+            "Elettronica",
+            "Metal",
         )
         val EQUALIZER_PRESETS: Map<String, List<Float>> = mapOf(
-            "摇滚" to listOf(4f, 1f, -2f, 0f, 0f, -2f, 0f, -2f, 1f, 4f),
-            "爵士" to listOf(0f, 0f, 0f, -1f, -1f, -3f, 0f, 0f, 0f, 0f),
-            "流行" to listOf(-2f, 0f, -5f, -1f, 0f, 0f, 0f, -3f, 0f, 0f),
-            "古典" to listOf(0f, 0f, 0f, 0f, 1f, 3f, 1f, 6f, 2f, 6f),
-            "嘻哈" to listOf(3f, 0f, -3f, 0f, 0f, -3f, 0f, 0f, 0f, 2f),
-            "布鲁斯" to listOf(2f, 2f, -6f, -2f, 3f, 1f, 0f, 1f, 0f, 2f),
-            "电子音乐" to listOf(3f, 1f, -1f, 0f, 0f, -3f, 0f, 0f, 0f, 0f),
-            "金属" to listOf(2f, 0f, 0f, -1f, -1f, -4f, 0f, 0f, 0f, 0f),
+            "Rock" to listOf(4f, 1f, -2f, 0f, 0f, -2f, 0f, -2f, 1f, 4f),
+            "Jazz" to listOf(0f, 0f, 0f, -1f, -1f, -3f, 0f, 0f, 0f, 0f),
+            "Pop" to listOf(-2f, 0f, -5f, -1f, 0f, 0f, 0f, -3f, 0f, 0f),
+            "Classica" to listOf(0f, 0f, 0f, 0f, 1f, 3f, 1f, 6f, 2f, 6f),
+            "Hip hop" to listOf(3f, 0f, -3f, 0f, 0f, -3f, 0f, 0f, 0f, 2f),
+            "Blues" to listOf(2f, 2f, -6f, -2f, 3f, 1f, 0f, 1f, 0f, 2f),
+            "Elettronica" to listOf(3f, 1f, -1f, 0f, 0f, -3f, 0f, 0f, 0f, 0f),
+            "Metal" to listOf(2f, 0f, 0f, -1f, -1f, -4f, 0f, 0f, 0f, 0f),
         )
 
         val BUFFER_WAIT_OPTIONS = listOf(5, 10, 15, 20, 25, 30)
@@ -333,6 +333,6 @@ data class MusicSettings(
             DOWNLOAD_NAME_ARTIST_SONG,
             DOWNLOAD_NAME_SONG,
         )
-        val DOWNLOAD_NAME_PATTERN_LABELS = listOf("歌曲名 - 歌手", "歌手 - 歌曲名", "歌曲名")
+        val DOWNLOAD_NAME_PATTERN_LABELS = listOf("Titolo - Artista", "Artista - Titolo", "Titolo")
     }
 }

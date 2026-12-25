@@ -412,7 +412,7 @@ fun ArtistScreen(
                                         .padding(vertical = 14.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    RefreshIndicator(text = "正在加载", size = 20.dp, strokeWidth = 2.dp)
+                                    RefreshIndicator(text = "Caricamento", size = 20.dp, strokeWidth = 2.dp)
                                 }
                             }
                         }
@@ -467,7 +467,7 @@ fun ArtistScreen(
                         .padding(start = contentStart, end = contentEnd, top = topBarHeight)
                         .graphicsLayer { alpha = loadingAlpha },
                 ) {
-                    RefreshIndicator(text = "正在刷新")
+                    RefreshIndicator(text = "Aggiornamento")
                 }
             } else {
                 val page = pagerState.currentPage
@@ -483,7 +483,7 @@ fun ArtistScreen(
                         } else {
                             MiuixIcons.Symbol.Music2.toImageVector()
                         },
-                        text = if (page == 1) "没有专辑" else "暂无歌曲",
+                        text = if (page == 1) "Nessun album" else "Nessun brano",
                         modifier = Modifier
                             .padding(start = contentStart, end = contentEnd)
                             .padding(top = topBarHeight)
@@ -563,7 +563,7 @@ private fun ArtistTopBar(
                     ) {
                         TopBarIcon(
                             symbol = MiuixIcons.Symbol.ChevronBackward,
-                            contentDescription = "返回",
+                            contentDescription = "Indietro",
                             tint = MiuixTheme.colorScheme.onSurface,
                         )
                     }
@@ -606,7 +606,7 @@ private fun ArtistTopBar(
                     ) {
                         TopBarIcon(
                             symbol = MiuixIcons.Symbol.Search,
-                            contentDescription = "搜索",
+                            contentDescription = "Cerca",
                             tint = MiuixTheme.colorScheme.onSurface,
                         )
                     }
@@ -614,7 +614,7 @@ private fun ArtistTopBar(
             },
             bottomContent = {
                 GlassSegmentedTabRow(
-                    tabs = if (hasWiki) listOf("歌曲", "专辑", "百科") else listOf("歌曲", "专辑"),
+                    tabs = if (hasWiki) listOf("Brani", "Album", "Scheda") else listOf("Brani", "Album"),
                     selectedIndex = selectedTab,
                     onSelect = onSelectTab,
                     backdrop = backdrop,
@@ -681,7 +681,7 @@ private fun ArtistHeader(
             )
             if (songCount > 0) {
                 Text(
-                    text = "${songCount}首歌曲",
+                    text = "Brani: ${songCount}",
                     color = scheme.onSurfaceVariantSummary,
                     style = MiuixTheme.textStyles.footnote1.copy(fontSize = 12.sp),
                     maxLines = 1,
@@ -689,7 +689,7 @@ private fun ArtistHeader(
             }
             if (albumCount > 0) {
                 Text(
-                    text = "${albumCount}张专辑",
+                    text = "Album: ${albumCount}",
                     color = scheme.onSurfaceVariantSummary,
                     style = MiuixTheme.textStyles.footnote1.copy(fontSize = 12.sp),
                     maxLines = 1,
@@ -715,7 +715,7 @@ internal fun ArtistFollowAction(
     ) {
         FavoriteHeartIcon(
             liked = isFollowed,
-            contentDescription = if (isFollowed) "取消关注" else "关注歌手",
+            contentDescription = if (isFollowed) "Non seguire più" else "Artisti seguiti",
             label = "artistFavoriteHeart",
         )
     }
@@ -789,7 +789,7 @@ private fun LazyListScope.songsContent(
                     .padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                RefreshIndicator(text = "正在加载", size = 20.dp, strokeWidth = 2.dp)
+                RefreshIndicator(text = "Caricamento", size = 20.dp, strokeWidth = 2.dp)
             }
         }
     }
@@ -848,7 +848,7 @@ private fun AlbumGridCell(
         )
         if (album.size > 0) {
             Text(
-                text = "${album.size}首",
+                text = "Brani: ${album.size}",
                 modifier = Modifier.padding(start = 6.dp, top = 2.dp),
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 style = MiuixTheme.textStyles.footnote1.copy(fontSize = 12.sp),

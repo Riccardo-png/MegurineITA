@@ -165,7 +165,7 @@ internal fun TrackSkipButton(
         ) {
             Image(
                 painter = painterResource(triangleRes),
-                contentDescription = if (isNext) "下一首" else "上一首",
+                contentDescription = if (isNext) "Successivo" else "Precedente",
                 modifier = Modifier
                     .size(iconSize)
                     .graphicsLayer {
@@ -230,7 +230,7 @@ internal fun PlayPauseButton(
                 painter = painterResource(
                     if (isPlaying) R.drawable.ic_player_pause else R.drawable.ic_player_play,
                 ),
-                contentDescription = if (isPlaying) "暂停" else "播放",
+                contentDescription = if (isPlaying) "Pausa" else "Riproduci",
                 modifier = Modifier.size(iconSize),
                 colorFilter = ColorFilter.tint(tint),
             )

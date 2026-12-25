@@ -160,7 +160,7 @@ internal class MainAppState(
             }
         }
         if (target.isLocal && !localSongPlayable(target.localUri)) {
-            Toast.makeText(context, "无法播放该歌曲", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Impossibile riprodurre questo brano", Toast.LENGTH_SHORT).show()
             return
         }
         actions.playback.playSongs(songs, index)
@@ -203,7 +203,7 @@ internal class MainAppState(
             val total = actuallyDeleted.size
             Toast.makeText(
                 context,
-                if (total > 0) "已删除 $total 首歌曲" else "删除失败",
+                if (total > 0) "Brani eliminati: $total" else "Eliminazione non riuscita",
                 Toast.LENGTH_SHORT,
             ).show()
         }

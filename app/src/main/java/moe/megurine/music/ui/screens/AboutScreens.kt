@@ -103,7 +103,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
     }
 
     DetailPage(
-        title = "关于",
+        title = "Informazioni",
         onBack = onBack,
         backdrop = backdrop,
 
@@ -150,7 +150,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                     )
                 }
                 AboutLogoTitle(
-                    text = "寻音",
+                    text = "Megurine",
                     backdrop = auroraBackdrop,
                     modifier = Modifier
                         .padding(top = 12.dp, bottom = 5.dp)
@@ -162,7 +162,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                         },
                 )
                 Text(
-                    text = "版本 $versionName",
+                    text = "Versione $versionName",
                     fontSize = 14.sp,
                     color = scheme.onSurfaceVariantSummary,
                     textAlign = TextAlign.Center,
@@ -181,16 +181,16 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
             item(key = "logoSpacer") { Spacer(Modifier.height(collapseSpace)) }
             item {
                 Box(Modifier.padding(horizontal = horizontalPadding)) {
-                    AboutSection(title = "项目", backdrop = auroraBackdrop) {
+                    AboutSection(title = "Progetto", backdrop = auroraBackdrop) {
                         ArrowPreference(
-                            title = "开源许可",
+                            title = "Licenza open source",
                             summary = "AGPL-3.0 License",
                             onClick = {
                                 openUrl(context, "https://www.gnu.org/licenses/agpl-3.0.en.html")
                             },
                         )
                         ArrowPreference(
-                            title = "项目主页",
+                            title = "Pagina del progetto",
                             onClick = {
                                 openUrl(context, "https://github.com/misaka10902/Megurine")
                             },
@@ -201,24 +201,24 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
             item {
                 Spacer(Modifier.height(12.dp))
                 Box(Modifier.padding(horizontal = horizontalPadding)) {
-                    AboutSection(title = "框架", backdrop = auroraBackdrop) {
+                    AboutSection(title = "Framework", backdrop = auroraBackdrop) {
                         ArrowPreference(
                             title = "Compose Miuix",
-                            summary = "界面基础框架",
+                            summary = "Framework dell'interfaccia",
                             onClick = {
                                 openUrl(context, "https://compose-miuix-ui.github.io/miuix/")
                             },
                         )
                         ArrowPreference(
                             title = "AndroidX Media3",
-                            summary = "音频播放框架",
+                            summary = "Framework di riproduzione audio",
                             onClick = {
                                 openUrl(context, "https://developer.android.com/media/media3")
                             },
                         )
                         ArrowPreference(
                             title = "OkHttp3",
-                            summary = "网络连接框架",
+                            summary = "Framework di rete",
                             onClick = {
                                 openUrl(context, "https://okhttp.org/")
                             },
@@ -229,52 +229,52 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
             item {
                 Spacer(Modifier.height(12.dp))
                 Box(Modifier.padding(horizontal = horizontalPadding)) {
-                    AboutSection(title = "致谢", backdrop = auroraBackdrop) {
+                    AboutSection(title = "Ringraziamenti", backdrop = auroraBackdrop) {
                         ArrowPreference(
                             title = "MusicFree",
-                            summary = "音源服务提供",
+                            summary = "Servizio di sorgenti musicali",
                             onClick = {
                                 openUrl(context, "https://github.com/maotoumao/MusicFree")
                             },
                         )
                         ArrowPreference(
                             title = "LISTEN.moe",
-                            summary = "电台模式服务提供",
+                            summary = "Servizio per la modalità radio",
                             onClick = {
                                 openUrl(context, "https://listen.moe/")
                             },
                         )
                         ArrowPreference(
                             title = "Melox",
-                            summary = "部分 UI/UX 方案参考",
+                            summary = "Riferimento per parte di UI/UX",
                             onClick = {
                                 openUrl(context, "https://github.com/Inefy-03/Melox")
                             },
                         )
                         ArrowPreference(
                             title = "Halcyon",
-                            summary = "部分 UI/UX 方案参考",
+                            summary = "Riferimento per parte di UI/UX",
                             onClick = {
                                 openUrl(context, "https://github.com/Kifranei/Halcyon")
                             },
                         )
                         ArrowPreference(
                             title = "Lyrico",
-                            summary = "歌词插件服务支持",
+                            summary = "Supporto ai plugin dei testi",
                             onClick = {
                                 openUrl(context, "https://github.com/Replica0110/Lyrico-Plugins")
                             },
                         )
                         ArrowPreference(
                             title = "Sonance",
-                            summary = "高级音效算法提供",
+                            summary = "Algoritmi per gli effetti audio",
                             onClick = {
                                 openUrl(context, "https://github.com/gxslcl/Sonance")
                             },
                         )
                         ArrowPreference(
                             title = "bdFun",
-                            summary = "专辑库设计方案参考",
+                            summary = "Ispirazione per la libreria album",
                             onClick = {
                                 openUrl(context, "https://github.com/QxTeak/bdFun")
                             },
@@ -298,7 +298,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        text = "本应用是 Hyperify Project 的一部分",
+                        text = "Questa app fa parte di Hyperify Project",
                         modifier = Modifier.fillMaxWidth(),
                         color = scheme.onBackgroundVariant,
                         style = MiuixTheme.textStyles.subtitle,

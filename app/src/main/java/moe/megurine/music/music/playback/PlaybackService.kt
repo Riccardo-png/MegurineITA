@@ -220,9 +220,9 @@ class PlaybackService : MediaSessionService() {
         val liked = songId != null && MusicLibrary.isFavorite(songId)
         val closeApp = settings.controllerRightIcon == MusicSettings.CONTROLLER_ICON_CLOSE
         val (modeIcon, modeLabel) = when (state.mode) {
-            PlayMode.ORDER -> R.drawable.ic_island_mode_order to "列表循环"
-            PlayMode.SHUFFLE -> R.drawable.ic_island_mode_shuffle to "随机播放"
-            PlayMode.REPEAT_ONE -> R.drawable.ic_island_mode_repeat_one to "单曲循环"
+            PlayMode.ORDER -> R.drawable.ic_island_mode_order to "Ripeti tutto"
+            PlayMode.SHUFFLE -> R.drawable.ic_island_mode_shuffle to "Casuale"
+            PlayMode.REPEAT_ONE -> R.drawable.ic_island_mode_repeat_one to "Ripeti brano"
         }
         return listOf(
             CommandButton.Builder()
@@ -236,7 +236,7 @@ class PlaybackService : MediaSessionService() {
                 )
                 .build(),
             CommandButton.Builder()
-                .setDisplayName(if (closeApp) "关闭应用" else if (liked) "取消收藏" else "收藏")
+                .setDisplayName(if (closeApp) "Chiudi app" else if (liked) "Togli dai preferiti" else "Preferiti")
                 .setIconResId(
                     when {
                         closeApp -> R.drawable.ic_island_close

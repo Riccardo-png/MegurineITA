@@ -32,9 +32,9 @@ fun rememberPlaylistCoverPick(): (String) -> Unit {
                 val old = appActions.library.playlist(id)?.cover.orEmpty()
                 appActions.library.setPlaylistCover(id, path)
                 PlaylistCoverStore.delete(old)
-                Toast.makeText(context, "已更换歌单封面", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Copertina della playlist cambiata", Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "更换失败，请重试", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Modifica non riuscita, riprova", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -42,7 +42,7 @@ fun rememberPlaylistCoverPick(): (String) -> Unit {
     return { id ->
         if (id.isNotBlank()) {
             targetId = id
-            Toast.makeText(context, "选择一张图片作为歌单封面", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Scegli un'immagine come copertina", Toast.LENGTH_SHORT).show()
             launcher.launch(
                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
             )

@@ -43,13 +43,13 @@ fun PlaybackSettingsScreen(
     val dropdownBackdrop = if (advancedMaterial) backdrop else null
 
     SettingsPage(
-        title = "播放与音频",
+        title = "Riproduzione e audio",
         onBack = onBack,
         backdrop = backdrop,
     ) {
         SettingsSection {
             SliderPreference(
-                title = "应用音量调节",
+                title = "Volume dell'app",
                 value = musicSettings.volume,
                 onValueChange = { v ->
                     appActions.library.setVolume(v)
@@ -61,13 +61,13 @@ fun PlaybackSettingsScreen(
             )
         }
 
-        SettingsSection(title = "音频输出") {
+        SettingsSection(title = "Uscita audio") {
             ArrowPreference(
-                title = "均衡器",
+                title = "Equalizzatore",
                 onClick = onOpenEqualizer,
             )
             SwitchPreference(
-                title = "高精度输出",
+                title = "Uscita ad alta precisione",
                 checked = musicSettings.highPrecisionOutput,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -75,7 +75,7 @@ fun PlaybackSettingsScreen(
                 },
             )
             SwitchPreference(
-                title = "K歌模式",
+                title = "Modalità karaoke",
                 checked = musicSettings.karaokeEnabled,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -89,7 +89,7 @@ fun PlaybackSettingsScreen(
                 exit = fadeOut(tween(140)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
             ) {
                 SliderPreference(
-                    title = "人声消除强度",
+                    title = "Intensità rimozione voce",
                     value = musicSettings.karaokeStrength,
                     onValueChange = { appActions.library.setKaraokeStrength(it) },
                     valueText = "${(musicSettings.karaokeStrength * 100).roundToInt()}%",
@@ -99,10 +99,10 @@ fun PlaybackSettingsScreen(
             }
         }
 
-        SettingsSection(title = "媒体控制器") {
+        SettingsSection(title = "Controlli multimediali") {
             SwitchPreference(
-                title = "实时歌词",
-                summary = "将歌词实时广播到系统媒体控制器以及智能穿戴、车载蓝牙等设备上",
+                title = "Testo in tempo reale",
+                summary = "Invia il testo ai controlli di sistema, ai dispositivi indossabili e all'auto via Bluetooth",
                 checked = musicSettings.liveLyric,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -111,7 +111,7 @@ fun PlaybackSettingsScreen(
                 },
             )
             SwitchPreference(
-                title = "隐藏控制器图标",
+                title = "Nascondi icone dei controlli",
                 checked = musicSettings.hideControllerIcons,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -119,13 +119,13 @@ fun PlaybackSettingsScreen(
                 },
             )
             OverlayDropdownMenu(
-                title = "右侧图标",
+                title = "Icona a destra",
                 enabled = !musicSettings.hideControllerIcons,
                 entry = remember(musicSettings.controllerRightIcon) {
                     DropdownEntry(
                         items = listOf(
                             DropdownItem(
-                                text = "收藏",
+                                text = "Preferiti",
                                 selected = musicSettings.controllerRightIcon == MusicSettings.CONTROLLER_ICON_FAVORITE,
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -133,7 +133,7 @@ fun PlaybackSettingsScreen(
                                 },
                             ),
                             DropdownItem(
-                                text = "关闭应用",
+                                text = "Chiudi app",
                                 selected = musicSettings.controllerRightIcon == MusicSettings.CONTROLLER_ICON_CLOSE,
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -147,10 +147,10 @@ fun PlaybackSettingsScreen(
             )
         }
 
-        SettingsSection(title = "播放行为") {
+        SettingsSection(title = "Comportamento") {
             val speedOptions = MusicSettings.PLAYBACK_SPEEDS
             SliderPreference(
-                title = "倍速播放",
+                title = "Velocità di riproduzione",
                 value = speedOptions.indexOf(musicSettings.playbackSpeed)
                     .coerceAtLeast(0)
                     .toFloat(),
@@ -170,14 +170,14 @@ fun PlaybackSettingsScreen(
                 showKeyPoints = true,
             )
             OverlayDropdownMenu(
-                title = "播放音质",
-                summary = "实际音质以音源为准",
+                title = "Qualità audio",
+                summary = "La qualità reale dipende dalla sorgente",
                 entry = qualityDropdownEntry(musicSettings, isDownload = false),
                 backdrop = dropdownBackdrop,
             )
             SwitchPreference(
-                title = "原生切换机制",
-                summary = "歌曲播放超过3秒时，点击上一首将从头播放该歌曲，否则切换到上一首",
+                title = "Cambio brano nativo",
+                summary = "Dopo 3 secondi, «precedente» riavvia il brano invece di tornare a quello prima",
                 checked = musicSettings.nativePreviousSwitch,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -185,7 +185,7 @@ fun PlaybackSettingsScreen(
                 },
             )
             SwitchPreference(
-                title = "启动应用时恢复播放",
+                title = "Riprendi all'avvio dell'app",
                 checked = musicSettings.autoResume,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -193,7 +193,7 @@ fun PlaybackSettingsScreen(
                 },
             )
             SwitchPreference(
-                title = "播放或暂停时淡入淡出",
+                title = "Dissolvenza in play e pausa",
                 checked = musicSettings.audioFade,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -201,7 +201,7 @@ fun PlaybackSettingsScreen(
                 },
             )
             SwitchPreference(
-                title = "允许与其他应用一起播放",
+                title = "Riproduci insieme ad altre app",
                 checked = musicSettings.allowPlayWithOthers,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)

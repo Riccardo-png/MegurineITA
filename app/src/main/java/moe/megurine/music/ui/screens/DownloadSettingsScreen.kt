@@ -53,19 +53,19 @@ fun DownloadSettingsScreen(
     }
 
     SettingsPage(
-        title = "下载设置",
+        title = "Impostazioni download",
         onBack = onBack,
         backdrop = backdrop,
     ) {
         SettingsSection {
             ArrowPreference(
-                title = "下载位置",
+                title = "Cartella di download",
                 summary = settings.downloadPath,
                 onClick = { folderLauncher.launch(Unit) },
             )
             OverlayDropdownMenu(
-                title = "下载音质",
-                summary = "实际音质以音源为准",
+                title = "Qualità di download",
+                summary = "La qualità reale dipende dalla sorgente",
                 entry = qualityDropdownEntry(settings, isDownload = true),
                 backdrop = dropdownBackdrop,
             )
@@ -84,12 +84,12 @@ fun DownloadSettingsScreen(
                 )
             }
             OverlayDropdownMenu(
-                title = "下载文件名称",
+                title = "Nome dei file scaricati",
                 entry = nameEntry,
                 backdrop = dropdownBackdrop,
             )
             SwitchPreference(
-                title = "下载时写入元数据",
+                title = "Scrivi i metadati nel download",
                 checked = settings.downloadMetadata,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)

@@ -126,7 +126,7 @@ internal fun SearchHistorySection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "搜索历史",
+                text = "Ricerche recenti",
                 color = headerColor,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
@@ -135,7 +135,7 @@ internal fun SearchHistorySection(
             val clearInteraction = remember { MutableInteractionSource() }
             Icon(
                 imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
-                contentDescription = "清除搜索历史",
+                contentDescription = "Cancella cronologia ricerche",
                 tint = headerColor,
                 modifier = Modifier
                     .size(20.dp)

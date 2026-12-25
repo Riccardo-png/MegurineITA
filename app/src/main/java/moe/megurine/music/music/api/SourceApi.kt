@@ -113,8 +113,8 @@ internal object SourceApi {
         rememberItem(plugin, item)
         return Song(
             id = id,
-            name = textOf(item, "title").ifBlank { "未知歌曲" },
-            artists = artists.ifEmpty { listOf("未知艺术家") },
+            name = textOf(item, "title").ifBlank { "Brano sconosciuto" },
+            artists = artists.ifEmpty { listOf("Artista sconosciuto") },
             album = textOf(item, "album"),
             picId = "",
             lyricId = id,
@@ -199,7 +199,7 @@ internal object SourceApi {
             out += SongComment(
                 userName = textOf(c, "nickName")
                     .ifBlank { user?.let { textOf(it, "nickname") }.orEmpty() }
-                    .ifBlank { "匿名用户" },
+                    .ifBlank { "Utente anonimo" },
                 content = content,
                 timeMs = time,
                 dateText = if (time <= 0L) "" else SimpleDateFormat("yyyy.MM.dd", Locale.getDefault()).format(Date(time)),

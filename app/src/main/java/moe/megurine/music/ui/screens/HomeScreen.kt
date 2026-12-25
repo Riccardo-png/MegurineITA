@@ -191,15 +191,15 @@ fun HomeScreen(
         ) {
             CardInfoSection(
                 icon = MiuixIcons.Symbol.Album1.toImageVector(),
-                title = "还没有推荐歌曲",
-                subtitle = "多听几首歌，我们会为你生成专属推荐",
+                title = "Ancora nessun brano consigliato",
+                subtitle = "Ascolta qualche brano e avrai consigli su misura",
 
                 actions = listOf(
-                    CardInfoAction("添加 MusicFree 音源", onClick = onOpenSourceSettings),
-                    CardInfoAction("搜索歌曲", onClick = onOpenSearch),
-                    CardInfoAction("扫描本地歌曲", onClick = onOpenLocalLibrary),
-                    CardInfoAction("配置 WebDAV 服务器", onClick = onOpenCloudServers),
-                    CardInfoAction("个性化应用设置", onClick = onOpenSettings),
+                    CardInfoAction("Aggiungi sorgente MusicFree", onClick = onOpenSourceSettings),
+                    CardInfoAction("Cerca brani", onClick = onOpenSearch),
+                    CardInfoAction("Scansiona brani locali", onClick = onOpenLocalLibrary),
+                    CardInfoAction("Configura server WebDAV", onClick = onOpenCloudServers),
+                    CardInfoAction("Personalizza l'app", onClick = onOpenSettings),
                 ),
             )
         }
@@ -265,7 +265,7 @@ fun HomeScreen(
             pullToRefreshState = pullState,
             topAppBarScrollBehavior = scrollBehavior,
             contentPadding = PaddingValues(top = topInset),
-            refreshTexts = listOf("下拉刷新推荐", "松开刷新推荐", "正在为你重新推荐", "推荐已更新"),
+            refreshTexts = listOf("Trascina per nuovi consigli", "Rilascia per nuovi consigli", "Sto preparando nuovi consigli", "Consigli aggiornati"),
             refreshTextStyle = TextStyle(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
@@ -301,7 +301,7 @@ fun HomeScreen(
                     item(span = { GridItemSpan(boardColumns) }) {
                         Column(Modifier.fillMaxWidth()) {
                             SectionHeading(
-                                text = "猜你想听",
+                                text = "Potrebbe piacerti",
                                 startPadding = titlePad,
                                 endPadding = titlePad,
                             )
@@ -319,7 +319,7 @@ fun HomeScreen(
                             Spacer(Modifier.height(SectionSpacing))
 
                             SectionHeading(
-                                text = "电台模式",
+                                text = "Radio",
                                 startPadding = titlePad,
                                 endPadding = titlePad,
                             )
@@ -338,7 +338,7 @@ fun HomeScreen(
                                 Spacer(Modifier.height(SectionSpacing))
 
                                 SectionHeading(
-                                    text = "推荐歌单",
+                                    text = "Playlist consigliate",
                                     startPadding = titlePad,
                                     endPadding = titlePad,
                                 )
@@ -393,7 +393,7 @@ fun HomeScreen(
                 item(key = "recommend", span = StaggeredGridItemSpan.FullLine) {
                 Column(Modifier.fillMaxWidth()) {
                 SectionHeading(
-                    text = "猜你想听",
+                    text = "Potrebbe piacerti",
                     startPadding = titlePad,
                     endPadding = titlePad,
                 )
@@ -429,7 +429,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(SectionSpacing))
 
                 SectionHeading(
-                    text = "电台模式",
+                    text = "Radio",
                     startPadding = titlePad,
                     endPadding = titlePad,
                 )
@@ -448,7 +448,7 @@ fun HomeScreen(
                     Spacer(Modifier.height(SectionSpacing))
 
                     SectionHeading(
-                        text = "推荐歌单",
+                        text = "Playlist consigliate",
                         startPadding = titlePad,
                         endPadding = titlePad,
                     )

@@ -99,7 +99,7 @@ fun RankingScreen(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                RefreshIndicator(text = "正在获取榜单")
+                RefreshIndicator(text = "Caricamento classifiche")
             }
 
             items.isEmpty() -> Box(
@@ -115,7 +115,7 @@ fun RankingScreen(
             ) {
                 EmptyStateOverlay(
                     icon = MiuixIcons.Symbol.InsuranceFinance.toImageVector(),
-                    text = "暂无榜单",
+                    text = "Nessuna classifica",
                 )
             }
 

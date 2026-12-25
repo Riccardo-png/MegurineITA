@@ -73,13 +73,13 @@ fun HiddenSongsScreen(
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
     }
     HiddenEntryPage(
-        title = "被隐藏的歌曲",
+        title = "Brani nascosti",
         onBack = onBack,
         backdrop = backdrop,
         entries = songs,
         key = { it.id },
         emptyIcon = MiuixIcons.Symbol.Music2.toImageVector(),
-        emptyText = "没有隐藏的歌曲",
+        emptyText = "Nessun brano nascosto",
         onRestore = { HiddenLibrary.unhideSong(it.id) },
     ) { song, rowModifier, columns, onLongPress ->
 
@@ -112,13 +112,13 @@ fun HiddenFoldersScreen(
         hiddenFolderPaths.sortedWith(String.CASE_INSENSITIVE_ORDER)
     }
     HiddenEntryPage(
-        title = "被隐藏的文件夹",
+        title = "Cartelle nascoste",
         onBack = onBack,
         backdrop = backdrop,
         entries = folders,
         key = { it },
         emptyIcon = MiuixIcons.Symbol.FolderFill.toImageVector(),
-        emptyText = "没有隐藏的文件夹",
+        emptyText = "Nessuna cartella nascosta",
         onRestore = { HiddenLibrary.unhideFolder(it) },
     ) { path, rowModifier, columns, onLongPress ->
         HiddenFolderRow(
@@ -132,7 +132,7 @@ fun HiddenFoldersScreen(
 
 private fun folderDisplayName(path: String, actions: AppActions): String {
     val normalized = path.trimEnd('/')
-    if (normalized.equals(downloadFolderPath(actions), ignoreCase = true)) return "下载文件夹"
+    if (normalized.equals(downloadFolderPath(actions), ignoreCase = true)) return "Cartella download"
     return normalized.substringAfterLast('/').ifBlank { normalized }
 }
 

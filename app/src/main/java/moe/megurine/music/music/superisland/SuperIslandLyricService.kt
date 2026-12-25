@@ -97,7 +97,7 @@ internal class SuperIslandLyricService : Service() {
         notificationManager.createNotificationChannel(
             NotificationChannel(
                 SuperIslandLyricBridge.CHANNEL_ID,
-                "小米超级岛歌词",
+                "Testi sulla Super Island Xiaomi",
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 description = "HyperOS Super Island lyric updates"

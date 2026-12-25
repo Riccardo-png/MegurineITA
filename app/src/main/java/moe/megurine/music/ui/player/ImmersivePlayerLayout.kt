@@ -455,7 +455,7 @@ internal fun ImmersivePlayerLayout(
                 ) {
                     PageIconButton(
                         imageVector = MiuixIcons.Symbol.EditSubtitle.toImageVector(SymbolWeights.Demibold),
-                        description = "歌词设置",
+                        description = "Impostazioni testo",
                         iconSize = 26.dp,
                         tint = ControlTintDim,
                         boxSize = fnBox,
@@ -466,7 +466,7 @@ internal fun ImmersivePlayerLayout(
                         },
                     )
                     PageIconButton(
-                        description = "歌词翻译",
+                        description = "Traduzione del testo",
                         content = {
                             AnimatedContent(
                                 targetState = settings.showLyricsTranslation,
@@ -475,7 +475,7 @@ internal fun ImmersivePlayerLayout(
                             ) { translationOn ->
                                 Image(
                                     imageVector = MiuixIcons.Symbol.Translate.toImageVector(SymbolWeights.Demibold),
-                                    contentDescription = "歌词翻译",
+                                    contentDescription = "Traduzione del testo",
                                     modifier = Modifier.size(26.dp),
                                     colorFilter = ColorFilter.tint(
                                         if (translationOn) ControlTint else ControlTint.copy(alpha = 0.45f),

@@ -56,18 +56,18 @@ fun CoverPickerSheet(
     val target = lastSong ?: return
     val haptic = LocalHapticFeedback.current
     val scheme = MiuixTheme.colorScheme
-    val state = remember { PickerSheetState(PickerSheetPhase.Loading("正在搜索封面")) }
+    val state = remember { PickerSheetState(PickerSheetPhase.Loading("Ricerca copertine")) }
     var candidates by remember(target.id) { mutableStateOf<List<CoverCandidate>>(emptyList()) }
     val resolutions = remember(target.id) { mutableStateMapOf<String, String>() }
 
     LaunchedEffect(target.id, visible) {
         if (!visible) return@LaunchedEffect
-        state.loading("正在搜索封面")
+        state.loading("Ricerca copertine")
         val found = withContext(Dispatchers.IO) {
             runCatching { appActions.stream.findCoverCandidates(target) }.getOrDefault(emptyList())
         }
         candidates = found
-        state.submit(found, MiuixIcons.Symbol.Music2.toImageVector(), "没有可选封面")
+        state.submit(found, MiuixIcons.Symbol.Music2.toImageVector(), "Nessuna copertina disponibile")
         found.forEach { candidate ->
             val raw = candidate.song.cover
             val chosen = appActions.stream.coverUrl(candidate.song, CoverSize.LARGE.request).ifBlank { raw }
@@ -82,7 +82,7 @@ fun CoverPickerSheet(
 
     PickerSheet(
         visible = visible && song != null,
-        title = "选择封面",
+        title = "Scegli copertina",
         onDismiss = onDismiss,
         state = state,
     ) {

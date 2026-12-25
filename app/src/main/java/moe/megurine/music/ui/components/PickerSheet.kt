@@ -106,7 +106,7 @@ internal fun PickerSheet(
         startAction = {
             TopBarGlassAction(
                 imageVector = MiuixIcons.Symbol.Close1.toTopBarVector(),
-                description = "关闭",
+                description = "Chiudi",
                 onClick = onDismiss,
                 modifier = Modifier.padding(start = 12.dp),
             )

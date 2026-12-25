@@ -428,7 +428,7 @@ fun MegurineApp() {
 
     var moreSong by remember { mutableStateOf<Song?>(null) }
     var moreDelete by remember { mutableStateOf<((Song) -> Unit)?>(null) }
-    var moreDeleteLabel by remember { mutableStateOf("删除歌曲") }
+    var moreDeleteLabel by remember { mutableStateOf("Elimina brano") }
     var moreDeleteIcon by remember { mutableStateOf<ImageVector>(MiuixIcons.Symbol.Delete.toImageVector()) }
     var moreFromFavorites by remember { mutableStateOf(false) }
     var moreFromPlayer by remember { mutableStateOf(false) }
@@ -608,13 +608,13 @@ fun MegurineApp() {
             moreDelete = { target ->
                 scope.launch {
                     val message = WebDavApi.delete(target).fold(
-                        onSuccess = { "已从云端删除" },
-                        onFailure = { it.message ?: "删除失败" },
+                        onSuccess = { "Eliminato dal cloud" },
+                        onFailure = { it.message ?: "Eliminazione non riuscita" },
                     )
                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                 }
             }
-            moreDeleteLabel = "从云端删除歌曲"
+            moreDeleteLabel = "Elimina brano dal cloud"
         } else {
             moreDelete = delete
             moreDeleteLabel = label
@@ -657,21 +657,21 @@ fun MegurineApp() {
         if (uri == null) return@rememberLauncherForActivityResult
         showJsonImport = true
         jsonImportBusy = true
-        jsonImportStatus = "读取文件中…"
+        jsonImportStatus = "Lettura del file…"
         jsonImportJob = scope.launch {
             try {
                 val text = withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)
                         ?.bufferedReader()
                         ?.use { it.readText() }
-                } ?: throw IllegalStateException("无法读取该文件")
+                } ?: throw IllegalStateException("Impossibile leggere il file")
                 val res = PlaylistImporter.importFromJson(text) { done, total ->
-                    jsonImportStatus = "匹配歌曲 $done/$total"
+                    jsonImportStatus = "Abbinamento brani $done/$total"
                 }
                 val playlist = appActions.library.createPlaylist(res.name)
                 var added = 0
                 res.songs.forEach { if (appActions.library.addSongToPlaylist(playlist.id, it)) added++ }
-                Toast.makeText(context, "已添加歌单，共${added}首歌曲", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Playlist aggiunta, brani: ${added}", Toast.LENGTH_LONG).show()
                 jsonImportBusy = false
                 jsonImportStatus = null
                 showJsonImport = false
@@ -679,7 +679,7 @@ fun MegurineApp() {
                 if (e is CancellationException) throw e
                 jsonImportBusy = false
                 jsonImportStatus = null
-                Toast.makeText(context, e.message ?: "导入失败", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, e.message ?: "Importazione non riuscita", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -693,11 +693,11 @@ fun MegurineApp() {
             runCatching {
                 context.contentResolver.openOutputStream(uri)?.use { out ->
                     out.write(payload.toByteArray(Charsets.UTF_8))
-                } ?: error("无法写入文件")
+                } ?: error("Impossibile scrivere il file")
             }.onSuccess {
-                Toast.makeText(context, "歌单已导出", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Playlist esportata", Toast.LENGTH_SHORT).show()
             }.onFailure {
-                Toast.makeText(context, "导出失败：${it.message ?: "未知错误"}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Esportazione non riuscita: ${it.message ?: "Errore sconosciuto"} sconosciuto"}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -1005,7 +1005,7 @@ fun MegurineApp() {
                         ) {
                             TopBarIcon(
                                 symbol = MiuixIcons.Symbol.Search,
-                                contentDescription = "搜索",
+                                contentDescription = "Cerca",
                                 tint = MiuixTheme.colorScheme.onSurface,
                             )
                         }
@@ -1023,7 +1023,7 @@ fun MegurineApp() {
                             ) {
                                 TopBarIcon(
                                     symbol = MiuixIcons.Symbol.Tune,
-                                    contentDescription = "排序方式",
+                                    contentDescription = "Ordina per",
                                     modifier = Modifier.glassPopupAnchorContent(librarySortAnchor),
                                     tint = MiuixTheme.colorScheme.onSurface,
                                 )
@@ -1039,7 +1039,7 @@ fun MegurineApp() {
                     ) {
                         TopBarIcon(
                             symbol = MiuixIcons.Symbol.Settings,
-                            contentDescription = "设置",
+                            contentDescription = "Impostazioni",
                             tint = MiuixTheme.colorScheme.onSurface,
                         )
                     }
@@ -1053,7 +1053,7 @@ fun MegurineApp() {
         val selectedHere by remember(tab) { derivedStateOf { selectedTab.intValue == tab } }
         val selectionHere = selectionActive && selectedHere
         val title = if (selectionHere) {
-            "已选择 ${selectionBar?.count ?: 0} 项"
+            "Selezionati: ${selectionBar?.count ?: 0}"
         } else {
             TAB_TITLES[tab]
         }
@@ -1156,7 +1156,7 @@ fun MegurineApp() {
                         }) {
                             TopBarIcon(
                                 symbol = MiuixIcons.Symbol.Close1,
-                                contentDescription = "取消多选",
+                                contentDescription = "Annulla selezione",
                                 tint = MiuixTheme.colorScheme.onSurface,
                             )
                         }
@@ -1335,7 +1335,7 @@ fun MegurineApp() {
                                 topInset = pagePadding.calculateTopPadding(),
                                 onPlay = { list, index -> playList(list, index, hapticFeedback = false) },
                                 onMore = { song ->
-                                    openMore(song, { s -> appState.downloadDeleteConfirm = listOf(s) }, "删除歌曲")
+                                    openMore(song, { s -> appState.downloadDeleteConfirm = listOf(s) }, "Elimina brano")
                                 },
                                 scrollBehavior = libraryScrollBehavior,
                                 onSelectionChange = { selectionBar = it },
@@ -1344,7 +1344,7 @@ fun MegurineApp() {
                                     songs.forEach { appActions.playback.addToQueue(it) }
                                     Toast.makeText(
                                         context,
-                                        "已添加 ${songs.size} 首到播放队列",
+                                        "Aggiunti alla coda: ${songs.size}",
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                 },
@@ -1357,7 +1357,7 @@ fun MegurineApp() {
                                         }
                                         Toast.makeText(
                                             context,
-                                            if (deleted > 0) "已从云端删除 $deleted 首歌曲" else "云端删除失败",
+                                            if (deleted > 0) "Brani eliminati dal cloud: $deleted" else "Eliminazione dal cloud non riuscita",
                                             Toast.LENGTH_SHORT,
                                         ).show()
                                                         }
@@ -1440,7 +1440,7 @@ fun MegurineApp() {
             entry<MusicRoute.Playlists> {
                 NavPage { pageBackdrop ->
                     DetailPage(
-                        title = "歌单",
+                        title = "Playlist",
                         onBack = { popRoute() },
                         backdrop = pageBackdrop,
                         header = {},
@@ -1479,7 +1479,7 @@ fun MegurineApp() {
                             ) {
                                 TopBarIcon(
                                     symbol = MiuixIcons.Symbol.Add,
-                                    contentDescription = "添加歌单",
+                                    contentDescription = "Aggiungi playlist",
                                     modifier = Modifier.glassPopupAnchorContent(addMenuAnchor),
                                     tint = MiuixTheme.colorScheme.onSurface,
                                 )
@@ -1506,7 +1506,7 @@ fun MegurineApp() {
             entry<MusicRoute.SettingsHome> {
                 NavPage { pageBackdrop ->
                     DetailPage(
-                        title = "设置",
+                        title = "Impostazioni",
                         onBack = { popRoute() },
                         backdrop = pageBackdrop,
                         header = {},
@@ -1542,7 +1542,7 @@ fun MegurineApp() {
                         onBack = { popRoute() },
                         backdrop = pageBackdrop,
                         onPlay = { list, index -> playList(list, index, preferFirstSource = true) },
-                        onMore = { song -> openMore(song, null, "删除歌曲") },
+                        onMore = { song -> openMore(song, null, "Elimina brano") },
                         onOpenAlbum = { album, id, mid ->
                             pushRoute(
                                 MusicRoute.Album(
@@ -1577,7 +1577,7 @@ fun MegurineApp() {
                         backdrop = pageBackdrop,
                         onPlay = { list, index -> playList(list, index, preferFirstSource = true) },
                         onShuffle = { list -> shuffleList(list, preferFirstSource = true) },
-                        onMore = { song -> openMore(song, null, "删除歌曲") },
+                        onMore = { song -> openMore(song, null, "Elimina brano") },
                     )
                 }
             }
@@ -1615,7 +1615,7 @@ fun MegurineApp() {
                                 if (removable) {
                                     { s -> appActions.library.removeSongFromPlaylist(current.playlistId, s.id) }
                                 } else null,
-                                "从歌单移除",
+                                "Rimuovi dalla playlist",
                             )
                         },
                         onSelectionChange = { selectionBar = it },
@@ -1624,14 +1624,14 @@ fun MegurineApp() {
                             songs.forEach { appActions.playback.addToQueue(it) }
                             Toast.makeText(
                                 context,
-                                "已添加 ${songs.size} 首到播放队列",
+                                "Aggiunti alla coda: ${songs.size}",
                                 Toast.LENGTH_SHORT,
                             ).show()
                         },
                         onExport = {
                             val p = appActions.library.playlist(current.playlistId)
                             if (p == null || p.songs.isEmpty()) {
-                                Toast.makeText(context, "歌单为空，无法导出", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Playlist vuota, impossibile esportare", Toast.LENGTH_SHORT).show()
                             } else {
                                 exportJson = PlaylistImporter.exportJson(p)
                                 val safeName = p.name
@@ -1653,7 +1653,7 @@ fun MegurineApp() {
                         backdrop = pageBackdrop,
                         onPlay = { list, index -> playList(list, index) },
                         onMore = { song ->
-                            openMore(song, { s -> appState.downloadDeleteConfirm = listOf(s) }, "删除歌曲")
+                            openMore(song, { s -> appState.downloadDeleteConfirm = listOf(s) }, "Elimina brano")
                         },
                         onSelectionChange = { selectionBar = it },
                         onBatchAddToPlaylist = { songs -> pickerSongs = songs },
@@ -1661,7 +1661,7 @@ fun MegurineApp() {
                             songs.forEach { appActions.playback.addToQueue(it) }
                             Toast.makeText(
                                 context,
-                                "已添加 ${songs.size} 首到播放队列",
+                                "Aggiunti alla coda: ${songs.size}",
                                 Toast.LENGTH_SHORT,
                             ).show()
                         },
@@ -1679,7 +1679,7 @@ fun MegurineApp() {
                         backdrop = pageBackdrop,
                         onPlay = { list, index -> playList(list, index, preferFirstSource = true) },
                         onShuffle = { list -> shuffleList(list, preferFirstSource = true) },
-                        onMore = { song -> openMore(song, null, "删除歌曲") },
+                        onMore = { song -> openMore(song, null, "Elimina brano") },
                     )
                 }
             }
@@ -1837,7 +1837,7 @@ fun MegurineApp() {
                             openMore(
                                 song,
                                 { s -> appActions.library.removeFavorite(s.id) },
-                                "取消收藏",
+                                "Togli dai preferiti",
                                 fromFavorites = true,
                                 deleteIcon = MiuixIcons.Symbol.NotInterested.toImageVector(),
                             )
@@ -1848,7 +1848,7 @@ fun MegurineApp() {
                             songs.forEach { appActions.playback.addToQueue(it) }
                             Toast.makeText(
                                 context,
-                                "已添加 ${songs.size} 首到播放队列",
+                                "Aggiunti alla coda: ${songs.size}",
                                 Toast.LENGTH_SHORT,
                             ).show()
                         },
@@ -1889,11 +1889,11 @@ fun MegurineApp() {
             onContentBackdropChanged = { searchOverlayBackdrop.value = it },
             scrollStrength = { searchScrollStrength.value },
             label = when (searchMode) {
-                SearchMode.Library -> "搜索本地和云端歌曲..."
-                SearchMode.Artist -> "搜索歌曲和专辑..."
-                SearchMode.Playlist -> "搜索歌单内的歌曲..."
-                SearchMode.Favorites -> "搜索收藏歌曲..."
-                else -> "搜索歌曲、歌手、专辑和歌单..."
+                SearchMode.Library -> "Cerca brani locali e cloud..."
+                SearchMode.Artist -> "Cerca brani e album..."
+                SearchMode.Playlist -> "Cerca nella playlist..."
+                SearchMode.Favorites -> "Cerca nei preferiti..."
+                else -> "Cerca brani, artisti, album e playlist..."
             },
             query = searchQuery,
             onQueryChange = { searchQuery = it },
@@ -1919,7 +1919,7 @@ fun MegurineApp() {
                         playList(list, index, preferFirstSource = true)
                         searchExpanded = false
                     },
-                    onMore = { song -> openMore(song, null, "删除歌曲") },
+                    onMore = { song -> openMore(song, null, "Elimina brano") },
                     onOpenAlbum = { name, artist, id, mid ->
                         searchExpanded = false
                         navigateFromPlayer(
@@ -1943,7 +1943,7 @@ fun MegurineApp() {
                         playList(list, index)
                         searchExpanded = false
                     },
-                    onMore = { song -> openMore(song, null, "删除歌曲") },
+                    onMore = { song -> openMore(song, null, "Elimina brano") },
                     onScrollStrengthChange = { searchScrollStrength.value = it },
                 )
             } else if (searchMode == SearchMode.Playlist || searchMode == SearchMode.Favorites) {
@@ -1969,12 +1969,12 @@ fun MegurineApp() {
                             openMore(
                                 song,
                                 { s -> appActions.library.removeFavorite(s.id) },
-                                "取消收藏",
+                                "Togli dai preferiti",
                                 fromFavorites = true,
                                 deleteIcon = MiuixIcons.Symbol.NotInterested.toImageVector(),
                             )
                         } else {
-                            openMore(song, null, "删除歌曲")
+                            openMore(song, null, "Elimina brano")
                         }
                     },
                     onScrollStrengthChange = { searchScrollStrength.value = it },
@@ -1993,7 +1993,7 @@ fun MegurineApp() {
                     playList(list, index)
                     searchExpanded = false
                 },
-                onMore = { song -> openMore(song, null, "删除歌曲") },
+                onMore = { song -> openMore(song, null, "Elimina brano") },
                 onOpenArtist = { name, id ->
                     searchExpanded = false
                     navigateFromPlayer(
@@ -2214,7 +2214,7 @@ fun MegurineApp() {
                         createForSongs.forEach { appActions.library.addSongToPlaylist(playlist.id, it) }
                         createForSongs = emptyList()
                         showCreateDialog = false
-                        Toast.makeText(context, "已创建「${playlist.name}」", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Creata «${playlist.name}»", Toast.LENGTH_SHORT).show()
                     }
                 },
 
@@ -2223,16 +2223,16 @@ fun MegurineApp() {
 
             CreatePlaylistDialog(
                 show = renameTarget != null,
-                title = "重命名歌单",
+                title = "Rinomina playlist",
                 initialName = renameTarget?.name.orEmpty(),
-                confirmText = "保存",
+                confirmText = "Salva",
                 onDismiss = { renameTarget = null },
                 onConfirm = { name ->
                     val target = renameTarget
                     if (target != null && name.isNotBlank()) {
                         appActions.library.renamePlaylist(target.id, name.trim())
                         renameTarget = null
-                        Toast.makeText(context, "已重命名", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Rinominata", Toast.LENGTH_SHORT).show()
                     }
                 },
                 backdrop = activeBackdrop,
@@ -2303,11 +2303,11 @@ fun MegurineApp() {
                     }
                 },
                 onDownload = { song ->
-                    Toast.makeText(context, "开始下载…", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Avvio del download…", Toast.LENGTH_SHORT).show()
                     scope.launch {
                         val result = Downloader.download(context, song)
                         val message = when (result) {
-                            is Downloader.Result.Success -> "下载完成"
+                            is Downloader.Result.Success -> "Download completato"
                             is Downloader.Result.Failure -> result.message
                         }
                         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
@@ -2317,7 +2317,7 @@ fun MegurineApp() {
                     scope.launch {
                         val link = appActions.stream.warmShareUrl(song)
                         if (link.isNullOrBlank()) {
-                            Toast.makeText(context, "未找到可分享的歌曲链接", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Nessun link condivisibile trovato", Toast.LENGTH_SHORT).show()
                             return@launch
                         }
                         val text = "${song.name} - ${song.artistText}\n$link"
@@ -2326,7 +2326,7 @@ fun MegurineApp() {
                             putExtra(Intent.EXTRA_SUBJECT, song.name)
                             putExtra(Intent.EXTRA_TEXT, text)
                         }
-                        context.startActivity(Intent.createChooser(intent, "分享歌曲"))
+                        context.startActivity(Intent.createChooser(intent, "Condividi brano"))
                     }
                 },
                 onDelete = moreDelete,
@@ -2335,14 +2335,14 @@ fun MegurineApp() {
                 deleteIcon = moreDeleteIcon,
                 onUploadToCloud = { song ->
                     if (!WebDavApi.configured()) {
-                        Toast.makeText(context, "请先配置 WebDAV 服务器", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Configura prima il server WebDAV", Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "正在上传到云端…", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Caricamento nel cloud…", Toast.LENGTH_SHORT).show()
                         scope.launch {
                             val result = WebDavApi.upload(context, song)
                             val message = result.fold(
-                                onSuccess = { "已上传到云端" },
-                                onFailure = { it.message ?: "上传失败" },
+                                onSuccess = { "Caricato nel cloud" },
+                                onFailure = { it.message ?: "Caricamento non riuscito" },
                             )
                             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                                 }
@@ -2357,10 +2357,10 @@ fun MegurineApp() {
                     var added = 0
                     songs.forEach { if (appActions.library.addSongToPlaylist(playlist.id, it)) added++ }
                     val message = when {
-                        added == 0 -> "歌单内已有该歌曲"
-                        songs.size == 1 -> "已添加到「${playlist.name}」"
-                        added == songs.size -> "已添加 ${added} 首到「${playlist.name}」"
-                        else -> "已添加 ${added} 首，其余已在「${playlist.name}」"
+                        added == 0 -> "Il brano è già nella playlist"
+                        songs.size == 1 -> "Aggiunto a «${playlist.name}»"
+                        added == songs.size -> "Brani aggiunti a «${playlist.name}»: ${added}"
+                        else -> "Brani aggiunti: ${added}, gli altri erano già in «${playlist.name}»"
                     }
                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     pickerSongs = emptyList()
@@ -2448,7 +2448,7 @@ fun MegurineApp() {
                     GlassMenuSection(
                         options = listOf(
                             GlassMenuOption(
-                                label = "倒序",
+                                label = "Ordine inverso",
                                 selected = libraryCurrentSortDescending,
                             ) {
                                 val target = if (libraryTab == 0) {
@@ -2483,7 +2483,7 @@ fun MegurineApp() {
                     linkImportJob?.cancel()
                     linkImportJob = scope.launch {
                         linkImportBusy = true
-                        linkImportStatus = "正在导入"
+                        linkImportStatus = "Importazione in corso"
                         try {
                             val res = PlaylistImporter.importFromLink(link)
                             val playlist = appActions.library.createPlaylist(res.name)
@@ -2494,7 +2494,7 @@ fun MegurineApp() {
                                     appActions.library.setPlaylistCover(playlist.id, path)
                                 }
                             }
-                            Toast.makeText(context, "已添加歌单，共${added}首歌曲", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "Playlist aggiunta, brani: ${added}", Toast.LENGTH_LONG).show()
                             linkImportBusy = false
                             linkImportStatus = null
                             showLinkImport = false
@@ -2502,7 +2502,7 @@ fun MegurineApp() {
                             if (e is CancellationException) throw e
                             linkImportBusy = false
                             linkImportStatus = null
-                            Toast.makeText(context, e.message ?: "导入失败", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, e.message ?: "Importazione non riuscita", Toast.LENGTH_LONG).show()
                         } finally {
                             linkImportJob = null
                         }
@@ -2560,13 +2560,13 @@ fun MegurineApp() {
             if (confirmDeletePlaylists.isNotEmpty()) deleteDialogTargets = confirmDeletePlaylists
             ConfirmDialog(
                 show = confirmDeletePlaylists.isNotEmpty(),
-                title = "删除歌单",
+                title = "Elimina playlist",
                 summary = if (deleteDialogTargets.size == 1) {
-                    "确定要删除「${deleteDialogTargets.first().name}」吗？此操作不可恢复"
+                    "Eliminare «${deleteDialogTargets.first().name}»? L'operazione è irreversibile"
                 } else {
-                    "确定要删除选中的 ${deleteDialogTargets.size} 个歌单吗？此操作不可恢复"
+                    "Eliminare le ${deleteDialogTargets.size} playlist selezionate? L'operazione è irreversibile"
                 },
-                confirmText = "删除",
+                confirmText = "Elimina",
                 onConfirm = {
                     val targets = confirmDeletePlaylists
                     confirmDeletePlaylists = emptyList()
@@ -2584,8 +2584,8 @@ fun MegurineApp() {
                     }
                     Toast.makeText(
                         context,
-                        if (targets.size == 1) "已删除「${targets.first().name}」"
-                        else "已删除 ${targets.size} 个歌单",
+                        if (targets.size == 1) "Eliminata «${targets.first().name}»"
+                        else "Playlist eliminate: ${targets.size}",
                         Toast.LENGTH_SHORT,
                     ).show()
                 },
@@ -2595,13 +2595,13 @@ fun MegurineApp() {
 
             ConfirmDialog(
                 show = appState.downloadDeleteConfirm != null,
-                title = "删除歌曲",
+                title = "Elimina brano",
                 summary = if ((appState.downloadDeleteConfirm?.size ?: 0) == 1) {
-                    "确认从下载文件夹中删除这首歌吗？"
+                    "Eliminare questo brano dalla cartella dei download?"
                 } else {
-                    "确认从下载文件夹中删除 ${appState.downloadDeleteConfirm?.size ?: 0} 首歌曲吗？"
+                    "Eliminare ${appState.downloadDeleteConfirm?.size ?: 0} brani dalla cartella dei download?"
                 },
-                confirmText = "删除",
+                confirmText = "Elimina",
                 onConfirm = {
                     val targets = appState.downloadDeleteConfirm ?: emptyList()
                     appState.downloadDeleteConfirm = null
@@ -2613,9 +2613,9 @@ fun MegurineApp() {
 
             ConfirmDialog(
                 show = hideSongsConfirm.isNotEmpty(),
-                title = "隐藏歌曲",
-                summary = "是否要隐藏${hideSongsConfirm.size}首歌曲？",
-                confirmText = "隐藏",
+                title = "Nascondi brani",
+                summary = "Nascondere ${hideSongsConfirm.size} brani?",
+                confirmText = "Nascondi",
                 onConfirm = {
                     val targets = hideSongsConfirm
                     hideSongsConfirm = emptyList()
@@ -2627,10 +2627,10 @@ fun MegurineApp() {
 
             ConfirmDialog(
                 show = appState.rematchRequest != null,
-                title = "重新匹配",
-                summary = "当前歌曲对应音源可能已经被移除，是否为该歌曲重新匹配音源？",
-                confirmText = "重新匹配",
-                cancelText = "取消并移除",
+                title = "Abbina di nuovo",
+                summary = "La sorgente di questo brano potrebbe essere stata rimossa. Cercarne un'altra?",
+                confirmText = "Abbina di nuovo",
+                cancelText = "Annulla e rimuovi",
                 cancelDestructive = true,
                 onConfirm = {
                     val request = appState.rematchRequest ?: return@ConfirmDialog
@@ -2640,7 +2640,7 @@ fun MegurineApp() {
                             runCatching { appActions.stream.rematchSong(request.song) }.getOrNull()
                         }
                         if (matched == null) {
-                            Toast.makeText(context, "未找到可用的音源", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Nessuna sorgente utilizzabile trovata", Toast.LENGTH_SHORT).show()
                         } else {
                             val replaced = request.songs.toMutableList()
                                 .also { it[request.index] = matched }
@@ -2679,7 +2679,7 @@ fun MegurineApp() {
             onOpenSleepTimer = { showSleepTimer = true },
             onMore = {
                 val current = appActions.playback.currentSong()
-                if (current != null) openMore(current, null, "删除歌曲", fromPlayer = true)
+                if (current != null) openMore(current, null, "Elimina brano", fromPlayer = true)
             },
         )
     }

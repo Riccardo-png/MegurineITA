@@ -41,7 +41,7 @@ internal fun PlaybackSettingsSheet(
     AppSheet(
         visible = visible,
         onDismiss = onDismiss,
-        title = "播放设置",
+        title = "Riproduzione",
         progressiveBlur = true,
         bodyScroll = true,
     ) {
@@ -52,7 +52,7 @@ internal fun PlaybackSettingsSheet(
         ) {
             PlaybackSettingsCard {
                 SliderPreference(
-                    title = "应用音量调节",
+                    title = "Volume dell'app",
                     value = settings.volume,
                     onValueChange = { v ->
                         appActions.library.setVolume(v)
@@ -67,7 +67,7 @@ internal fun PlaybackSettingsSheet(
             val speedOptions = MusicSettings.PLAYBACK_SPEEDS
             PlaybackSettingsCard {
                 SliderPreference(
-                    title = "倍速播放",
+                    title = "Velocità di riproduzione",
                     value = speedOptions.indexOf(settings.playbackSpeed)
                         .coerceAtLeast(0)
                         .toFloat(),
@@ -88,8 +88,8 @@ internal fun PlaybackSettingsSheet(
                 )
                 if (showQuality) {
                     OverlayDropdownMenu(
-                        title = "播放音质",
-                        summary = "实际音质以音源为准",
+                        title = "Qualità audio",
+                        summary = "La qualità reale dipende dalla sorgente",
                         entry = qualityDropdownEntry(settings, isDownload = false),
                     )
                 }
@@ -97,7 +97,7 @@ internal fun PlaybackSettingsSheet(
 
             PlaybackSettingsCard {
                 SwitchPreference(
-                    title = "高精度输出",
+                    title = "Uscita ad alta precisione",
                     checked = settings.highPrecisionOutput,
                     onCheckedChange = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -105,7 +105,7 @@ internal fun PlaybackSettingsSheet(
                     },
                 )
                 SwitchPreference(
-                    title = "K歌模式",
+                    title = "Modalità karaoke",
                     checked = settings.karaokeEnabled,
                     onCheckedChange = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -113,7 +113,7 @@ internal fun PlaybackSettingsSheet(
                     },
                 )
                 SliderPreference(
-                    title = "人声消除强度",
+                    title = "Intensità rimozione voce",
                     value = settings.karaokeStrength,
                     onValueChange = { appActions.library.setKaraokeStrength(it) },
                     valueText = "${(settings.karaokeStrength * 100).roundToInt()}%",

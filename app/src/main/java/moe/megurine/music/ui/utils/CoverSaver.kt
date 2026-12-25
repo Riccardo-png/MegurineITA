@@ -76,7 +76,7 @@ fun Modifier.saveCoverOnLongPress(
                         val ok = CoverSaver.save(context, url, name)
                         Toast.makeText(
                             context,
-                            if (ok) "已保存封面到 Pictures/Megurine" else "封面保存失败",
+                            if (ok) "Copertina salvata in Pictures/Megurine" else "Salvataggio copertina non riuscito",
                             Toast.LENGTH_SHORT,
                         ).show()
                     }

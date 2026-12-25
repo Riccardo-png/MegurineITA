@@ -92,7 +92,7 @@ fun SleepTimerSheet(
     AppSheet(
         visible = visible,
         onDismiss = onDismiss,
-        title = "睡眠定时",
+        title = "Timer di spegnimento",
 
         progressiveBlur = true,
         bodyScroll = true,
@@ -177,7 +177,7 @@ fun SleepTimerSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "延长到单首歌曲播完",
+                    text = "Attendi la fine del brano",
                     color = scheme.onSurface,
                     fontSize = 16.sp,
                     modifier = Modifier.weight(1f),
@@ -186,7 +186,7 @@ fun SleepTimerSheet(
             }
 
             TextButton(
-                text = if (active) "停止" else "开始",
+                text = if (active) "Ferma" else "Avvia",
                 onClick = {
                     if (active) {
                         startJob?.cancel()

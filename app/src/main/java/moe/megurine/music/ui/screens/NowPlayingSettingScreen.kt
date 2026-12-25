@@ -34,12 +34,12 @@ internal fun TitlePositionRow(backdrop: LayerBackdrop?) {
     val advancedMaterial = LocalAdvancedMaterialEnabled.current
 
     OverlayDropdownMenu(
-        title = "标题位置",
+        title = "Posizione del titolo",
         entry = remember(settings.titleCentered) {
             DropdownEntry(
                 items = listOf(
                     DropdownItem(
-                        text = "居中",
+                        text = "Centrato",
                         selected = settings.titleCentered,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -47,7 +47,7 @@ internal fun TitlePositionRow(backdrop: LayerBackdrop?) {
                         },
                     ),
                     DropdownItem(
-                        text = "左对齐",
+                        text = "A sinistra",
                         selected = !settings.titleCentered,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -69,12 +69,12 @@ internal fun LyricsPositionRows(backdrop: LayerBackdrop?) {
     val advancedMaterial = LocalAdvancedMaterialEnabled.current
 
     OverlayDropdownMenu(
-        title = "歌词位置",
+        title = "Posizione del testo",
         entry = remember(settings.lyricCentered) {
             DropdownEntry(
                 items = listOf(
                     DropdownItem(
-                        text = "居中",
+                        text = "Centrato",
                         selected = settings.lyricCentered,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -82,7 +82,7 @@ internal fun LyricsPositionRows(backdrop: LayerBackdrop?) {
                         },
                     ),
                     DropdownItem(
-                        text = "左对齐",
+                        text = "A sinistra",
                         selected = !settings.lyricCentered,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -97,14 +97,14 @@ internal fun LyricsPositionRows(backdrop: LayerBackdrop?) {
 }
 
 @Composable
-internal fun LyricsFontRows(dropEmptyTitle: String = "删除歌词中的空白行") {
+internal fun LyricsFontRows(dropEmptyTitle: String = "Rimuovi le righe vuote dal testo") {
     val appActions3 = LocalAppActions.current
     val settings by appActions3.library.settings.collectAsStateWithLifecycle()
 
     SliderPreference(
         value = settings.lyricFontSize,
         onValueChange = { appActions3.library.setLyricFontSize(it) },
-        title = "歌词字体大小",
+        title = "Dimensione del testo",
         valueText = "${settings.lyricFontSize.toInt()}sp",
         valueRange = 14f..36f,
         steps = 21,
@@ -114,7 +114,7 @@ internal fun LyricsFontRows(dropEmptyTitle: String = "删除歌词中的空白�
         onValueChange = { raw ->
             appActions3.library.setLyricFontWeight(raw.roundToInt())
         },
-        title = "歌词字重",
+        title = "Spessore del testo",
         valueText = "${settings.lyricFontWeight}",
         valueRange = MusicSettings.LYRIC_FONT_WEIGHT_MIN.toFloat()..
             MusicSettings.LYRIC_FONT_WEIGHT_MAX.toFloat(),
@@ -131,7 +131,7 @@ internal fun LyricsFontRows(dropEmptyTitle: String = "删除歌词中的空白�
 
 @Composable
 internal fun LyricsTranslationRows(
-    translationTitle: String = "歌词翻译",
+    translationTitle: String = "Traduzione del testo",
     includeRomanMode: Boolean = false,
     backdrop: LayerBackdrop? = null,
 ) {
@@ -149,7 +149,7 @@ internal fun LyricsTranslationRows(
         },
     )
     SwitchPreference(
-        title = "显示音译",
+        title = "Mostra traslitterazione",
         checked = settings.showLyricRoman,
         enabled = settings.showLyricsTranslation,
         onCheckedChange = {
@@ -164,12 +164,12 @@ internal fun LyricsTranslationRows(
         exit = fadeOut(tween(140)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
     ) {
         OverlayDropdownMenu(
-            title = "音译显示方式",
+            title = "Stile traslitterazione",
             entry = remember(settings.lyricRomanMode) {
                 DropdownEntry(
                     items = listOf(
                         DropdownItem(
-                            text = "替代翻译行",
+                            text = "Al posto della traduzione",
                             selected = settings.lyricRomanMode != "parallel",
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -177,7 +177,7 @@ internal fun LyricsTranslationRows(
                             },
                         ),
                         DropdownItem(
-                            text = "并行显示",
+                            text = "In parallelo",
                             selected = settings.lyricRomanMode == "parallel",
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)

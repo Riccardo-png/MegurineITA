@@ -319,7 +319,7 @@ internal fun PlayerTransport(
                             favorites.any { it.id == song.id }
                         } == true
                         PageIconButton(
-                            description = if (isFavorite) "取消收藏" else "加入收藏",
+                            description = if (isFavorite) "Togli dai preferiti" else "Aggiungi ai preferiti",
                             iconSize = fnIcon,
                             content = {
                                 AnimatedContent(
@@ -333,7 +333,7 @@ internal fun PlayerTransport(
                                         } else {
                                             MiuixIcons.Symbol.Favorites.toImageVector(SymbolWeights.Demibold)
                                         },
-                                        contentDescription = if (liked) "取消收藏" else "加入收藏",
+                                        contentDescription = if (liked) "Togli dai preferiti" else "Aggiungi ai preferiti",
                                         modifier = Modifier.size(fnIcon),
                                         colorFilter = ColorFilter.tint(
                                             if (liked) FavoriteHeartRed else ControlTintDim,
@@ -352,7 +352,7 @@ internal fun PlayerTransport(
                         if (playingSong != null) {
                             PageIconButton(
                                 imageVector = MiuixIcons.Symbol.Audio.toImageVector(SymbolWeights.Demibold),
-                                description = "播放设置",
+                                description = "Riproduzione",
                                 iconSize = 24.dp,
                                 tint = ControlTintDim,
                                 boxSize = fnBox,
@@ -367,7 +367,7 @@ internal fun PlayerTransport(
                         }
                         PageIconButton(
                             imageVector = MiuixIcons.Symbol.Playlist.toImageVector(SymbolWeights.Demibold),
-                            description = "播放列表",
+                            description = "Coda",
                             iconSize = 24.dp,
                             tint = ControlTintDim,
                             boxSize = fnBox,
@@ -379,7 +379,7 @@ internal fun PlayerTransport(
                         )
                         PageIconButton(
                             imageVector = MiuixIcons.Symbol.MoreCircle.toImageVector(SymbolWeights.Demibold),
-                            description = "更多",
+                            description = "Altro",
                             iconSize = 24.dp,
                             tint = ControlTintDim,
                             boxSize = fnBox,
@@ -412,7 +412,7 @@ internal fun RadioActionsRow(
     ) {
         PageIconButton(
             imageVector = MiuixIcons.Symbol.Playlist.toImageVector(SymbolWeights.Demibold),
-            description = "播放队列",
+            description = "Coda di riproduzione",
             iconSize = 22.dp,
             tint = ControlTintDim,
             boxSize = box,
@@ -424,7 +424,7 @@ internal fun RadioActionsRow(
         Spacer(Modifier.width(14.dp))
         PageIconButton(
             imageVector = MiuixIcons.Symbol.Forward.toImageVector(SymbolWeights.Demibold),
-            description = "从音源中搜索对应歌曲",
+            description = "Cerca il brano nelle sorgenti",
             iconSize = 22.dp,
             tint = if (fetching) ControlTintDim.copy(alpha = 0.35f) else ControlTintDim,
             boxSize = box,
@@ -443,7 +443,7 @@ internal fun RadioActionsRow(
             )
             Spacer(Modifier.width(7.dp))
             Text(
-                text = "来自LISTEN.moe",
+                text = "Da LISTEN.moe",
                 color = PageTextSecondary,
                 fontSize = 13.sp,
             )
@@ -479,7 +479,7 @@ internal fun LyricsActionsRow(
     ) {
         PageIconButton(
             imageVector = MiuixIcons.Symbol.EditSubtitle.toImageVector(SymbolWeights.Demibold),
-            description = "歌词设置",
+            description = "Impostazioni testo",
             iconSize = LyricsActionsIconSize,
             tint = ControlTintDim,
             boxSize = LyricsActionsHeight,
@@ -490,7 +490,7 @@ internal fun LyricsActionsRow(
         )
         Spacer(Modifier.width(LyricsInlineIconGap))
         PageIconButton(
-            description = "歌词翻译",
+            description = "Traduzione del testo",
             content = {
                 AnimatedContent(
                     targetState = lyricsSettings.showLyricsTranslation,
@@ -499,7 +499,7 @@ internal fun LyricsActionsRow(
                 ) { translationOn ->
                     Image(
                         imageVector = MiuixIcons.Symbol.Translate.toImageVector(SymbolWeights.Demibold),
-                        contentDescription = "歌词翻译",
+                        contentDescription = "Traduzione del testo",
                         modifier = Modifier.size(LyricsActionsIconSize),
                         colorFilter = ColorFilter.tint(
                             if (translationOn) ControlTint else ControlTint.copy(alpha = 0.45f),

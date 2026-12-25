@@ -111,10 +111,10 @@ private fun bluetoothOutput(context: Context, address: String, name: String): Pl
         deviceClass == BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO ||
         deviceClass == BluetoothClass.Device.AUDIO_VIDEO_VIDEO_DISPLAY_AND_LOUDSPEAKER
     return when {
-        speaker -> PlaybackOutputDevice.Speaker(name.ifBlank { "音箱" })
-        headphones -> PlaybackOutputDevice.Headphones(name.ifBlank { "耳机" })
-        looksLikeSpeaker(name) -> PlaybackOutputDevice.Speaker(name.ifBlank { "音箱" })
-        else -> PlaybackOutputDevice.Headphones(name.ifBlank { "耳机" })
+        speaker -> PlaybackOutputDevice.Speaker(name.ifBlank { "Altoparlante" })
+        headphones -> PlaybackOutputDevice.Headphones(name.ifBlank { "Cuffie" })
+        looksLikeSpeaker(name) -> PlaybackOutputDevice.Speaker(name.ifBlank { "Altoparlante" })
+        else -> PlaybackOutputDevice.Headphones(name.ifBlank { "Cuffie" })
     }
 }
 
@@ -133,23 +133,23 @@ private fun resolvePlaybackOutput(context: Context): PlaybackOutputDevice {
         AudioDeviceInfo.TYPE_WIRED_HEADSET,
         AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
         AudioDeviceInfo.TYPE_USB_HEADSET,
-        AudioDeviceInfo.TYPE_BLE_HEADSET -> PlaybackOutputDevice.Headphones(name.ifBlank { "耳机" })
+        AudioDeviceInfo.TYPE_BLE_HEADSET -> PlaybackOutputDevice.Headphones(name.ifBlank { "Cuffie" })
         AudioDeviceInfo.TYPE_BLE_SPEAKER,
         AudioDeviceInfo.TYPE_HDMI,
         AudioDeviceInfo.TYPE_HDMI_ARC,
         AudioDeviceInfo.TYPE_HDMI_EARC,
         AudioDeviceInfo.TYPE_LINE_ANALOG,
         AudioDeviceInfo.TYPE_LINE_DIGITAL,
-        AudioDeviceInfo.TYPE_AUX_LINE -> PlaybackOutputDevice.Speaker(name.ifBlank { "音箱" })
+        AudioDeviceInfo.TYPE_AUX_LINE -> PlaybackOutputDevice.Speaker(name.ifBlank { "Altoparlante" })
         AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
         AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> bluetoothOutput(context, selected.address, name)
         AudioDeviceInfo.TYPE_USB_DEVICE,
         AudioDeviceInfo.TYPE_USB_ACCESSORY -> if (looksLikeSpeaker(name)) {
-            PlaybackOutputDevice.Speaker(name.ifBlank { "音箱" })
+            PlaybackOutputDevice.Speaker(name.ifBlank { "Altoparlante" })
         } else {
-            PlaybackOutputDevice.Headphones(name.ifBlank { "耳机" })
+            PlaybackOutputDevice.Headphones(name.ifBlank { "Cuffie" })
         }
-        else -> PlaybackOutputDevice.Headphones(name.ifBlank { "耳机" })
+        else -> PlaybackOutputDevice.Headphones(name.ifBlank { "Cuffie" })
     }
 }
 
@@ -191,7 +191,7 @@ internal fun PlaybackOutputDeviceLabel(
         is PlaybackOutputDevice.Speaker -> MiuixIcons.Symbol.Speaker
     }
     val label = when (device) {
-        PlaybackOutputDevice.BuiltIn -> "本机"
+        PlaybackOutputDevice.BuiltIn -> "Questo dispositivo"
         is PlaybackOutputDevice.Headphones -> device.name
         is PlaybackOutputDevice.Speaker -> device.name
     }

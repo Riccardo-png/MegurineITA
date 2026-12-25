@@ -111,7 +111,7 @@ object UpdateChecker {
                 "Accept" to "application/vnd.github+json",
                 "User-Agent" to USER_AGENT,
             ),
-        ) ?: return@withContext UpdateCheckResult.Failed("网络连接失败")
+        ) ?: return@withContext UpdateCheckResult.Failed("Connessione di rete non riuscita")
 
         try {
             val releases = JSONArray(body)
@@ -157,7 +157,7 @@ object UpdateChecker {
                     ?: downloadable.firstOrNull { !it.isPrerelease }
             } else {
                 downloadable.firstOrNull { !it.isPrerelease }
-            } ?: return@withContext UpdateCheckResult.Failed("未找到更新信息")
+            } ?: return@withContext UpdateCheckResult.Failed("Informazioni sull'aggiornamento non trovate")
 
             val info = UpdateInfo(
                 version = selected.version.display,
@@ -189,7 +189,7 @@ object UpdateChecker {
                 UpdateCheckResult.UpToDate
             }
         } catch (_: Throwable) {
-            UpdateCheckResult.Failed("解析更新信息失败")
+            UpdateCheckResult.Failed("Impossibile leggere le informazioni di aggiornamento")
         }
     }
 

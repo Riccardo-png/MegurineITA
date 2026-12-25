@@ -164,7 +164,7 @@ fun ColumnScope.LibrarySearchScreen(
                     }
 
                     SearchTabRowLayer(
-                        tabs = listOf("本地", "云端"),
+                        tabs = listOf("Locali", "Cloud"),
                         selectedIndex = pagerState.currentPage,
                         onSelect = { index ->
                             scope.launch { pagerState.animateScrollToPage(index) }

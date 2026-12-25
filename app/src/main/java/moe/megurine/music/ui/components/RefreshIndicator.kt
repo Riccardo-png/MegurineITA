@@ -17,7 +17,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 fun RefreshIndicator(
     modifier: Modifier = Modifier,
-    text: String = "正在刷新",
+    text: String = "Aggiornamento",
     size: Dp = 24.dp,
     strokeWidth: Dp = 2.5.dp,
 ) {

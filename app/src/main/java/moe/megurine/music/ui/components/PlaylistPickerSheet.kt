@@ -149,13 +149,13 @@ fun PlaylistPickerSheet(
 
     PickerSheet(
         visible = songs.isNotEmpty(),
-        title = "加入歌单",
+        title = "Aggiungi alla playlist",
         onDismiss = onDismiss,
         contentPadding = PaddingValues(vertical = 8.dp),
         endAction = {
             TopBarGlassAction(
                 imageVector = MiuixIcons.Symbol.Add.toTopBarVector(),
-                description = "新建歌单",
+                description = "Nuova playlist",
                 onClick = {
                     onCreateNew(lastSongs)
                     onDismiss()
@@ -173,7 +173,7 @@ fun PlaylistPickerSheet(
             ) {
                 LibraryEmptyState(
                     icon = MiuixIcons.Symbol.Item.toImageVector(),
-                    text = "没有歌单",
+                    text = "Nessuna playlist",
                 )
             }
         } else {
@@ -224,7 +224,7 @@ fun PlaylistPickerSheet(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "${playlist.songs.size} 首歌曲",
+                            text = "Brani: ${playlist.songs.size}",
                             color = scheme.onSurfaceVariantSummary,
                             fontSize = 13.sp,
                             maxLines = 1,

@@ -28,11 +28,11 @@ fun ConfirmDialog(
     summary: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    confirmText: String = "删除",
+    confirmText: String = "Elimina",
 
     backdrop: Backdrop? = rememberPopupBackdrop(),
 
-    cancelText: String = "取消",
+    cancelText: String = "Annulla",
 
     cancelDestructive: Boolean = false,
 

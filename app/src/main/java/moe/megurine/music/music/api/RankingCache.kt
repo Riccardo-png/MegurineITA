@@ -155,7 +155,7 @@ internal object RankingCache {
         val target = StreamPlugins.primaryPlugin() ?: return@withContext emptyList()
         tabCache[target.id]?.let { return@withContext it }
         val tabs = ArrayList<StreamApi.DiscoverTab>()
-        tabs += StreamApi.DiscoverTab(RANKING_ID, "排行榜")
+        tabs += StreamApi.DiscoverTab(RANKING_ID, "Classifiche")
         val root = SourceApi.call(target, "getRecommendSheetTags") ?: return@withContext tabs
         fun addTag(tag: JSONObject?) {
             if (tag == null) return
@@ -424,26 +424,26 @@ internal object RankingCache {
 
     suspend fun importPlaylistFromLink(raw: String): StreamApi.ImportedPlaylist = withContext(Dispatchers.IO) {
         val platform = detectPlaylistPlatform(raw)
-            ?: throw IllegalStateException("暂无可用音源，请导入该平台对应的音源")
+            ?: throw IllegalStateException("Nessuna sorgente disponibile: importa quella della piattaforma")
         MusicFreePluginStore.load()
         MusicFreeRuntime.prepare()
         val target = MusicFreePluginStore.enabledPlugins().firstOrNull {
             MusicFreePlatforms.normalize(it.name) == platform
-        } ?: throw IllegalStateException("暂无可用音源，请导入该平台对应的音源")
+        } ?: throw IllegalStateException("Nessuna sorgente disponibile: importa quella della piattaforma")
 
         val url = Regex("""https?://[^\s"'<>]+""", RegexOption.IGNORE_CASE).find(raw)?.value ?: raw.trim()
         val input = playlistIdFromUrl(url).ifBlank { url }
         val json = MusicFreeRuntime.call(target.id, "importMusicSheet", input)
-            ?: throw IllegalStateException("歌单获取失败，请稍后重试")
+            ?: throw IllegalStateException("Impossibile caricare la playlist, riprova più tardi")
         val arr = runCatching { JSONArray(json) }.getOrNull()
-            ?: throw IllegalStateException("歌单解析失败")
+            ?: throw IllegalStateException("Impossibile leggere la playlist")
         val songs = (0 until arr.length()).mapNotNull { i ->
             arr.optJSONObject(i)?.let { SourceApi.songFrom(it, target) }
         }.distinctBy { it.id }
-        if (songs.isEmpty()) throw IllegalStateException("歌单为空或获取失败")
+        if (songs.isEmpty()) throw IllegalStateException("Playlist vuota o non caricata")
         val sheet = playlistInfo(target, input, 1)
         StreamApi.ImportedPlaylist(
-            name = sheet.name.ifBlank { "添加歌单" },
+            name = sheet.name.ifBlank { "Aggiungi playlist" },
             songs = songs,
             cover = sheet.cover,
         )

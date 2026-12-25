@@ -43,14 +43,14 @@ fun LabSettingsScreen(
     val dropdownBackdrop = backdrop
 
     SettingsPage(
-        title = "实验室",
+        title = "Laboratorio",
         onBack = onBack,
         backdrop = backdrop,
     ) {
         SettingsSection {
             SwitchPreference(
                 title = "Modern Standby",
-                summary = "开启后，在手机接入电源时，应用将自动横屏并进入播放界面，且保持屏幕常亮",
+                summary = "Con il telefono in carica, l'app passa al player in orizzontale e tiene acceso lo schermo",
                 checked = settings.modernStandby,
                 onCheckedChange = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -61,8 +61,8 @@ fun LabSettingsScreen(
 
         SettingsSection {
             SwitchPreference(
-                title = "小米超级岛歌词",
-                summary = "通过 Shizuku 临时阻断小米服务框架，实现在小米设备上显示焦点歌词，在小米澎湃OS3及更高版本上可在状态栏实时预览歌词",
+                title = "Testi sulla Super Island Xiaomi",
+                summary = "Con Shizuku blocca temporaneamente il framework Xiaomi per mostrare i testi in primo piano sui dispositivi Xiaomi; da HyperOS 3 anche nella barra di stato",
                 checked = settings.xiaomiSuperIslandEnabled && isXiaomi,
                 enabled = isXiaomi,
                 onCheckedChange = { enabled ->
@@ -85,13 +85,13 @@ fun LabSettingsScreen(
             ) {
                 Column {
                     OverlayDropdownMenu(
-                        title = "歌词显示方式",
+                        title = "Visualizzazione del testo",
                         backdrop = dropdownBackdrop,
                         entry = remember(settings.xiaomiSuperIslandMode) {
                             DropdownEntry(
                                 items = listOf(
                                     DropdownItem(
-                                        text = "只显示原文",
+                                        text = "Solo originale",
                                         selected = settings.xiaomiSuperIslandMode == SuperIslandLyricBridge.MODE_SPLIT,
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -99,7 +99,7 @@ fun LabSettingsScreen(
                                         },
                                     ),
                                     DropdownItem(
-                                        text = "原文与翻译分列展示",
+                                        text = "Originale e traduzione affiancati",
                                         selected = settings.xiaomiSuperIslandMode == SuperIslandLyricBridge.MODE_BILINGUAL,
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -107,7 +107,7 @@ fun LabSettingsScreen(
                                         },
                                     ),
                                     DropdownItem(
-                                        text = "原文与翻译滚动显示",
+                                        text = "Originale e traduzione a scorrimento",
                                         selected = settings.xiaomiSuperIslandMode == SuperIslandLyricBridge.MODE_SCROLL,
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -119,7 +119,7 @@ fun LabSettingsScreen(
                         },
                     )
                     SwitchPreference(
-                        title = "在超级岛显示封面",
+                        title = "Copertina nella Super Island",
                         checked = settings.xiaomiSuperIslandCover,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -127,8 +127,8 @@ fun LabSettingsScreen(
                         },
                     )
                     SwitchPreference(
-                        title = "歌词主题色",
-                        summary = "根据专辑封面的颜色适配歌词颜色",
+                        title = "Colore del testo",
+                        summary = "Adatta il colore del testo alla copertina",
                         checked = settings.xiaomiSuperIslandThemeColor,
                         onCheckedChange = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)

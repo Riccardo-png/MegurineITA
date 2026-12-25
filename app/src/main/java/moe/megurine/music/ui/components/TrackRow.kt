@@ -223,9 +223,9 @@ fun TrackRow(
                             )
                         }
                     } else if (song.isCloud && showCloudBadge) {
-                        SourceBadge(text = "云端", container = SourceColorCloud)
+                        SourceBadge(text = "Cloud", container = SourceColorCloud)
                     } else if (showLocalBadge && song.isLocal) {
-                        SourceBadge(text = "本地", container = SourceColorLocal)
+                        SourceBadge(text = "Locali", container = SourceColorLocal)
                     }
                     if (song.isLocal) QualityBadge(song.qualityLabel)
                     Text(
@@ -274,7 +274,7 @@ fun TrackRow(
                     ) {
                         Image(
                             imageVector = MiuixIcons.Symbol.More.toImageVector(),
-                            contentDescription = "更多",
+                            contentDescription = "Altro",
                             modifier = Modifier.size(24.dp),
                             colorFilter = ColorFilter.tint(scheme.onSurfaceVariantActions),
                         )
