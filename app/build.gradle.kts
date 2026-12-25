@@ -39,7 +39,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("zh-rCN")
+        localeFilters += listOf("it")
     }
 
     signingConfigs {
