@@ -174,7 +174,7 @@ fun DataSettingsScreen(
                             scope.launch {
                                 val result = WebDavApi.checkConnection()
                                 val message = result.getOrElse {
-                                    "Connessione non riuscita: ${it.message ?: "controlla il server"}il server"}"
+                                    "Connessione non riuscita: ${it.message ?: "controlla il server"}"
                                 }
                                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                             }
@@ -223,7 +223,7 @@ fun DataSettingsScreen(
                                 val result = WebDavApi.uploadBackup()
                                 val message = result.fold(
                                     onSuccess = { name -> "Backup salvato nel cloud: $name" },
-                                    onFailure = { "Backup cloud non riuscito: ${it.message ?: "riprova più tardi"} più tardi"}" },
+                                    onFailure = { "Backup cloud non riuscito: ${it.message ?: "riprova più tardi"}" },
                                 )
                                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                             }
@@ -733,7 +733,7 @@ private fun WebDavConfigDialog(
                                 onFailure = { error ->
                                     Toast.makeText(
                                         context,
-                                        "Connessione non riuscita: ${error.message ?: "controlla i dati del server"}i dati del server"}",
+                                        "Connessione non riuscita: ${error.message ?: "controlla i dati del server"}",
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                 },

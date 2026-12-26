@@ -697,7 +697,7 @@ fun MegurineApp() {
             }.onSuccess {
                 Toast.makeText(context, "Playlist esportata", Toast.LENGTH_SHORT).show()
             }.onFailure {
-                Toast.makeText(context, "Esportazione non riuscita: ${it.message ?: "Errore sconosciuto"} sconosciuto"}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Esportazione non riuscita: ${it.message ?: "Errore sconosciuto"}", Toast.LENGTH_LONG).show()
             }
         }
     }
