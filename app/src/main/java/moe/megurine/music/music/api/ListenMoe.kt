@@ -145,15 +145,18 @@ object ListenMoeController {
     }
 
     fun ensureStationGateways() {
-        if (!_state.value.active) return
-        ListenMoeStation.values().forEach { target ->
-            if (gateways.containsKey(target)) return@forEach
-            gateways[target] = ListenMoeGateway(
-                station = target,
-                onSong = { song, queue -> onStationSong(target, song, queue) },
-                onFailed = { onStationFailed(target) },
-            ).also { it.start() }
+        val active = _state.value
+        if (!active.active) return
+        val target = active.station
+        gateways.keys.filter { it != target }.forEach { station ->
+            gateways.remove(station)?.close()
         }
+        if (gateways.containsKey(target)) return
+        gateways[target] = ListenMoeGateway(
+            station = target,
+            onSong = { song, queue -> onStationSong(target, song, queue) },
+            onFailed = { onStationFailed(target) },
+        ).also { it.start() }
     }
 
     private fun onStationSong(
@@ -180,9 +183,8 @@ object ListenMoeController {
         if (_state.value.station == station) {
             PlaybackController.onRadioSong(song)
             onSessionInvalidate?.invoke()
+            refreshPlayHistory(station)
         }
-
-        refreshPlayHistory(station)
     }
 
     private fun refreshPlayHistory(station: ListenMoeStation) {
