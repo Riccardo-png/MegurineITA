@@ -83,18 +83,14 @@ import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import moe.megurine.music.music.api.StreamApi.RankingItem
 
-private const val BoardCardCount = 60
 
 @Composable
 fun HomeScreen(
     onPlaySongs: (List<Song>, Int) -> Unit,
-    onOpenPlaylist: (RankingItem) -> Unit = {},
-    onOpenRadio: () -> Unit = {},
+    onMore: (Song) -> Unit,
     onOpenSearch: () -> Unit = {},
     onOpenLocalLibrary: () -> Unit = {},
-    onOpenCloudServers: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
-    onOpenSourceSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
     topInset: Dp = 0.dp,
     active: Boolean = true,
@@ -126,13 +122,6 @@ fun HomeScreen(
 
     val recommendRowState = rememberLazyListState()
 
-    var recommendBoards by remember { mutableStateOf<List<RankingItem>>(emptyList()) }
-
-    LaunchedEffect(Unit) {
-        val cached = runCatching { appActions.stream.cachedBoards() }.getOrDefault(emptyList())
-        if (cached.isNotEmpty()) recommendBoards = cached.take(BoardCardCount)
-    }
-
     fun refreshRecommend() {
         if (refreshing) return
         val seeds = localPool
@@ -149,14 +138,10 @@ fun HomeScreen(
                     preferenceEnabled = preferenceOn,
                 )
             }.getOrDefault(emptyList())
-            val freshBoards = runCatching { appActions.stream.refreshBoards() }.getOrDefault(emptyList())
             delay(420)
             val pool = (seeds + expanded).distinctBy { it.id }
             if (pool.isNotEmpty()) {
                 HomeRecommendStore.update(pool.shuffled().take(10))
-            }
-            if (freshBoards.isNotEmpty()) {
-                recommendBoards = freshBoards.take(BoardCardCount)
             }
             refreshing = false
         }
@@ -175,9 +160,6 @@ fun HomeScreen(
     val cardPad = 16.dp
     val cardShape = rememberSquircleShape(20.dp)
     val cardColors = cardGlassColors()
-    val pageScrollState = rememberLazyStaggeredGridState()
-    val gridScrollState = rememberLazyGridState()
-
     val emptyRecommendCard: @Composable () -> Unit = {
         Card(
             cornerRadius = 20.dp,
@@ -195,10 +177,8 @@ fun HomeScreen(
                 subtitle = "Ascolta qualche brano e avrai consigli su misura",
 
                 actions = listOf(
-                    CardInfoAction("Aggiungi sorgente MusicFree", onClick = onOpenSourceSettings),
                     CardInfoAction("Cerca brani", onClick = onOpenSearch),
                     CardInfoAction("Scansiona brani locali", onClick = onOpenLocalLibrary),
-                    CardInfoAction("Configura server WebDAV", onClick = onOpenCloudServers),
                     CardInfoAction("Personalizza l'app", onClick = onOpenSettings),
                 ),
             )
@@ -245,20 +225,44 @@ fun HomeScreen(
         }
     }
 
-        Box(
-        modifier = modifier
-            .fillMaxSize(),
-    ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val fullHeightPx = with(LocalDensity.current) { maxHeight.toPx() }
+    val localSongs by appActions.local.songs.collectAsStateWithLifecycle()
+    val hiddenSongIds by moe.megurine.music.music.store.HiddenLibrary.songIds.collectAsStateWithLifecycle()
+    val recentlyPlayed = remember(history, hiddenSongIds) {
+        history.asReversed().filterNot { it.isRadio || it.id in hiddenSongIds }.take(3)
+    }
+    val recentlyAdded = remember(localSongs, hiddenSongIds) {
+        localSongs.filterNot { it.id in hiddenSongIds }.sortedByDescending { it.addedAtMs }.take(3)
+    }
 
-        val pinContent = LocalConfiguration.current.let {
-            it.screenWidthDp > it.screenHeightDp
-        } && !refreshing && (
-            pageScrollState.firstVisibleItemIndex > 0 || pageScrollState.firstVisibleItemScrollOffset > 0 ||
-                gridScrollState.firstVisibleItemIndex > 0 || gridScrollState.firstVisibleItemScrollOffset > 0
-            )
+    val songListCard: @Composable (List<Song>, String) -> Unit = { songs, emptyText ->
+        Card(
+            cornerRadius = 20.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = cardPad, end = cardPad)
+                .cardGlass(cardShape),
+            insideMargin = PaddingValues(vertical = 4.dp),
+            colors = cardColors,
+        ) {
+            if (songs.isEmpty()) {
+                top.yukonga.miuix.kmp.basic.Text(
+                    text = emptyText,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(16.dp),
+                )
+            } else {
+                songs.forEachIndexed { index, song ->
+                    moe.megurine.music.ui.components.TrackRow(
+                        song = song,
+                        onClick = { onPlaySongs(songs, index) },
+                        onMore = { onMore(song) },
+                    )
+                }
+            }
+        }
+    }
 
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         SafeAreaPullToRefresh(
             isRefreshing = refreshing,
             onRefresh = { refreshRecommend() },
@@ -273,114 +277,9 @@ fun HomeScreen(
                 fontWeight = FontWeight.Medium,
             ),
         ) {
-            val landscape = maxWidth > maxHeight
-            if (landscape) {
-                val boardColumns = responsiveColumnCount(
-                    availableWidth = maxWidth,
-                    horizontalPadding = cardPad * 2 + contentStartInset + contentEndInset,
-                    minimumCellWidth = 150.dp,
-                    spacing = 12.dp,
-                    minimumColumns = 3,
-                    maximumColumns = 6,
-                )
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(boardColumns),
-                    state = gridScrollState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(if (pinContent) Modifier.cancelRefreshPush(fullHeightPx) else Modifier)
-                        .overScrollVertical(onOffsetChanged = { offset -> scrollBehavior?.state?.overscrollOffset = offset })
-                        .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove),
-                    contentPadding = PaddingValues(
-                        start = contentStartInset,
-                        end = contentEndInset,
-                        top = topInset + 4.dp,
-                        bottom = PlayBarTopReserve + 24.dp,
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(-cardPad, Alignment.Start),
-                    verticalArrangement = Arrangement.spacedBy(0.dp),
-                ) {
-                    item(span = { GridItemSpan(boardColumns) }) {
-                        Column(Modifier.fillMaxWidth()) {
-                            SectionHeading(
-                                text = "Potrebbe piacerti",
-                                startPadding = titlePad,
-                                endPadding = titlePad,
-                            )
-
-                            if (recommendSongs.isEmpty()) {
-                                emptyRecommendCard()
-                            } else {
-                                recommendRow()
-                            }
-                        }
-                    }
-
-                    item(span = { GridItemSpan(boardColumns) }) {
-                        Column(Modifier.fillMaxWidth()) {
-                            Spacer(Modifier.height(SectionSpacing))
-
-                            SectionHeading(
-                                text = "Radio",
-                                startPadding = titlePad,
-                                endPadding = titlePad,
-                            )
-
-                            RadioModeCard(
-                                onOpen = onOpenRadio,
-                                startPadding = cardPad,
-                                endPadding = cardPad,
-                            )
-                        }
-                    }
-
-                    if (recommendBoards.isNotEmpty()) {
-                        item(span = { GridItemSpan(boardColumns) }) {
-                            Column(Modifier.fillMaxWidth()) {
-                                Spacer(Modifier.height(SectionSpacing))
-
-                                SectionHeading(
-                                    text = "Playlist consigliate",
-                                    startPadding = titlePad,
-                                    endPadding = titlePad,
-                                )
-                            }
-                        }
-                        gridItems(recommendBoards, key = { it.id }) { board ->
-                            Box(
-                                Modifier
-                                    .animateItem()
-                                    .padding(start = cardPad, end = cardPad, bottom = 12.dp),
-                            ) {
-                                PlaylistCard(
-                                    item = board,
-                                    active = active,
-                                    titleSize = 14.sp,
-                                    titleWeight = FontWeight.SemiBold,
-                                    titleLines = 2,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .aspectRatio(1f),
-                                ) { onOpenPlaylist(board) }
-                            }
-                        }
-                    }
-                }
-            } else {
-            val boardColumns = responsiveColumnCount(
-                availableWidth = maxWidth,
-                horizontalPadding = cardPad * 2 + contentStartInset + contentEndInset,
-                minimumCellWidth = 150.dp,
-                spacing = 12.dp,
-                minimumColumns = 2,
-                maximumColumns = 4,
-            )
-            LazyVerticalStaggeredGrid(
-                columns = StaggeredGridCells.Fixed(boardColumns),
-                state = pageScrollState,
+            androidx.compose.foundation.lazy.LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (pinContent) Modifier.cancelRefreshPush(fullHeightPx) else Modifier)
                     .overScrollVertical(onOffsetChanged = { offset -> scrollBehavior?.state?.overscrollOffset = offset })
                     .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove),
                 contentPadding = PaddingValues(
@@ -389,92 +288,28 @@ fun HomeScreen(
                     top = topInset + 4.dp,
                     bottom = PlayBarTopReserve + 24.dp,
                 ),
-                horizontalArrangement = Arrangement.spacedBy(-cardPad),
-                verticalItemSpacing = 0.dp,
             ) {
-                item(key = "recommend", span = StaggeredGridItemSpan.FullLine) {
-                Column(Modifier.fillMaxWidth()) {
-                SectionHeading(
-                    text = "Potrebbe piacerti",
-                    startPadding = titlePad,
-                    endPadding = titlePad,
-                )
-
-                AnimatedContent(
-                    targetState = recommendSongs.isEmpty(),
-                    transitionSpec = {
-                        (
-                            fadeIn(animationSpec = tween(260)) + slideInVertically(
-                                animationSpec = tween(260, easing = FastOutSlowInEasing),
-                            ) { h -> h / 10 }
-                            ).togetherWith(
-                            fadeOut(animationSpec = tween(170)),
-                        ).using(
-                            SizeTransform(clip = false) { _, _ ->
-                                tween(300, easing = FastOutSlowInEasing)
-                            },
-                        )
-                    },
-                    label = "recommendSection",
-                ) { empty ->
-                    if (empty) {
-                        emptyRecommendCard()
-                    } else {
-                        recommendRow()
-                    }
-                }
-                }
-                }
-
-                item(key = "radio", span = StaggeredGridItemSpan.FullLine) {
-                Column(Modifier.fillMaxWidth()) {
-                Spacer(Modifier.height(SectionSpacing))
-
-                SectionHeading(
-                    text = "Radio",
-                    startPadding = titlePad,
-                    endPadding = titlePad,
-                )
-
-                RadioModeCard(
-                    onOpen = onOpenRadio,
-                    startPadding = cardPad,
-                    endPadding = cardPad,
-                )
-                }
-                }
-
-                if (recommendBoards.isNotEmpty()) {
-                    item(key = "boards-heading", span = StaggeredGridItemSpan.FullLine) {
+                item(key = "played") {
                     Column(Modifier.fillMaxWidth()) {
-                    Spacer(Modifier.height(SectionSpacing))
-
-                    SectionHeading(
-                        text = "Playlist consigliate",
-                        startPadding = titlePad,
-                        endPadding = titlePad,
-                    )
-                    }
-                    }
-                    staggeredItemsIndexed(recommendBoards, key = { _, item -> item.id }) { index, item ->
-                        Box(Modifier.animateItem().padding(start = cardPad, end = cardPad, bottom = if (landscape) 12.dp else cardPad)) {
-                            PlaylistCard(
-                                item = item,
-                                active = active,
-                                titleSize = 14.sp,
-                                titleWeight = FontWeight.SemiBold,
-                                titleLines = 2,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(if (landscape) 1f else if (index == 0) 1f else 0.75f),
-                            ) { onOpenPlaylist(item) }
-                        }
+                        SectionHeading(text = "Brani ascoltati di recente", startPadding = titlePad, endPadding = titlePad)
+                        songListCard(recentlyPlayed, "Non hai ancora ascoltato nessun brano")
                     }
                 }
-
+                item(key = "added") {
+                    Column(Modifier.fillMaxWidth()) {
+                        Spacer(Modifier.height(SectionSpacing))
+                        SectionHeading(text = "Ultimi brani scaricati", startPadding = titlePad, endPadding = titlePad)
+                        songListCard(recentlyAdded, "Nessun brano sul dispositivo: scansiona la libreria")
+                    }
+                }
+                item(key = "recommend") {
+                    Column(Modifier.fillMaxWidth()) {
+                        Spacer(Modifier.height(SectionSpacing))
+                        SectionHeading(text = "Potrebbe piacerti", startPadding = titlePad, endPadding = titlePad)
+                        if (recommendSongs.isEmpty()) emptyRecommendCard() else recommendRow()
+                    }
+                }
             }
-            }
-        }
         }
     }
 }

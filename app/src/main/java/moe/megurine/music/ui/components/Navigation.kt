@@ -224,17 +224,13 @@ internal fun BottomNavigation(
     val tabIcons = remember {
         listOf(
             MiuixIcons.Symbol.Recording.toImageVector().scaledBottomBarIcon(),
-            MiuixIcons.Symbol.InsuranceFinance.toImageVector().scaledBottomBarIcon(),
             MiuixIcons.Symbol.MultiSplitScreen.toImageVector().scaledBottomBarIcon(),
-            MiuixIcons.Symbol.AccountsSync.toImageVector().scaledBottomBarIcon(),
         )
     }
     val allItems = remember(tabIcons) {
         listOf(
             GlassNavigationItem(icon = tabIcons[0], label = "Home".unbreakableLabel(), contentDescription = "Home"),
-            GlassNavigationItem(icon = tabIcons[1], label = "Classifiche".unbreakableLabel(), contentDescription = "Classifiche"),
-            GlassNavigationItem(icon = tabIcons[2], label = "Libreria".unbreakableLabel(), contentDescription = "Libreria"),
-            GlassNavigationItem(icon = tabIcons[3], label = "Profilo".unbreakableLabel(), contentDescription = "Profilo"),
+            GlassNavigationItem(icon = tabIcons[1], label = "Libreria".unbreakableLabel(), contentDescription = "Libreria"),
         )
     }
     val currentIndex = selectedTab.coerceIn(allItems.indices)
@@ -352,7 +348,7 @@ internal fun BottomNavigation(
     }
 }
 
-private const val TAB_COUNT = 4
+private const val TAB_COUNT = 2
 
 @Composable
 internal fun NavigationRail(
@@ -369,9 +365,7 @@ internal fun NavigationRail(
     val tabs = remember {
         listOf(
             MiuixIcons.Symbol.Recording.toImageVector() to "Home",
-            MiuixIcons.Symbol.InsuranceFinance.toImageVector() to "Classifiche",
             MiuixIcons.Symbol.MultiSplitScreen.toImageVector() to "Libreria",
-            MiuixIcons.Symbol.AccountsSync.toImageVector() to "Profilo",
             MiuixIcons.Symbol.AppSettings.toImageVector() to "Impostazioni",
             MiuixIcons.Symbol.Search.toImageVector(SymbolWeights.Medium) to "Cerca",
         )

@@ -138,19 +138,9 @@ fun SettingsScreen(
                                     onClick = { appActions.library.setDefaultHomeTab(0) },
                                 ),
                                 DropdownItem(
-                                    text = "Classifiche",
+                                    text = "Libreria",
                                     selected = homeTab == 1,
                                     onClick = { appActions.library.setDefaultHomeTab(1) },
-                                ),
-                                DropdownItem(
-                                    text = "Libreria",
-                                    selected = homeTab == 2,
-                                    onClick = { appActions.library.setDefaultHomeTab(2) },
-                                ),
-                                DropdownItem(
-                                    text = "Profilo",
-                                    selected = homeTab == 3,
-                                    onClick = { appActions.library.setDefaultHomeTab(3) },
                                 ),
                             ),
                         )
