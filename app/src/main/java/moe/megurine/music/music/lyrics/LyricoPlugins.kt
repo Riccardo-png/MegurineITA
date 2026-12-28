@@ -1,6 +1,8 @@
 package moe.megurine.music.music.lyrics
+
 import java.io.File
 import java.security.MessageDigest
+import java.util.Locale
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,6 +12,7 @@ import kotlinx.coroutines.withContext
 import moe.megurine.music.MegurineApp
 import moe.megurine.music.music.api.HttpClient
 import moe.megurine.music.music.store.AppCache
+import okhttp3.HttpUrl
 import okhttp3.Request
 import okhttp3.Response
 import org.json.JSONArray
@@ -26,8 +29,17 @@ data class LyricoPlugin(
     val scriptType: String,
     val includeDirs: List<String>,
     val config: Map<String, String>,
+    val capabilities: Set<String> = DEFAULT_CAPABILITIES,
+    val strings: LyricoI18n = LyricoI18n.NONE,
 ) {
     val label: String get() = LyricoPlatforms.label(platform)
+
+    fun supports(capability: String): Boolean = capability in capabilities
+
+    companion object {
+        val DEFAULT_CAPABILITIES = setOf("searchSongs", "getLyrics")
+        val ALL_CAPABILITIES = setOf("searchSongs", "getLyrics", "searchCovers")
+    }
 }
 
 data class LyricoState(
@@ -47,6 +59,9 @@ object LyricoPlatforms {
     const val KUWO = "kuwo"
     const val QISHUI = "qishui"
     const val APPLE = "apple"
+
+    const val PLUGIN_API_VERSION = 5
+    const val HOST_API_VERSION = 5
 
     val ORDER = listOf(QQ, NETEASE, KUGOU, KUWO, QISHUI, APPLE)
 
@@ -82,7 +97,6 @@ object LyricoPlugins {
     private const val REPO = "https://github.com/Replica0110/Lyrico-Plugins"
     private const val DOWNLOAD_PATH = "/releases/download/"
     private const val LATEST_CATALOG = REPO + "/releases/latest/download/catalog.json"
-    private const val LATEST_MANIFEST = REPO + "/releases/latest/download/release-manifest.json"
     private const val RELEASES_API =
         "https://api.github.com/repos/Replica0110/Lyrico-Plugins/releases?per_page=5"
     private const val DIR = "lyrico_plugins"
@@ -103,11 +117,20 @@ object LyricoPlugins {
     private val loadLock = Any()
     @Volatile private var loaded = false
 
-    private data class PluginEntry(val id: String, val url: String, val sha256: String)
+    private data class PluginEntry(
+        val id: String,
+        val url: String,
+        val sha256: String,
+        val versionCode: Int,
+        val versionName: String,
+        val apiVersion: Int,
+        val minHostApiVersion: Int,
+        val size: Long,
+    )
 
     private data class Catalog(val version: String, val entries: List<PluginEntry>)
 
-    private class Fetched(val bytes: ByteArray, val tag: String)
+    private class Fetched(val bytes: ByteArray, val tag: String, val url: String)
 
     private val root: File
         get() = File(MegurineApp.instance.filesDir, DIR).apply { if (!exists()) mkdirs() }
@@ -164,11 +187,17 @@ object LyricoPlugins {
             var installed = 0
             for (entry in catalog.entries) {
                 val platform = LyricoPlatforms.platformOf(entry.id) ?: continue
+                if (entry.apiVersion != LyricoPlatforms.PLUGIN_API_VERSION) continue
+                if (entry.minHostApiVersion !in 1..LyricoPlatforms.HOST_API_VERSION) continue
+                if (entry.size > MAX_TOTAL_BYTES) return@withContext false
                 val fetched = fetch(entry.url) ?: return@withContext false
+                if (entry.size > 0L && fetched.bytes.size.toLong() != entry.size) return@withContext false
                 if (entry.sha256.isNotEmpty() && !entry.sha256.equals(sha256(fetched.bytes), ignoreCase = true)) {
                     return@withContext false
                 }
-                if (!unzip(fetched.bytes, File(tempRoot, platform))) return@withContext false
+                val target = File(tempRoot, platform)
+                if (!unzip(fetched.bytes, target)) return@withContext false
+                if (!verifyInstalled(target, entry)) return@withContext false
                 installed++
             }
             if (installed == 0) return@withContext false
@@ -180,6 +209,7 @@ object LyricoPlugins {
             if (!tempRoot.renameTo(root)) return@withContext false
             loaded = false
             refresh()
+            LyricoRuntime.reset()
             success = _state.value.plugins.isNotEmpty()
             success
         } catch (_: Throwable) {
@@ -188,6 +218,16 @@ object LyricoPlugins {
             AppCache.deleteDir(tempRoot)
             _state.update { it.copy(busy = false, failed = !success) }
         }
+    }
+
+    private fun verifyInstalled(dir: File, entry: PluginEntry): Boolean {
+        val manifest = runCatching { JSONObject(File(dir, MANIFEST).readText()) }.getOrNull() ?: return false
+        if (manifest.optString("id").trim() != entry.id) return false
+        if (entry.versionCode > 0 && manifest.optInt("versionCode", 0) != entry.versionCode) return false
+        if (entry.versionName.isNotBlank() && manifest.optString("versionName").trim() != entry.versionName) return false
+        if (manifest.optInt("apiVersion", 0) != LyricoPlatforms.PLUGIN_API_VERSION) return false
+        if (manifest.optInt("minHostApiVersion", 1) != entry.minHostApiVersion) return false
+        return true
     }
 
     private fun refresh() {
@@ -215,11 +255,19 @@ object LyricoPlugins {
         val manifest = runCatching { JSONObject(File(dir, MANIFEST).readText()) }.getOrNull() ?: return null
         val id = manifest.optString("id").trim()
         val platform = LyricoPlatforms.platformOf(id) ?: return null
+        val minHost = manifest.optInt("minHostApiVersion", 1)
+        if (manifest.optInt("apiVersion", 0) != LyricoPlatforms.PLUGIN_API_VERSION) return null
+        if (minHost !in 1..LyricoPlatforms.HOST_API_VERSION) return null
+        val scriptType = manifest.optString("scriptType").ifBlank { "script" }.lowercase(Locale.ROOT)
+        if (scriptType != "script" && scriptType != "module") return null
         val entry = manifest.optString("entry").ifBlank { "source.js" }
         if (!File(dir, entry).isFile) return null
         val includeDirs = manifest.optJSONArray("includeDirs")?.let { array ->
             (0 until array.length()).mapNotNull { array.optString(it).trim().ifBlank { null } }
         }.orEmpty()
+        val strings = LyricoI18n.load(dir, manifest.optJSONObject("i18n"), localePreferences())
+        val name = strings.text(manifest.optString("name")).ifBlank { LyricoPlatforms.label(platform) }
+        val capabilities = parseCapabilities(manifest.optJSONArray("capabilities"))
         val config = LinkedHashMap<String, String>()
         val fields = manifest.optJSONArray("configFields")
         if (fields != null) {
@@ -234,15 +282,38 @@ object LyricoPlugins {
         return LyricoPlugin(
             platform = platform,
             id = id,
-            name = manifest.optString("name").ifBlank { LyricoPlatforms.label(platform) },
+            name = name,
             versionName = manifest.optString("versionName").ifBlank { "0.0.0" },
             versionCode = manifest.optInt("versionCode", 0),
             dir = dir,
             entry = entry,
-            scriptType = manifest.optString("scriptType").ifBlank { "script" },
+            scriptType = scriptType,
             includeDirs = includeDirs,
             config = config,
+            capabilities = capabilities,
+            strings = strings,
         )
+    }
+
+    private fun parseCapabilities(array: JSONArray?): Set<String> {
+        if (array == null || array.length() == 0) return LyricoPlugin.DEFAULT_CAPABILITIES
+        val parsed = LinkedHashSet<String>()
+        for (index in 0 until array.length()) {
+            val value = array.optString(index).trim()
+            if (value in LyricoPlugin.ALL_CAPABILITIES) parsed += value
+        }
+        return parsed.ifEmpty { setOf("searchSongs") }
+    }
+
+    private fun localePreferences(): List<String> {
+        val result = ArrayList<String>()
+        val _ = runCatching {
+            val locales = MegurineApp.instance.resources.configuration.locales
+            for (index in 0 until locales.size()) result += locales[index].toLanguageTag()
+        }
+        val fallback = Locale.getDefault().toLanguageTag()
+        if (fallback.isNotBlank()) result += fallback
+        return result.distinct()
     }
 
     private fun versionOf(dir: File): String {
@@ -258,42 +329,45 @@ object LyricoPlugins {
         catalogAt(LATEST_CATALOG)?.let { return it }
         val tag = newestCatalogTag()
         if (tag.isNotBlank()) {
-            catalogAt(REPO + DOWNLOAD_PATH + tag + "/catalog.json")?.let { return it }
+            return catalogAt(REPO + DOWNLOAD_PATH + tag + "/catalog.json")
         }
-        return manifestCatalog()
+        return null
     }
 
     private fun catalogAt(url: String): Catalog? {
         val fetched = fetch(url) ?: return null
         val text = runCatching { String(fetched.bytes, Charsets.UTF_8) }.getOrNull() ?: return null
-        val array = runCatching { JSONObject(text).optJSONArray("plugins") }.getOrNull() ?: return null
+        val root = runCatching { JSONObject(text) }.getOrNull() ?: return null
+        val schema = root.optInt("schemaVersion", 1)
+        if (schema > 1) return null
+        val array = root.optJSONArray("plugins") ?: return null
         val entries = ArrayList<PluginEntry>(array.length())
         for (index in 0 until array.length()) {
             val item = array.optJSONObject(index) ?: continue
             val id = item.optString("id").trim()
-            val link = item.optString("downloadUrl").trim()
+            val link = resolveDownloadUrl(fetched.url, item.optString("downloadUrl").trim())
             if (id.isBlank() || link.isBlank()) continue
-            entries += PluginEntry(id, link, item.optString("sha256").trim())
+            entries += PluginEntry(
+                id = id,
+                url = link,
+                sha256 = item.optString("sha256").trim(),
+                versionCode = item.optInt("versionCode", 0),
+                versionName = item.optString("versionName").trim(),
+                apiVersion = item.optInt("apiVersion", 5),
+                minHostApiVersion = item.optInt("minHostApiVersion", 1),
+                size = item.optLong("size", 0L),
+            )
         }
         if (entries.isEmpty()) return null
         return Catalog(fetched.tag.ifBlank { releaseTag(url) }, entries)
     }
 
-    private fun manifestCatalog(): Catalog? {
-        val fetched = fetch(LATEST_MANIFEST) ?: return null
-        val text = runCatching { String(fetched.bytes, Charsets.UTF_8) }.getOrNull() ?: return null
-        val array = runCatching { JSONObject(text).optJSONArray("plugins") }.getOrNull() ?: return null
-        val base = LATEST_MANIFEST.substringBeforeLast('/') + "/"
-        val entries = ArrayList<PluginEntry>(array.length())
-        for (index in 0 until array.length()) {
-            val item = array.optJSONObject(index) ?: continue
-            val id = item.optString("id").trim()
-            val asset = item.optString("asset").trim()
-            if (id.isBlank() || asset.isBlank()) continue
-            entries += PluginEntry(id, base + asset, "")
+    private fun resolveDownloadUrl(base: String, link: String): String {
+        if (link.isBlank()) return ""
+        if (link.startsWith("http://", ignoreCase = true) || link.startsWith("https://", ignoreCase = true)) {
+            return link
         }
-        if (entries.isEmpty()) return null
-        return Catalog(fetched.tag, entries)
+        return HttpUrl.parse(base)?.resolve(link)?.toString().orEmpty()
     }
 
     private fun newestCatalogTag(): String {
@@ -328,7 +402,7 @@ object LyricoPlugins {
             .execute()
             .use { response ->
                 if (response.isSuccessful) {
-                    response.body()?.bytes()?.let { Fetched(it, tagOf(response)) }
+                    response.body()?.bytes()?.let { Fetched(it, tagOf(response), response.request().url().toString()) }
                 } else {
                     null
                 }

@@ -76,6 +76,7 @@ fun LyricPickerSheet(
 ) {
     val appActions = LocalAppActions.current
     val plugins = LyricoPlugins.state.collectAsStateWithLifecycle().value.plugins
+        .filter { it.supports("getLyrics") }
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableIntStateOf(0) }
