@@ -91,6 +91,7 @@ import top.yukonga.miuix.kmp.icon.symbol.WorldClock
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import moe.megurine.music.ui.utils.AnimationBooster
 import moe.megurine.music.ui.utils.navigationBarsBottomPadding
 
 private val QueueArtworkSize = 48.dp
@@ -209,9 +210,26 @@ fun PlaybackQueueSheet(
     }
     LaunchedEffect(visible) {
         if (visible) {
+            AnimationBooster.elevated(700L)
             val startPage = if (radioState.active && radioState.station == ListenMoeStation.KPOP) 1 else 0
             selectedTab = startPage
             pagerState.scrollToPage(startPage)
+        }
+    }
+    val scrolling by remember {
+        derivedStateOf {
+            listState.isScrollInProgress ||
+                historyListState.isScrollInProgress ||
+                radioListStates[0].isScrollInProgress ||
+                radioListStates[1].isScrollInProgress ||
+                pagerState.isScrollInProgress
+        }
+    }
+    LaunchedEffect(visible, scrolling) {
+        if (!visible || !scrolling) return@LaunchedEffect
+        while (true) {
+            AnimationBooster.elevated(700L)
+            delay(250L)
         }
     }
     LaunchedEffect(visible, radioState.active) {
@@ -252,13 +270,35 @@ fun PlaybackQueueSheet(
         }
     }
     val activeScrollOffset by derivedStateOf { scrollOffsetForPage(pagerState.currentPage) }
+    val headerScrolled by remember(
+        radioState.active,
+        radioQueues[0].size,
+        radioQueues[1].size,
+        uiState.queue.size,
+        history.size,
+    ) {
+        derivedStateOf {
+            val page = pagerState.currentPage
+            when {
+                radioState.active -> {
+                    val items = radioQueues.getOrNull(page).orEmpty()
+                    val stateForPage = radioListStates[page]
+                    items.isNotEmpty() && (stateForPage.firstVisibleItemIndex > 0 || stateForPage.firstVisibleItemScrollOffset > 0)
+                }
+                page == 0 -> uiState.queue.isNotEmpty() && (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
+                else -> history.isNotEmpty() && (historyListState.firstVisibleItemIndex > 0 || historyListState.firstVisibleItemScrollOffset > 0)
+            }
+        }
+    }
 
-    val tabLabels = when {
-        radioState.active -> listOf("日语流行歌曲", "韩语流行歌曲")
-        else -> listOf(
-            "列表 ${if (uiState.queue.isEmpty()) 0 else uiState.index + 1}/${uiState.queue.size}",
-            "历史 ${history.size}",
-        )
+    val tabLabels = remember(radioState.active, uiState.queue.size, uiState.index, history.size) {
+        when {
+            radioState.active -> listOf("日语流行歌曲", "韩语流行歌曲")
+            else -> listOf(
+                "列表 ${if (uiState.queue.isEmpty()) 0 else uiState.index + 1}/${uiState.queue.size}",
+                "历史 ${history.size}",
+            )
+        }
     }
 
     AppSheet(
@@ -347,7 +387,7 @@ fun PlaybackQueueSheet(
                     }
                 },
                 backdrop = backdrop,
-                surfaceAlpha = if (advancedMaterial && activeScrollOffset > 0f) 1f else 0f,
+                surfaceAlpha = if (advancedMaterial && headerScrolled) 1f else 0f,
                 trackColor = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.06f),
                 modifier = Modifier
                     .fillMaxWidth()
