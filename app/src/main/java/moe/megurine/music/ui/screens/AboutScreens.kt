@@ -150,7 +150,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                     )
                 }
                 AboutLogoTitle(
-                    text = "Megurine",
+                    text = "Musica",
                     backdrop = auroraBackdrop,
                     modifier = Modifier
                         .padding(top = 12.dp, bottom = 5.dp)

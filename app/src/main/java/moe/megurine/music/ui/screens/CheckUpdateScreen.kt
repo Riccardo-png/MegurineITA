@@ -310,7 +310,7 @@ fun CheckUpdateScreen(
                         )
                         Spacer(Modifier.width(9.dp))
                         Text(
-                            text = "Megurine",
+                            text = "Musica",
                             fontSize = 36.sp,
                             fontWeight = FontWeight.Bold,
                             color = scheme.onBackground,
