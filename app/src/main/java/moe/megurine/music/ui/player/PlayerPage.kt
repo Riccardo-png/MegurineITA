@@ -38,7 +38,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import moe.megurine.music.music.api.ListenMoeController
-import moe.megurine.music.music.lyrics.LyricLine
 import moe.megurine.music.ui.components.CoverPickerSheet
 import moe.megurine.music.ui.components.AppSheet
 import moe.megurine.music.ui.components.LyricPickerSheet

@@ -55,11 +55,6 @@ internal fun rememberAlbumArtwork(cover: String?): AlbumArtwork? {
     return artwork
 }
 
-
-
-
-
-
 internal fun albumControlColors(palette: AlbumPalette?, dark: Boolean): Colors {
     val base = if (dark) darkColorScheme() else lightColorScheme()
     val accentRaw = palette?.accent ?: base.primary

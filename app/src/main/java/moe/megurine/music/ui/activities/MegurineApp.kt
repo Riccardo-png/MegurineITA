@@ -1,5 +1,4 @@
 package moe.megurine.music.ui.activities
-import moe.megurine.music.ui.actions.AppActions
 import moe.megurine.music.ui.actions.LocalAppActions
 import android.Manifest
 import android.app.Activity
@@ -7,18 +6,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color as AndroidColor
 import android.net.Uri
-import android.os.Bundle
-import android.provider.MediaStore
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -40,10 +32,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,7 +67,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.BlurEffect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
@@ -102,13 +91,11 @@ import androidx.media3.session.SessionToken
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -118,17 +105,12 @@ import moe.megurine.music.music.api.Downloader
 import moe.megurine.music.music.api.ListenMoeController
 import moe.megurine.music.music.api.PlaylistImporter
 import moe.megurine.music.music.api.WebDavApi
-import moe.megurine.music.music.playback.MediaCache
-import moe.megurine.music.music.playback.MiPlayAudioManager
-import moe.megurine.music.music.playback.PlayMode
 import moe.megurine.music.music.playback.PlaybackService
-import moe.megurine.music.music.store.CoverLoader
 import moe.megurine.music.music.store.HiddenLibrary
 import moe.megurine.music.music.store.LocalFixedWallpaperBackdrop
 import moe.megurine.music.music.store.LocalIsWideScreen
 import moe.megurine.music.music.store.LocalRailContentInset
 import moe.megurine.music.music.store.LocalRailObstructionStart
-import moe.megurine.music.music.store.LocalSongs
 import moe.megurine.music.music.store.PlaylistCoverStore
 import moe.megurine.music.music.store.WallpaperBackground
 import moe.megurine.music.music.store.WallpaperManager
@@ -212,13 +194,11 @@ import moe.megurine.music.ui.search.GlassSearchOverlay
 import moe.megurine.music.ui.search.PlaylistSearchScreen
 import moe.megurine.music.ui.search.glassSearchBarTransition
 import moe.megurine.music.ui.search.rememberGlassSearchProgress
-import moe.megurine.music.ui.theme.MegurineTheme
 import moe.megurine.music.ui.utils.AnimationBooster
 import moe.megurine.music.ui.utils.BottomFloatingHeight
 import moe.megurine.music.ui.utils.BottomFloatingWidthFraction
 import moe.megurine.music.ui.utils.LibrarySortKey
 import moe.megurine.music.ui.utils.LibrarySortTarget
-import moe.megurine.music.ui.utils.WindowFocusState
 import moe.megurine.music.ui.utils.applyThemeAwareSystemBars
 import moe.megurine.music.ui.utils.globalTabRowWidth
 import moe.megurine.music.ui.utils.isAppDarkTheme
@@ -228,7 +208,6 @@ import moe.megurine.music.ui.utils.rememberWindowSizeDp
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassMotion
@@ -252,7 +231,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
-import top.yukonga.miuix.kmp.nav.core.navBackStackOf
 import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 import top.yukonga.miuix.kmp.nav.transition.NavTransitions
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -261,7 +239,6 @@ import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 import moe.megurine.music.ui.utils.displayCutoutPadding
 import moe.megurine.music.ui.theme.AppColors
-
 
 @Composable
 fun MegurineApp() {

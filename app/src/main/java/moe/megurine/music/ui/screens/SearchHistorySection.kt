@@ -240,4 +240,3 @@ internal fun HistoryChip(
         }
     }
 }
-
