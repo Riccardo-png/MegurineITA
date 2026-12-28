@@ -78,20 +78,21 @@ class MainActivity : ComponentActivity() {
             MegurineTheme {
                 appActions = LocalAppActions.current
                 val context = LocalContext.current
-                val permissionLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.RequestMultiplePermissions(),
+                val bluetoothLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestPermission(),
                 ) { }
-                LaunchedEffect(Unit) {
-                    val permissions = buildList {
-                        if (context.shouldRequestNotificationPermission()) {
-                            add(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                        if (context.shouldRequestBluetoothPermission()) {
-                            add(Manifest.permission.BLUETOOTH_CONNECT)
-                        }
+                val notificationLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestPermission(),
+                ) {
+                    if (context.shouldRequestBluetoothPermission()) {
+                        bluetoothLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
                     }
-                    if (permissions.isNotEmpty()) {
-                        permissionLauncher.launch(permissions.toTypedArray())
+                }
+                LaunchedEffect(Unit) {
+                    if (context.shouldRequestNotificationPermission()) {
+                        notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else if (context.shouldRequestBluetoothPermission()) {
+                        bluetoothLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
                     }
                 }
                 MegurineApp()

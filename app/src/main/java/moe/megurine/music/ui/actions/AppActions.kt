@@ -112,6 +112,7 @@ interface PlaybackActions {
     val playBarLyricLine: StateFlow<BarLyricLine?> get() = PlaybackController.playBarLyricLine
     val playBarLyricTranslation: StateFlow<String> get() = PlaybackController.playBarLyricTranslation
     fun playNext(song: Song) = PlaybackController.playNext(song)
+    fun playRadioMatch(song: Song, startPositionMs: Long = 0L) = PlaybackController.playRadioMatch(song, startPositionMs)
     fun playSongs(songs: List<Song>, startIndex: Int = 0, startPositionMs: Long = 0L) = PlaybackController.playSongs(songs, startIndex, startPositionMs)
     fun previous() = PlaybackController.previous()
     fun refreshArtwork(song: Song) = PlaybackController.refreshArtwork(song)

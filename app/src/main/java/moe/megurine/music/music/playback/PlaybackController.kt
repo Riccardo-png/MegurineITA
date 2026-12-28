@@ -76,6 +76,7 @@ object PlaybackController {
     private var ticker: Job? = null
 
     private var queue: List<Song> = emptyList()
+    private var radioQueueSnapshot: List<Song> = emptyList()
     private var queuePreferredPlugin = ""
     private var previewSongId = ""
     private var previewAttempts = 0
@@ -566,6 +567,17 @@ object PlaybackController {
 
     fun ensureIslandShare(song: Song) = warmShare(song)
 
+    fun playRadioMatch(song: Song, startPositionMs: Long = 0L) {
+        if (!radioActive) {
+            playSongs(listOf(song), 0, startPositionMs)
+            return
+        }
+        val base = radioQueueSnapshot.ifEmpty { MusicLibrary.loadSession()?.songs.orEmpty() }
+        val songs = base + song
+        radioQueueSnapshot = emptyList()
+        playSongs(songs, songs.lastIndex, startPositionMs)
+    }
+
     fun playSongs(songs: List<Song>, startIndex: Int = 0, startPositionMs: Long = 0L) {
         if (songs.isEmpty()) return
         val requested = songs[startIndex.coerceIn(0, songs.lastIndex)]
@@ -602,6 +614,9 @@ object PlaybackController {
         if (radioActive) (ListenMoeController.positionMs() + radioOffsetMs).coerceAtLeast(0L) else 0L
 
     fun startRadio(station: ListenMoeStation, autoPlay: Boolean = true) {
+        if (!radioActive) {
+            radioQueueSnapshot = queue.ifEmpty { MusicLibrary.loadSession()?.songs.orEmpty() }
+        }
         radioActive = true
         radioOffsetMs = 0L
         radioWasPlaying = false

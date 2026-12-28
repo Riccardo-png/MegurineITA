@@ -551,7 +551,7 @@ private suspend fun switchRadioToOnline(
         return
     }
     val startAt = if (item.id == currentSongId) ListenMoeController.positionMs() else 0L
-    actions.playback.playSongs(listOf(match), 0, startAt)
+    actions.playback.playRadioMatch(match, startAt)
     onDismiss()
 }
 

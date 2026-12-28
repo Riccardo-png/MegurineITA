@@ -147,7 +147,7 @@ fun PlayerPageContent(
                 fetchingOnline = false
                 if (match != null) {
                     val startAt = ListenMoeController.positionMs()
-                    appActions.playback.playSongs(listOf(match), 0, startAt)
+                    appActions.playback.playRadioMatch(match, startAt)
                 } else {
                     Toast.makeText(context, "未找到同名歌曲", Toast.LENGTH_SHORT).show()
                 }
