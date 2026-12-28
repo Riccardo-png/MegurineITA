@@ -692,11 +692,32 @@ object PlaybackController {
 
     private suspend fun prepareAndPlay(songs: List<Song>, index: Int, startPositionMs: Long = 0L) {
         val br = currentBr
+        var list = songs
+        val requested = list.getOrNull(index)
+        if (requested != null && StreamApi.needsSourceRematch(requested)) {
+            val matched = withContext(Dispatchers.IO) {
+                runCatching { StreamApi.rematchSong(requested) }.getOrNull()
+            }
+            if (matched == null) {
+                Toast.makeText(MegurineApp.instance, "未找到可用的音源", Toast.LENGTH_SHORT).show()
+                _state.update { it.copy(isLoading = false) }
+                return
+            }
+            list = list.toMutableList().also { it[index] = matched }
+            queue = list
+            _state.update {
+                it.copy(
+                    queue = list,
+                    song = matched,
+                    durationMs = matched.durationMs.takeIf { d -> d > 0L } ?: it.durationMs,
+                )
+            }
+        }
         val p = player ?: return
-        queue = songs
+        queue = list
         errorRetryCount = 0
-        val items = songs.map { it.toMediaItem(br) }
-        val duration = songs[index].durationMs
+        val items = list.map { it.toMediaItem(br) }
+        val duration = list[index].durationMs
         val start = when {
             startPositionMs <= 0L -> 0L
             duration > 5_000L -> startPositionMs.coerceIn(0L, duration - 3_000L)
@@ -1163,6 +1184,7 @@ object PlaybackController {
                 title = song.name,
                 artist = song.artistText,
                 preferredPlugin = if (song.isMusicFree) queuePreferredPlugin else "",
+                durationMs = song.durationMs,
             )
         }
         val artwork: Uri? = when {

@@ -52,7 +52,6 @@ interface StreamActions {
     fun invalidateAutoOrder() = StreamApi.invalidateAutoOrder()
     fun lyricTag(song: Song) = StreamApi.lyricTag(song)
     suspend fun matchInPlugin(pluginId: String, song: Song) = StreamApi.matchInPlugin(pluginId, song)
-    fun needsSourceRematch(song: Song) = StreamApi.needsSourceRematch(song)
     suspend fun platformOfPlugin(pluginId: String) = StreamApi.platformOfPlugin(pluginId)
     fun playingPlatformKey(song: Song) = StreamApi.playingPlatformKey(song)
     fun playingPlatformLabel(song: Song) = StreamApi.playingPlatformLabel(song)
@@ -62,7 +61,6 @@ interface StreamActions {
     fun preferEntrySources(songs: List<Song>) = StreamApi.preferEntrySources(songs)
     suspend fun rankingBoards() = StreamApi.rankingBoards()
     suspend fun refreshBoards() = StreamApi.refreshBoards()
-    suspend fun rematchSong(song: Song) = StreamApi.rematchSong(song)
     suspend fun searchAlbums(keyword: String, limit: Int = 20) = StreamApi.searchAlbums(keyword, limit)
     suspend fun searchArtistAlbums(
         pluginId: String,

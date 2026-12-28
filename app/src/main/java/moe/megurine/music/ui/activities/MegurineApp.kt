@@ -550,7 +550,6 @@ fun MegurineApp() {
         showCreateDialog || renameTarget != null ||
         showQueueSheet || showSleepTimer || showProfileLayoutSheet || confirmDeletePlaylists.isNotEmpty() ||
         appState.downloadDeleteConfirm != null ||
-        appState.rematchRequest != null ||
         showLinkImport || showJsonImport || addMenuExpanded
 
     TabSwitchEffects(
@@ -736,14 +735,12 @@ fun MegurineApp() {
         index: Int,
         hapticFeedback: Boolean = true,
         preferFirstSource: Boolean = false,
-        onUnavailableSource: ((Song) -> Unit)? = null,
-    ) = appState.playList(songs, index, hapticFeedback, preferFirstSource, onUnavailableSource)
+    ) = appState.playList(songs, index, hapticFeedback, preferFirstSource)
 
     fun shuffleList(
         songs: List<Song>,
         preferFirstSource: Boolean = false,
-        onUnavailableSource: ((Song) -> Unit)? = null,
-    ) = appState.shuffleList(songs, preferFirstSource, onUnavailableSource)
+    ) = appState.shuffleList(songs, preferFirstSource)
 
     val openUris by MainActivity.pendingOpenUris.collectAsStateWithLifecycle()
     LaunchedEffect(openUris) {
@@ -1569,23 +1566,8 @@ fun MegurineApp() {
                             searchExpanded = true
                         },
                         backdrop = pageBackdrop,
-                        onPlay = { list, index ->
-                            playList(
-                                list,
-                                index,
-                                onUnavailableSource = { song ->
-                                    appActions.library.removeSongFromPlaylist(current.playlistId, song.id)
-                                },
-                            )
-                        },
-                        onShuffle = { list ->
-                            shuffleList(
-                                list,
-                                onUnavailableSource = { song ->
-                                    appActions.library.removeSongFromPlaylist(current.playlistId, song.id)
-                                },
-                            )
-                        },
+                        onPlay = { list, index -> playList(list, index) },
+                        onShuffle = { list -> shuffleList(list) },
                         onMore = { song, removable ->
                             openMore(
                                 song,
@@ -1797,19 +1779,8 @@ fun MegurineApp() {
                             searchExpanded = true
                         },
                         backdrop = pageBackdrop,
-                        onPlay = { list, index ->
-                            playList(
-                                list,
-                                index,
-                                onUnavailableSource = { song -> appActions.library.removeFavorite(song.id) },
-                            )
-                        },
-                        onShuffle = { list ->
-                            shuffleList(
-                                list,
-                                onUnavailableSource = { song -> appActions.library.removeFavorite(song.id) },
-                            )
-                        },
+                        onPlay = { list, index -> playList(list, index) },
+                        onShuffle = { list -> shuffleList(list) },
                         onMore = { song ->
                             openMore(
                                 song,
@@ -1930,15 +1901,7 @@ fun MegurineApp() {
                     query = q,
                     active = searchExpanded,
                     onPlaySongs = { list, index ->
-                        playList(
-                            list,
-                            index,
-                            onUnavailableSource = if (fromFavorites) {
-                                { song -> appActions.library.removeFavorite(song.id) }
-                            } else {
-                                null
-                            },
-                        )
+                        playList(list, index)
                         searchExpanded = false
                     },
                     onMore = { song ->
@@ -2599,38 +2562,6 @@ fun MegurineApp() {
                     HiddenLibrary.hideSongs(targets)
                 },
                 onDismiss = { hideSongsConfirm = emptyList() },
-                backdrop = activeBackdrop,
-            )
-
-            ConfirmDialog(
-                show = appState.rematchRequest != null,
-                title = "重新匹配",
-                summary = "当前歌曲对应音源可能已经被移除，是否为该歌曲重新匹配音源？",
-                confirmText = "重新匹配",
-                cancelText = "取消并移除",
-                cancelDestructive = true,
-                onConfirm = {
-                    val request = appState.rematchRequest ?: return@ConfirmDialog
-                    appState.rematchRequest = null
-                    scope.launch {
-                        val matched = withContext(Dispatchers.IO) {
-                            runCatching { appActions.stream.rematchSong(request.song) }.getOrNull()
-                        }
-                        if (matched == null) {
-                            Toast.makeText(context, "未找到可用的音源", Toast.LENGTH_SHORT).show()
-                        } else {
-                            val replaced = request.songs.toMutableList()
-                                .also { it[request.index] = matched }
-                            playList(replaced, request.index)
-                        }
-                    }
-                },
-                onCancel = {
-                    val request = appState.rematchRequest ?: return@ConfirmDialog
-                    appState.rematchRequest = null
-                    request.onUnavailableSource(request.song)
-                },
-                onDismiss = { appState.rematchRequest = null },
                 backdrop = activeBackdrop,
             )
 

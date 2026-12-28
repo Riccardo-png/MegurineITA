@@ -1,6 +1,7 @@
 package moe.megurine.music.music.api
 
 import moe.megurine.music.music.Song
+import moe.megurine.music.music.plugin.MusicFreePlatforms
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -42,6 +43,10 @@ class SongMatcherTest {
         assertTrue(SongText.sameTitle("晴天 (Live)", "晴天 (Live)"))
         assertEquals("晴天", SongText.stripTrailingChineseBrackets("晴天（现场版）"))
         assertEquals("晴天 (Live)", SongText.stripTrailingChineseBrackets("晴天 (Live)"))
+        assertEquals("晴天", SongText.stripTrailingChineseBrackets("晴天 (Cover)"))
+        assertEquals("晴天", SongText.stripTrailingChineseBrackets("晴天【cover】"))
+        assertEquals(listOf("周杰伦", "方文山"), SongText.splitArtists("周杰伦, 方文山", MusicFreePlatforms.NETEASE))
+        assertEquals(listOf("周杰伦", "方文山"), SongText.splitArtists("周杰伦&方文山", MusicFreePlatforms.NETEASE))
     }
 
     @Test
@@ -55,6 +60,8 @@ class SongMatcherTest {
         assertEquals("1", hit?.id)
         val hitNoArtist = SongMatcher.pickMatched(candidates, "晴天", listOf("周杰伦"), 260_000L)
         assertEquals("3", hitNoArtist?.id)
+        val cover = listOf(song("4", "晴天 (Cover)", listOf("周杰伦"), 200_000L))
+        assertEquals("4", SongMatcher.pickMatched(cover, "晴天", listOf("周杰伦"), 200_000L)?.id)
     }
 
     @Test

@@ -30,7 +30,7 @@ internal object SongText {
     private val NETEASE_AMP = Regex("""(?<! )&(?! )""")
     private val NETEASE_AMP_WIDE = Regex("""(?<! )＆(?! )""")
 
-    private val COMMA_SPACE = Regex("""(?<!\s),(?=\s)""")
+    private val COMMA_SPACE = Regex("""(?<!\s)[,，](?=\s)""")
 
     private val SLASH = Regex("""[/／]""")
 
@@ -45,6 +45,7 @@ internal object SongText {
             MusicFreePlatforms.NETEASE -> text
                 .split(NETEASE_AMP)
                 .flatMap { it.split(NETEASE_AMP_WIDE) }
+                .flatMap { it.split(COMMA_SPACE) }
             MusicFreePlatforms.QQ -> text.split(COMMA_SPACE)
             MusicFreePlatforms.KUWO -> text
                 .split(NETEASE_AMP)
@@ -117,12 +118,16 @@ internal object SongText {
     private val CJK_TEXT = Regex("""[\u4e00-\u9fff]""")
     private val BRACKETED = Regex("""[（(【\[].*?[）)】\]]""")
     private val SPACES = Regex("""\s+""")
+    private val IGNORED_TRAILING_BRACKETS = setOf("cover")
+
+    private fun isIgnoredTrailingBracket(content: String): Boolean =
+        CJK_TEXT.containsMatchIn(content) || fold(content) in IGNORED_TRAILING_BRACKETS
 
     fun stripTrailingChineseBrackets(raw: String): String {
         var text = raw.trim()
         while (true) {
             val match = TRAILING_BRACKET.find(text) ?: break
-            if (!CJK_TEXT.containsMatchIn(match.groupValues[1])) break
+            if (!isIgnoredTrailingBracket(match.groupValues[1])) break
             val next = text.substring(0, match.range.first).trim()
             if (next.isEmpty()) break
             text = next

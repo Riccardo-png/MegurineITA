@@ -207,28 +207,32 @@ internal object StreamResolver {
         title: String = "",
         artist: String = "",
         preferredPlugin: String = "",
+        durationMs: Long = 0L,
     ): String? = withContext(Dispatchers.IO) {
         if (id.isBlank()) return@withContext null
-        if (!force) cachedStreamUrl(id, br, source)?.let { return@withContext it }
+        val sourceInfo = MusicFreeRuntime.parseSource(source)
+        val originalPlugin = sourceInfo?.second
+        val sourceMissing = originalPlugin != null && SourceApi.enabled(originalPlugin) == null
+        if (!force && !sourceMissing) cachedStreamUrl(id, br, source)?.let { return@withContext it }
         val override = sourceOverrides[id]
-        val originalPlugin = MusicFreeRuntime.parseSource(source)?.second
         val chosen = preferredPlugin.ifBlank { SourcePreferenceStore.preferred(id).orEmpty() }
         val preferred = chosen.takeIf {
             it.isNotBlank() && it != originalPlugin && override == null && SourceApi.enabled(it) != null
         }
         if (preferred != null && title.isNotBlank()) {
             preparePlugins()
-            val hit = pick(preferred, title, artist, br)
+            val hit = pick(preferred, title, artist, br, durationMs)
             if (hit != null) {
                 val (media, matched) = hit
                 recordMatch(id, br, source, preferred, matched, media, override = true)
                 return@withContext media.url
             }
         }
-        val pluginId = override?.pluginId
-            ?: originalPlugin
-            ?: return@withContext null
-        val target = SourceApi.enabled(pluginId) ?: return@withContext null
+        val target = (override?.pluginId ?: originalPlugin)?.let { SourceApi.enabled(it) }
+        if (target == null) {
+            if (sourceInfo == null) return@withContext null
+            return@withContext autoRematchStream(id, br, source, sourceInfo.first, title, artist, durationMs)
+        }
         val itemId = override?.matched?.id ?: id
         val item = SourceApi.itemFor(itemId, target)
         val media = SourceApi.media(target, item, br) ?: return@withContext null
@@ -236,12 +240,46 @@ internal object StreamResolver {
         media.url
     }
 
+    private suspend fun autoRematchStream(
+        id: String,
+        br: Int,
+        source: String,
+        platform: String,
+        title: String,
+        artist: String,
+        durationMs: Long,
+    ): String? {
+        if (title.isBlank()) return null
+        preparePlugins()
+        for (plugin in SongMatcher.handshakePlugins(platform)) {
+            val hit = pick(plugin.id, title, artist, br, durationMs) ?: continue
+            val (media, matched) = hit
+            recordMatch(id, br, source, plugin.id, matched, media, override = true)
+            SourcePreferenceStore.setPreferred(id, plugin.id)
+            SourcePreferenceStore.persist()
+            return media.url
+        }
+        return null
+    }
+
+    suspend fun rematchSong(song: Song): Song? {
+        sourceOverrides[song.id]?.matched?.let { return it }
+        return SongMatcher.rematchSong(song)
+    }
+
     suspend fun resolveStream(song: Song, br: Int, force: Boolean = false): StreamInfo? {
         if (song.isLocal || song.isCloud || song.id.isBlank()) return null
         val title = SongMatcher.switchTitle(song)
         if (song.isMusicFree) {
-            resolveStreamUrl(song.id, br, song.source, force, title, song.artistText)
-                ?.let { return StreamInfo(it) }
+            resolveStreamUrl(
+                song.id,
+                br,
+                song.source,
+                force,
+                title,
+                song.artistText,
+                durationMs = song.durationMs,
+            )?.let { return StreamInfo(it) }
             return null
         }
         val url = resolveAutoStreamUrl(song.id, br, title, song.artistText, force)
@@ -251,14 +289,23 @@ internal object StreamResolver {
 
     suspend fun prefetch(song: Song?, br: Int) {
         if (song == null || song.isLocal || song.isCloud || song.id.isBlank()) return
+        val title = SongMatcher.switchTitle(song)
         if (song.isMusicFree) {
             if (cachedStreamUrl(song.id, br, song.source) == null) {
-                runCatching { resolveStreamUrl(song.id, br, song.source) }.let {}
+                runCatching {
+                    resolveStreamUrl(
+                        song.id,
+                        br,
+                        song.source,
+                        title = title,
+                        artist = song.artistText,
+                        durationMs = song.durationMs,
+                    )
+                }.let {}
             }
             return
         }
         if (cachedStreamUrl(song.id, br, StreamApi.AUTO_SOURCE) == null) {
-            val title = SongMatcher.switchTitle(song)
             runCatching {
                 resolveAutoStreamUrl(song.id, br, title, song.artistText, limit = 1)
             }.let {}
@@ -270,8 +317,12 @@ internal object StreamResolver {
         val order = enabledPlugins()
         if (order.isEmpty()) return@withContext null
         val current = streamPluginId(song).orEmpty()
-        val from = order.indexOf(current)
-        val chain = if (from < 0) order else order.drop(from + 1) + order.take(from)
+        val chain = if (current.isBlank() || current !in order) {
+            SongMatcher.handshakePlugins(song.platformKey).map { it.id }
+        } else {
+            val from = order.indexOf(current)
+            order.drop(from + 1) + order.take(from)
+        }
         val title = SongMatcher.switchTitle(song)
         for (pluginId in chain) {
             val hit = pick(pluginId, title, song.artistText, br, song.durationMs, probe = true) ?: continue
@@ -333,6 +384,7 @@ internal object StreamResolver {
         title: String = "",
         artist: String = "",
         preferredPlugin: String = "",
+        durationMs: Long = 0L,
     ): String {
         val builder = Uri.Builder()
             .scheme("https")
@@ -347,6 +399,7 @@ internal object StreamResolver {
         if (source != StreamApi.AUTO_SOURCE && preferredPlugin.isNotBlank()) {
             builder.appendQueryParameter("sp", preferredPlugin)
         }
+        if (durationMs > 0L) builder.appendQueryParameter("duration", durationMs.toString())
         return builder.build().toString()
     }
 
