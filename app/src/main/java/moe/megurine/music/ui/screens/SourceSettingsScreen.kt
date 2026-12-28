@@ -136,6 +136,24 @@ import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
+private val PreferenceLabels = mapOf(
+    "华语" to "Cinese",
+    "粤语" to "Cantonese",
+    "欧美" to "Occidentale",
+    "日语" to "Giapponese",
+    "韩语" to "Coreana",
+    "流行" to "Pop",
+    "网络" to "Dal web",
+    "影视" to "Film e TV",
+    "民谣" to "Folk",
+    "爵士" to "Jazz",
+    "电音" to "Elettronica",
+    "摇滚" to "Rock",
+    "说唱" to "Rap",
+    "校园" to "Scolastica",
+    "怀旧" to "Nostalgia",
+)
+
 @Composable
 fun SourceSettingsScreen(
     onBack: () -> Unit,
@@ -484,7 +502,7 @@ fun SourceSettingsScreen(
                             .alpha(if (settings.playlistPreferenceEnabled) 1f else PreferenceDisabledAlpha),
                     ) {
                         PillTabFlow(
-                            titles = MusicSettings.PLAYLIST_PREFERENCES,
+                            titles = MusicSettings.PLAYLIST_PREFERENCES.map { PreferenceLabels[it] ?: it },
                             isSelected = { index ->
                                 MusicSettings.PLAYLIST_PREFERENCES[index] in settings.playlistPreferences
                             },
