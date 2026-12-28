@@ -16,75 +16,10 @@
 **不知道这是不是您想象中的“小米音乐”呢？**
 
 ## 声明
-- 本项目使用了 Miuix、AndroidX Media3 等基于 Apache-2.0 协议开源的组件，其余非基于 Apache-2.0 协议的源代码，依据上游项目 [MusicFree](https://github.com/maotoumao/MusicFree) 和 [Melox](https://github.com/Inefy-03/Melox) 的开源协议，以 AGPL-3.0 协议开源。
+- 本项目使用了 Miuix、AndroidX Media3 等基于 Apache-2.0 协议开源的组件，其余非基于 Apache-2.0 协议的源代码，依据上游项目 [MusicFree](https://github.com/maotoumao/MusicFree) 和 [Melox](https://github.com/Inefy-03/Melox) 的开源协议，以 AGPL-3.0 协议开源。详细的源代码协议声明请见“[第三方组件许可声明](https://github.com/misaka10902/Megurine/blob/main/THIRD_PARTY_NOTICE.md)”。
 - 本软件为免费软件，如您在闲鱼等平台发现有商家兜售本项目，请立即向平台举报。
 - 本项目唯一发布渠道为 GitHub，目前除酷安外无任何社交账号、群组等联系方式，请谨防上当受骗！
 - 本项目不内置任何接口，导入第三方接口时，请遵循 MusicFree 的相关协议。
-
-## 软件界面预览
-### 主要页面
-<table>  
-  <tr>  
-    <td><img src="./assets/1.png" width="200" alt="01"></td>  
-    <td><img src="./assets/2.png" width="200" alt="02"></td>  
-    <td><img src="./assets/3.png" width="200" alt="03"></td>  
-    <td><img src="./assets/4.png" width="200" alt="04"></td>  
-  </tr>  
-  <tr>  
-    <td><img src="./assets/5.png" width="200" alt="05"></td>  
-    <td><img src="./assets/6.png" width="200" alt="06"></td>  
-    <td><img src="./assets/7.png" width="200" alt="07"></td>  
-    <td><img src="./assets/8.png" width="200" alt="08"></td>  
-  </tr>  
-  <tr>  
-    <td><img src="./assets/9.png" width="200" alt="09"></td>  
-    <td><img src="./assets/10.png" width="200" alt="10"></td>  
-    <td><img src="./assets/11.png" width="200" alt="11"></td>  
-    <td><img src="./assets/12.png" width="200" alt="12"></td>  
-  </tr>  
-  <tr>  
-    <td><img src="./assets/13.png" width="200" alt="13"></td>  
-    <td><img src="./assets/14.png" width="200" alt="14"></td>  
-    <td><img src="./assets/15.png" width="200" alt="15"></td>  
-    <td><img src="./assets/16.png" width="200" alt="16"></td>  
-  </tr>  
-</table>
-
-### 播放页与歌词
-<table>  
-  <tr>  
-    <td><img src="./assets/17.png" width="200" alt="01"></td>  
-    <td><img src="./assets/18.png" width="200" alt="02"></td>  
-    <td><img src="./assets/19.png" width="200" alt="03"></td>  
-    <td><img src="./assets/20.png" width="200" alt="04"></td>  
-  </tr>  
-  <tr>  
-    <td><img src="./assets/21.png" width="200" alt="05"></td>  
-    <td><img src="./assets/22.png" width="200" alt="06"></td>  
-    <td><img src="./assets/23.png" width="200" alt="07"></td>  
-    <td><img src="./assets/24.png" width="200" alt="08"></td>  
-  </tr>  
-</table>
-
-<table>  
-  <tr>  
-    <td><img src="./assets/25.jpg" width="400" alt="09"></td>  
-    <td><img src="./assets/26.jpg" width="400" alt="10"></td>  
-  </tr>  
-</table>
-
-### 大屏界面
-
-<table>  
-  <tr>  
-    <td><img src="./assets/27.png" width="400" alt="01"></td>  
-    <td><img src="./assets/28.png" width="400" alt="02"></td> 
-  </tr> 
-  <tr>  
-    <td><img src="./assets/29.png" width="400" alt="03"></td>  
-    <td><img src="./assets/30.png" width="400" alt="04"></td>  
-  </tr>   
-</table>
 
 ## 特性
 **这是一个力争在基础体验、体积占用、功能特性、美学设计等各方面达到完美平衡的音乐软件**
@@ -147,7 +82,7 @@
 
 ## 运行要求
 - 基于 `miuix-glass` 的运行要求以及安卓生态现状，本应用支持 Android 13（API 33）或更高版本的设备运行，在此向较低版本设备用户致歉
-- 首次运行需授予通知和“音乐和音频”读取权限
+- 首次运行需授予通知、音乐和音频和蓝牙设备权限
 - 本应用不保证在非小米澎湃OS设备上的运行效果，但理论上在其他安卓系统上的体验也较为完善（曾进行定向测试，效果较好）
 - 当前 APK 仅提供 `arm64-v8a`
 
@@ -158,6 +93,7 @@
 - 小米超级岛支持下拉展开小窗/上滑小窗恢复岛形态
 - 超级小爱输入法适配圆角界面
 - 后台优化策略
+- 更换主题图标
 - Xiaomi Pro 系列（17之后）在背屏可控制歌曲播放
 - Xiaomi Flip 设备可在外屏使用本应用
 
@@ -190,13 +126,13 @@ app/build/outputs/apk/release/app-release.apk
 - [Melox](https://github.com/Inefy-03/Melox) - 播放界面、首页卡片、歌曲列表、高精度输出、沉浸封面、横屏界面适配等 UI/UX 设计方案参考
 - [Halycon](https://github.com/Kifranei/Halcyon/) - 辉光进度条、专辑页、超级岛歌词等 UI/UX 设计方案参考
 - [Lyrico](https://github.com/Replica0110/Lyrico-Plugins) - 歌词插件服务支持
-- [山水有清音](https://github.com/gxslcl/Sonance) - 高级音效方案提供
 - [bdFun](https://github.com/QxTeak/bdFun) - 专辑库设计参考
 
 ### 历史版本
 - [GD Studio](https://music.gdstudio.org/) - 音源服务提供（本项目初期基于 GD Studio API 获取在线歌曲，欢迎前往B站关注 [GD Studio](https://space.bilibili.com/13715770)）
 - [Otter Music](https://github.com/DJChanahCJD/otter-music) - API接入思路提供
 - [LyricProvider](https://github.com/tomakino/LyricProvider) - 歌词优化方案参考
+- [山水有清音](https://github.com/gxslcl/Sonance) - 高级音效方案提供
 - [Nexio Scheduler](https://github.com/HaoZai000/NexioSchedule) - 项目构建早期界面设计参考
 
 本项目由 WorkBuddy 协助开发，代码多有错漏之处，敬请见谅。
