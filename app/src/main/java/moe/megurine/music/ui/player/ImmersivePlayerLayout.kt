@@ -70,6 +70,7 @@ import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 
 internal val ImmersiveCoverTitleGap = 4.dp
 internal val ImmersiveCoverAnchorLift = 42.dp
+internal val ImmersiveTitleProgressGap = 14.dp
 internal const val ImmersivePagerSnapThreshold = 0.15f
 
 @Composable
@@ -165,6 +166,11 @@ internal fun ImmersivePlayerLayout(
 
         val titleGapPx = with(density) { ImmersiveCoverTitleGap.toPx() }
         val anchorLiftPx = with(density) { ImmersiveCoverAnchorLift.toPx() }
+        val coverAnchorGapPx = if (compact) {
+            with(density) { (ImmersiveTitleProgressGap + PlayerSpacing.ProgressToTime).toPx() }
+        } else {
+            titleGapPx + anchorLiftPx
+        }
         val titleTopPx = if (transportHeightPx > 0f) {
             screenHeightPx -
                 with(density) { (navBarPadding + 8.dp).toPx() } -
@@ -173,14 +179,14 @@ internal fun ImmersivePlayerLayout(
             0f
         }
         val availableCoverPx = if (titleTopPx > 0f) {
-            (titleTopPx - titleGapPx - anchorLiftPx).coerceAtLeast(0f)
+            (titleTopPx - coverAnchorGapPx).coerceAtLeast(0f)
         } else {
             screenHeightPx
         }
         val coverSidePx = minOf(screenWidthPx, screenHeightPx, availableCoverPx)
         val coverSide = with(density) { coverSidePx.toDp() }
         val coverTopPx = if (titleTopPx > 0f) {
-            (titleTopPx - titleGapPx - coverSidePx - anchorLiftPx).coerceAtLeast(0f)
+            (titleTopPx - coverAnchorGapPx - coverSidePx).coerceAtLeast(0f)
         } else {
             0f
         }
@@ -439,7 +445,7 @@ internal fun ImmersivePlayerLayout(
                             direction = trackChangeDirection,
                             onLongPress = rememberTrackCopyAction(track, radioMode),
                         )
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(ImmersiveTitleProgressGap))
                     }
                 },
             )
