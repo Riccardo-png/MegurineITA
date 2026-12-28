@@ -57,6 +57,8 @@ object LyricoRuntime {
     private const val SEARCH_PAGE_SIZE = 20
     private const val DEFAULT_CONNECT_MS = 15_000
     private const val DEFAULT_READ_MS = 20_000
+    private const val UA =
+        "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"
     private const val MODULE_PREFIX = "https://lyrico.local/__lyrico__/"
     private const val MODULE_MIME = "application/javascript"
     private const val MAX_MODULE_BYTES = 4L * 1024L * 1024L
@@ -150,6 +152,7 @@ object LyricoRuntime {
                 .put("page", 1)
                 .put("pageSize", SEARCH_PAGE_SIZE)
                 .put("separator", "/")
+                .put("metadata", false)
                 .put("config", JSONObject(plugin.config))
             val raw = call(plugin.id, "searchSongs", request) ?: return emptyList()
             val array = searchArray(raw) ?: return emptyList()
@@ -557,7 +560,7 @@ object LyricoRuntime {
         }
     }.getOrDefault(0L)
 
-    private fun hostUserAgent(): String = "Megurine/" + appVersionName()
+    private fun hostUserAgent(): String = UA
 
     class HostBridge {
         @JavascriptInterface
@@ -632,30 +635,21 @@ object LyricoRuntime {
             val readMs = json.optInt("readTimeoutMs", 0).takeIf { it > 0 } ?: DEFAULT_READ_MS
             val builder = Request.Builder().url(url)
             var declaredType = ""
-            var hasUserAgent = false
             val names = headers?.names()
             if (names != null) {
                 for (index in 0 until names.length()) {
                     val name = names.optString(index)
-                    val value = headerValue(headers.opt(name))
+                    val value = headers.optString(name)
                     if (name.equals("Accept-Encoding", true)) continue
                     if (name.equals("Content-Length", true)) continue
                     if (name.equals("Content-Type", true)) {
                         declaredType = value
                         continue
                     }
-                    if (name.equals("User-Agent", true)) {
-                        if (value.isBlank()) continue
-                        hasUserAgent = true
-                    }
                     builder.header(name, value)
                 }
             }
-            if (!hasUserAgent) builder.header("User-Agent", hostUserAgent())
-            val contentType = json.optString("contentType").ifBlank { declaredType }.ifBlank {
-                if (binary) "application/octet-stream" else "application/json; charset=utf-8"
-            }
-            val mediaType = mediaTypeOf(contentType)
+            val mediaType = mediaTypeOf(json.optString("contentType").ifBlank { declaredType })
                 ?: defaultMediaType(body, bodyBase64.isNotBlank())
             val requestBody = if (method == "GET" || method == "HEAD") {
                 null
@@ -693,12 +687,6 @@ object LyricoRuntime {
         }
     }
 
-    private fun headerValue(value: Any?): String = when (value) {
-        null -> ""
-        is JSONArray -> (0 until value.length()).joinToString(", ") { value.optString(it) }
-        else -> value.toString()
-    }
-
     private fun failure(code: Int, message: String): String = JSONObject()
         .put("code", code)
         .put("message", message)
@@ -712,9 +700,11 @@ object LyricoRuntime {
         val source = response.headers()
         source.names().forEach { name ->
             val values = source.values(name)
-            val array = JSONArray()
-            values.forEach { array.put(it) }
-            headers.put(name.lowercase(Locale.ROOT), array)
+            if (values.size > 1) {
+                headers.put(name.lowercase(), JSONArray(values))
+            } else {
+                headers.put(name.lowercase(), values.firstOrNull().orEmpty())
+            }
         }
         return headers
     }
