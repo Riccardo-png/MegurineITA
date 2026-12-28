@@ -231,7 +231,6 @@ class PlaybackService : MediaSessionService() {
     private fun floatOutputFor(settings: MusicSettings): Boolean =
         settings.highPrecisionOutput &&
             !settings.karaokeEnabled &&
-            !settings.advancedEffectsEnabled &&
             settings.equalizerGains.all { it == 0f }
 
     private fun createExo(): ExoPlayer {
@@ -525,9 +524,6 @@ private class AudioOnlyRenderersFactory(
                     karaokeEnabled = { MusicLibrary.settings.value.karaokeEnabled },
                     karaokeStrength = { MusicLibrary.settings.value.karaokeStrength },
                     equalizerGains = { MusicLibrary.settings.value.equalizerGains },
-                    equalizerEnabled = { !MusicLibrary.settings.value.advancedEffectsEnabled },
-                    advancedEffectsEnabled = { MusicLibrary.settings.value.advancedEffectsEnabled },
-                    advancedEffect = { MusicLibrary.settings.value.advancedEffect },
                 ),
             )
         if (floatOutput) sinkBuilder.setEnableFloatOutput(true)

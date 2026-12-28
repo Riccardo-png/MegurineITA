@@ -265,13 +265,6 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                             },
                         )
                         ArrowPreference(
-                            title = "Sonance",
-                            summary = "高级音效算法提供",
-                            onClick = {
-                                openUrl(context, "https://github.com/gxslcl/Sonance")
-                            },
-                        )
-                        ArrowPreference(
                             title = "bdFun",
                             summary = "专辑库设计方案参考",
                             onClick = {

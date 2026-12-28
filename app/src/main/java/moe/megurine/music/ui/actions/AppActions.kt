@@ -162,8 +162,6 @@ interface LibraryActions {
     fun replaceFollowedArtists(list: List<FollowedArtist>) = MusicLibrary.replaceFollowedArtists(list)
     fun resetEqualizer() = MusicLibrary.resetEqualizer()
     fun selectEqualizerPreset(index: Int) = MusicLibrary.selectEqualizerPreset(index)
-    fun setAdvancedEffect(index: Int) = MusicLibrary.setAdvancedEffect(index)
-    fun setAdvancedEffectsEnabled(enabled: Boolean) = MusicLibrary.setAdvancedEffectsEnabled(enabled)
     fun setAdvancedMaterial(enabled: Boolean) = MusicLibrary.setAdvancedMaterial(enabled)
     fun setAllowPlayWithOthers(allowed: Boolean) = MusicLibrary.setAllowPlayWithOthers(allowed)
     fun setAudioFade(enabled: Boolean) = MusicLibrary.setAudioFade(enabled)

@@ -321,7 +321,18 @@ internal fun ImmersivePlayerLayout(
                 val coverPageInteraction = remember { MutableInteractionSource() }
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .wrapContentSize(Alignment.TopStart, unbounded = true)
+                        .requiredSize(coverSide)
+                        .graphicsLayer {
+                            val p = lyricProgress.coerceIn(0f, 1f)
+                            val rect = artworkRectAt(p)
+                            val s = (rect.width / coverSidePx).coerceAtLeast(0.001f)
+                            transformOrigin = TransformOrigin(0f, 0f)
+                            scaleX = s
+                            scaleY = s
+                            translationX = rect.left
+                            translationY = rect.top
+                        }
                         .then(
                             if (state.coverActionsVisible) {
                                 Modifier.clickable(
@@ -350,19 +361,7 @@ internal fun ImmersivePlayerLayout(
                             visible = state.coverActionsVisible,
                             showScrim = false,
                             showButtons = true,
-                            modifier = Modifier
-                                .wrapContentSize(Alignment.TopStart, unbounded = true)
-                                .requiredSize(coverSide)
-                                .graphicsLayer {
-                                    val p = lyricProgress.coerceIn(0f, 1f)
-                                    val rect = artworkRectAt(p)
-                                    val s = (rect.width / coverSidePx).coerceAtLeast(0.001f)
-                                    transformOrigin = TransformOrigin(0f, 0f)
-                                    scaleX = s
-                                    scaleY = s
-                                    translationX = rect.left
-                                    translationY = rect.top
-                                },
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }

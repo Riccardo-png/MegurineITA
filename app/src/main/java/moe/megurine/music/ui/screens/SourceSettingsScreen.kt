@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -790,6 +791,7 @@ private fun PluginCard(
                     fontSize = 12.sp,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = "更新于 ${formatPluginTime(plugin.updatedAt)}",
                     fontSize = 12.sp,
@@ -1030,7 +1032,7 @@ private fun RenameSourceDialog(
 private fun pluginMetaText(plugin: MusicFreePlugin): String {
     val author = plugin.author.trim()
     val version = plugin.version.trim().ifBlank { "0.0.0" }
-    return if (author.isBlank()) version else "$author · $version"
+    return if (author.isBlank()) version else "$author | $version"
 }
 
 private fun formatPluginTime(time: Long): String {

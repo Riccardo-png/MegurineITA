@@ -210,9 +210,6 @@ data class MusicSettings(
     val karaokeEnabled: Boolean = false,
     val karaokeStrength: Float = KARAOKE_STRENGTH_DEFAULT,
 
-    val advancedEffectsEnabled: Boolean = false,
-    val advancedEffect: Int = 0,
-
     val allowPlayWithOthers: Boolean = false,
     val highPrecisionOutput: Boolean = false,
     val liveLyric: Boolean = false,
@@ -298,14 +295,6 @@ data class MusicSettings(
         const val EQUALIZER_GAIN_STEP = 0.5f
         const val EQUALIZER_PRESET_CUSTOM = 0
         const val KARAOKE_STRENGTH_DEFAULT = 0.85f
-        val ADVANCED_EFFECT_TITLES = listOf(
-            "超重低音",
-            "弹性低频",
-            "悦耳人声",
-            "深夜轻听",
-            "LiveHouse",
-            "大会堂演奏厅",
-        )
         val EQUALIZER_PRESET_TABS = listOf(
             "自定义",
             "摇滚",

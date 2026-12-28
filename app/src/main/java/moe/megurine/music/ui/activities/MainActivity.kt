@@ -15,9 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -80,23 +78,20 @@ class MainActivity : ComponentActivity() {
             MegurineTheme {
                 appActions = LocalAppActions.current
                 val context = LocalContext.current
-                var requestBluetooth by remember { mutableStateOf(false) }
-                val notifLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.RequestPermission(),
-                ) { requestBluetooth = true }
-                val bluetoothLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.RequestPermission(),
+                val permissionLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestMultiplePermissions(),
                 ) { }
                 LaunchedEffect(Unit) {
-                    if (context.shouldRequestNotificationPermission()) {
-                        notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else {
-                        requestBluetooth = true
+                    val permissions = buildList {
+                        if (context.shouldRequestNotificationPermission()) {
+                            add(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        if (context.shouldRequestBluetoothPermission()) {
+                            add(Manifest.permission.BLUETOOTH_CONNECT)
+                        }
                     }
-                }
-                LaunchedEffect(requestBluetooth) {
-                    if (requestBluetooth && context.shouldRequestBluetoothPermission()) {
-                        bluetoothLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                    if (permissions.isNotEmpty()) {
+                        permissionLauncher.launch(permissions.toTypedArray())
                     }
                 }
                 MegurineApp()
