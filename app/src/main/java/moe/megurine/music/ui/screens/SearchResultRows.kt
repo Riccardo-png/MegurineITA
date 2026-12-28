@@ -2,7 +2,9 @@ package moe.megurine.music.ui.screens
 import moe.megurine.music.ui.actions.LocalAppActions
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,7 +55,6 @@ import moe.megurine.music.ui.components.RefreshIndicator
 import moe.megurine.music.ui.components.SongPairRow
 import moe.megurine.music.ui.components.TrackRow
 import moe.megurine.music.ui.components.TrackRowTrailingAction
-import moe.megurine.music.ui.components.trackRowPressFeedback
 import moe.megurine.music.ui.effects.contentCrossfade
 import moe.megurine.music.ui.search.SearchTabRowGap
 import moe.megurine.music.ui.utils.songColumns
@@ -84,9 +85,7 @@ internal fun SearchResults(
     onOpenPlaylist: (SearchPlaylist) -> Unit,
     onAddPlaylist: (SearchPlaylist) -> Unit,
     addingPlaylistIds: Set<String>,
-    onLoadMoreSongs: () -> Unit,
     loadingMoreSongs: Boolean,
-    onLoadMorePlaylists: () -> Unit,
     loadingMorePlaylists: Boolean,
     sourceMissing: Boolean = false,
     searchPluginId: String = "",
@@ -126,7 +125,6 @@ internal fun SearchResults(
                 contentPadding = contentPadding,
                 onPlaySongs = onPlaySongs,
                 onMore = onMore,
-                onLoadMore = onLoadMoreSongs,
                 loadingMore = loadingMoreSongs,
                 emptyText = if (sourceMissing) "Scegli prima una sorgente" else "Nessun brano trovato",
                 emptyModifier = emptyModifier,
@@ -224,7 +222,6 @@ internal fun SongResultList(
     contentPadding: PaddingValues,
     onPlaySongs: (List<Song>, Int) -> Unit,
     onMore: (Song) -> Unit,
-    onLoadMore: () -> Unit,
     loadingMore: Boolean,
     emptyText: String = "Nessun brano trovato",
     emptyModifier: Modifier = Modifier,
@@ -292,8 +289,9 @@ internal fun ArtistResultRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .trackRowPressFeedback(
+            .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
+                indication = LocalIndication.current,
                 onClick = onClick,
             )
             .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -365,8 +363,9 @@ internal fun AlbumResultRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .trackRowPressFeedback(
+            .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
+                indication = LocalIndication.current,
                 onClick = onClick,
             )
             .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -450,8 +449,9 @@ internal fun PlaylistResultRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .trackRowPressFeedback(
+            .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
+                indication = LocalIndication.current,
                 onClick = onClick,
             )
 

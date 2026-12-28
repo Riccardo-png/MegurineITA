@@ -56,9 +56,9 @@ internal fun PlayerPagesLayout(
     )
 
     when (mode.kind) {
-        PlayerScreenKind.Tablet -> TabletPlayerScreen(model, actions, env)
-        PlayerScreenKind.Landscape -> LandscapePlayerScreen(model, actions, env)
-        PlayerScreenKind.Window -> WindowPlayerScreen(model, actions, env)
+        PlayerScreenKind.Tablet -> TabletPlayerScreen(model, actions, mode.immersive)
+        PlayerScreenKind.Landscape -> LandscapePlayerScreen(model, actions)
+        PlayerScreenKind.Window -> WindowPlayerScreen(model, actions, env, mode.immersive)
         PlayerScreenKind.Normal -> NormalPlayerScreen(
             model = model,
             actions = actions,
@@ -83,19 +83,25 @@ private fun NormalPlayerScreen(
 private fun LandscapePlayerScreen(
     model: PlayerLayoutModel,
     actions: PlayerUiActions,
-    env: PlayerLayoutEnv,
-) = LandscapePlayerLayout(model, actions, env)
+) = LandscapePlayerLayout(model, actions)
 
 @Composable
 private fun TabletPlayerScreen(
     model: PlayerLayoutModel,
     actions: PlayerUiActions,
-    env: PlayerLayoutEnv,
-) = TabletPlayerLayout(model, actions, env)
+    immersive: Boolean,
+) {
+    if (immersive) TabletImmersivePlayerLayout(model, actions)
+    else TabletPlayerLayout(model, actions)
+}
 
 @Composable
 private fun WindowPlayerScreen(
     model: PlayerLayoutModel,
     actions: PlayerUiActions,
     env: PlayerLayoutEnv,
-) = PortraitPlayerLayout(model, actions, env)
+    immersive: Boolean,
+) {
+    if (immersive) ImmersivePlayerLayout(model, actions, env)
+    else PortraitPlayerLayout(model, actions, env)
+}

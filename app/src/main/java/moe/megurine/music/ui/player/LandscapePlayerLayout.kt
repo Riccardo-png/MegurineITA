@@ -11,22 +11,18 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.captionBar
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +42,6 @@ import moe.megurine.music.ui.utils.cutoutCaptionPaddingValues
 internal fun LandscapePlayerLayout(
     model: PlayerLayoutModel,
     actions: PlayerUiActions,
-    env: PlayerLayoutEnv,
     modifier: Modifier = Modifier,
 ) {
     val state = model.state
@@ -65,6 +60,10 @@ internal fun LandscapePlayerLayout(
     )
 
     LaunchedEffect(Unit) { state.sheet.pageProgress = 0f }
+    SideEffect {
+        state.sheet.pageOnLyricsPage = false
+        state.sheet.pageArtworkAnchored = false
+    }
     var chromeRevealed by remember { mutableStateOf(false) }
 
     val toggleChrome: () -> Unit = { if (!radioMode) chromeRevealed = !chromeRevealed }

@@ -5,6 +5,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CompletableDeferred
@@ -441,14 +442,20 @@ object MusicFreeRuntime {
         else -> jsString(value.toString())
     }
 
+    private val downloadGateLink = Regex("id=\"dl\"[^>]*href=\"([^\"]+)\"")
+
     suspend fun fetchScript(url: String): String? = withContext(Dispatchers.IO) {
-        HttpClient.sourceText(
-            url.trim(),
-            mapOf(
-                "User-Agent" to "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
-                "Accept" to "text/javascript,application/javascript,*/*",
-            ),
-        )?.takeIf { it.isNotBlank() }
+        val requestUrl = url.trim()
+        val headers = mapOf(
+            "User-Agent" to "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+            "Accept" to "text/javascript,application/javascript,*/*",
+        )
+        val text = HttpClient.sourceText(requestUrl, headers)?.takeIf { it.isNotBlank() } ?: return@withContext null
+        if (!text.trimStart().startsWith("<")) return@withContext text
+        val href = downloadGateLink.find(text)?.groupValues?.getOrNull(1) ?: return@withContext text
+        val next = runCatching { URI(requestUrl).resolve(href).toString() }.getOrNull() ?: return@withContext text
+        if (next == requestUrl) return@withContext text
+        HttpClient.sourceText(next, headers)?.takeIf { it.isNotBlank() && !it.trimStart().startsWith("<") } ?: text
     }
 
     suspend fun prepare() {

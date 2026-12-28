@@ -3,14 +3,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.LruCache
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,11 +17,19 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import java.io.File
 import java.security.MessageDigest
@@ -36,6 +41,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 import moe.megurine.music.MegurineApp
 import moe.megurine.music.music.api.HttpClient
 import moe.megurine.music.ui.components.MusicCoverPlaceholder
@@ -374,43 +382,128 @@ fun NetCover(
         retained = null
     }
 
+    val fade = remember { Animatable(1f) }
+    var displayed by remember { mutableStateOf(visibleImage) }
+    var underneath by remember { mutableStateOf<ImageBitmap?>(null) }
+    var fading by remember { mutableStateOf(false) }
+    LaunchedEffect(visibleImage, fadeIn) {
+        val target = visibleImage
+        val current = displayed
+        if (target == null) {
+            displayed = null
+            underneath = null
+            fading = false
+            fade.snapTo(1f)
+            return@LaunchedEffect
+        }
+        if (!fadeIn || current === target) {
+            displayed = target
+            underneath = null
+            fading = false
+            fade.snapTo(1f)
+            return@LaunchedEffect
+        }
+        displayed = target
+        underneath = if (current != null) current else null
+        fading = true
+        fade.snapTo(0f)
+        fade.animateTo(1f, tween(durationMillis = 350, easing = FastOutSlowInEasing))
+        underneath = null
+        fading = false
+    }
+    val background = MiuixTheme.colorScheme.secondaryContainer
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(radius))
-            .background(MiuixTheme.colorScheme.secondaryContainer),
+            .then(
+                if (contentDescription != null) {
+                    Modifier.semantics { this.contentDescription = contentDescription }
+                } else {
+                    Modifier
+                }
+            )
+            .drawWithCache {
+                val cornerPx = radius.toPx().coerceIn(0f, min(size.width, size.height) / 2f)
+                val cornerRadius = CornerRadius(cornerPx)
+                onDrawBehind {
+                    drawRoundRect(color = background, cornerRadius = cornerRadius)
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
-        if (placeholder) {
+        if (placeholder && (displayed == null || fading)) {
             MusicCoverPlaceholder(
                 modifier = Modifier.fillMaxSize(),
                 corner = radius,
             )
         }
-        if (fadeIn) {
-            Crossfade(
-                targetState = visibleImage,
-                modifier = Modifier.fillMaxSize(),
-                animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
-                label = "netCoverFade",
-            ) { bitmap ->
-                if (bitmap != null) {
-                    Image(
-                        bitmap = bitmap,
-                        contentDescription = contentDescription,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
+        underneath?.let { bitmap ->
+            CoverBitmap(
+                bitmap = bitmap,
+                corner = radius,
+                alpha = { 1f },
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+        displayed?.let { bitmap ->
+            CoverBitmap(
+                bitmap = bitmap,
+                corner = radius,
+                alpha = if (fading) ({ fade.value }) else ({ 1f }),
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CoverBitmap(
+    bitmap: ImageBitmap,
+    corner: Dp,
+    alpha: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.drawWithCache {
+            val width = size.width
+            val height = size.height
+            val radius = corner.toPx().coerceIn(0f, min(width, height) / 2f)
+            val path = Path().apply {
+                addRoundRect(
+                    RoundRect(
+                        left = 0f,
+                        top = 0f,
+                        right = width,
+                        bottom = height,
+                        topLeftCornerRadius = CornerRadius(radius),
+                        topRightCornerRadius = CornerRadius(radius),
+                        bottomRightCornerRadius = CornerRadius(radius),
+                        bottomLeftCornerRadius = CornerRadius(radius),
+                    )
+                )
+            }
+            val crop = max(width / bitmap.width, height / bitmap.height)
+            val drawWidth = bitmap.width * crop
+            val drawHeight = bitmap.height * crop
+            val dstOffset = IntOffset(
+                ((width - drawWidth) / 2f).roundToInt(),
+                ((height - drawHeight) / 2f).roundToInt(),
+            )
+            val dstSize = IntSize(drawWidth.roundToInt(), drawHeight.roundToInt())
+            val srcSize = IntSize(bitmap.width, bitmap.height)
+            onDrawBehind {
+                if (width <= 0f || height <= 0f || dstSize.width <= 0 || dstSize.height <= 0) return@onDrawBehind
+                clipPath(path) {
+                    drawImage(
+                        image = bitmap,
+                        srcOffset = IntOffset.Zero,
+                        srcSize = srcSize,
+                        dstOffset = dstOffset,
+                        dstSize = dstSize,
+                        alpha = alpha(),
+                        filterQuality = FilterQuality.Low,
                     )
                 }
             }
-        } else {
-            visibleImage?.let { bitmap ->
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = contentDescription,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            }
         }
-    }
+    )
 }

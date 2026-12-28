@@ -50,6 +50,7 @@ import moe.megurine.music.music.api.WebDavApi
 import moe.megurine.music.ui.components.AlphabetSideBar
 import moe.megurine.music.ui.components.AlphabetSideBarWidth
 import moe.megurine.music.ui.components.ConfirmDialog
+import moe.megurine.music.ui.components.SafeAreaPullToRefresh
 import moe.megurine.music.ui.components.SelectionAction
 import moe.megurine.music.ui.components.SelectionBarState
 import moe.megurine.music.ui.components.SongPairRow
@@ -69,7 +70,6 @@ import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardColors
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -368,8 +368,10 @@ fun LibraryScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PullToRefresh(
+        SafeAreaPullToRefresh(
             isRefreshing = if (tab == 0) localRefreshing else cloudLoading,
+            contentStartInset = contentStartInset,
+            contentEndInset = contentEndInset,
             onRefresh = {
                 when (tab) {
                     0 -> {
@@ -493,7 +495,6 @@ fun LibraryScreen(
                                 libraryPage(
                                     page = page,
                                     songs = rows,
-                                    loading = pageLoading,
                                     columns = libraryColumns,
                                     endInset = rowEndInset,
                                     multiSelect = multiSelect,
@@ -572,7 +573,6 @@ fun LibraryScreen(
 private fun LazyListScope.libraryPage(
     page: Int,
     songs: List<Song>,
-    loading: Boolean,
     columns: Int,
     endInset: Dp,
     multiSelect: Boolean,

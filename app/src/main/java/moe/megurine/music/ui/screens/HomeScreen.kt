@@ -64,6 +64,7 @@ import moe.megurine.music.music.Song
 import moe.megurine.music.music.api.SongRecommender
 import moe.megurine.music.ui.components.CardInfoAction
 import moe.megurine.music.ui.components.CardInfoSection
+import moe.megurine.music.ui.components.SafeAreaPullToRefresh
 import moe.megurine.music.ui.components.SectionHeading
 import moe.megurine.music.ui.components.SectionSpacing
 import moe.megurine.music.ui.effects.miuix.cardGlass
@@ -72,7 +73,6 @@ import moe.megurine.music.ui.effects.miuix.rememberSquircleShape
 import moe.megurine.music.ui.utils.PlayBarTopReserve
 import moe.megurine.music.ui.utils.responsiveColumnCount
 import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -259,9 +259,11 @@ fun HomeScreen(
                 gridScrollState.firstVisibleItemIndex > 0 || gridScrollState.firstVisibleItemScrollOffset > 0
             )
 
-        PullToRefresh(
+        SafeAreaPullToRefresh(
             isRefreshing = refreshing,
             onRefresh = { refreshRecommend() },
+            contentStartInset = contentStartInset,
+            contentEndInset = contentEndInset,
             pullToRefreshState = pullState,
             topAppBarScrollBehavior = scrollBehavior,
             contentPadding = PaddingValues(top = topInset),

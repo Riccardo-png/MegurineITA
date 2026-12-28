@@ -1,3 +1,21 @@
 <resources>
     <string name="app_name">Musica</string>
+    <string name="playback_widget_mini_name" translatable="false">Musica 2×1</string>
+    <string name="playback_widget_compact_name" translatable="false">Musica 2×2</string>
+    <string name="playback_widget_wide_name" translatable="false">Musica 4×2</string>
+    <string name="xiaomi_playback_widget_mini_name">Controlli (2×1)</string>
+    <string name="xiaomi_playback_widget_compact_name">Controlli (2×2)</string>
+    <string name="xiaomi_playback_widget_wide_name">Controlli (4×2)</string>
+    <string name="music_unknown_title">Titolo sconosciuto</string>
+    <string name="music_unknown_artist">Artista sconosciuto</string>
+    <string name="queue_empty">Coda vuota</string>
+    <string name="play">Riproduci</string>
+    <string name="pause">Pausa</string>
+    <string name="previous_track">Precedente</string>
+    <string name="next_track">Successivo</string>
+    <string name="widget_add_success">Aggiunto</string>
+    <string name="widget_empty_title">Ascolta qualcosa</string>
+    <string name="widget_empty_artist">Tocca per aprire</string>
+    <string name="widget_shortcut_permission_required">Consenti prima le scorciatoie nella schermata Home</string>
+    <string name="widget_add_unavailable">Impossibile aggiungere il widget Xiaomi: usa l\'elenco dei widget Android</string>
 </resources>

@@ -1,7 +1,10 @@
 package moe.megurine.music.ui.player
+
+import android.Manifest
 import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -24,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Text
@@ -97,7 +101,20 @@ private fun Int.playbackPriority(): Int = when (this) {
     else -> 3
 }
 
+private fun bluetoothDisplayName(context: Context, address: String, fallback: String): String {
+    if (address.isBlank()) return fallback
+    if (ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) !=
+        PackageManager.PERMISSION_GRANTED
+    ) return fallback
+    val alias = runCatching {
+        val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+        adapter?.getRemoteDevice(address)?.alias?.trim().orEmpty()
+    }.getOrNull().orEmpty()
+    return alias.ifBlank { fallback }
+}
+
 private fun bluetoothOutput(context: Context, address: String, name: String): PlaybackOutputDevice {
+    val resolvedName = bluetoothDisplayName(context, address, name)
     val deviceClass = runCatching {
         val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
         if (adapter == null) null else adapter.getRemoteDevice(address).bluetoothClass?.deviceClass
@@ -111,10 +128,10 @@ private fun bluetoothOutput(context: Context, address: String, name: String): Pl
         deviceClass == BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO ||
         deviceClass == BluetoothClass.Device.AUDIO_VIDEO_VIDEO_DISPLAY_AND_LOUDSPEAKER
     return when {
-        speaker -> PlaybackOutputDevice.Speaker(name.ifBlank { "Altoparlante" })
-        headphones -> PlaybackOutputDevice.Headphones(name.ifBlank { "Cuffie" })
-        looksLikeSpeaker(name) -> PlaybackOutputDevice.Speaker(name.ifBlank { "Altoparlante" })
-        else -> PlaybackOutputDevice.Headphones(name.ifBlank { "Cuffie" })
+        speaker -> PlaybackOutputDevice.Speaker(resolvedName.ifBlank { "音箱" })
+        headphones -> PlaybackOutputDevice.Headphones(resolvedName.ifBlank { "Cuffie" })
+        looksLikeSpeaker(resolvedName) -> PlaybackOutputDevice.Speaker(resolvedName.ifBlank { "音箱" })
+        else -> PlaybackOutputDevice.Headphones(resolvedName.ifBlank { "Cuffie" })
     }
 }
 
@@ -130,11 +147,15 @@ private fun resolvePlaybackOutput(context: Context): PlaybackOutputDevice {
         ?: return PlaybackOutputDevice.BuiltIn
     val name = selected.productName?.toString()?.trim().orEmpty()
     return when (selected.type) {
+        AudioDeviceInfo.TYPE_BLE_HEADSET -> PlaybackOutputDevice.Headphones(
+            bluetoothDisplayName(context, selected.address, name).ifBlank { "Cuffie" },
+        )
+        AudioDeviceInfo.TYPE_BLE_SPEAKER -> PlaybackOutputDevice.Speaker(
+            bluetoothDisplayName(context, selected.address, name).ifBlank { "音箱" },
+        )
         AudioDeviceInfo.TYPE_WIRED_HEADSET,
         AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-        AudioDeviceInfo.TYPE_USB_HEADSET,
-        AudioDeviceInfo.TYPE_BLE_HEADSET -> PlaybackOutputDevice.Headphones(name.ifBlank { "Cuffie" })
-        AudioDeviceInfo.TYPE_BLE_SPEAKER,
+        AudioDeviceInfo.TYPE_USB_HEADSET -> PlaybackOutputDevice.Headphones(name.ifBlank { "Cuffie" })
         AudioDeviceInfo.TYPE_HDMI,
         AudioDeviceInfo.TYPE_HDMI_ARC,
         AudioDeviceInfo.TYPE_HDMI_EARC,

@@ -18,8 +18,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.megurine.music.music.Playlist
-import moe.megurine.music.music.Song
 import moe.megurine.music.ui.basic.AutoFocusImeEffect
 import moe.megurine.music.ui.basic.DialogTextField
 import moe.megurine.music.ui.basic.rememberNativeTextFieldHandle
@@ -127,9 +125,3 @@ internal fun CreatePlaylistDialog(
 
 internal enum class SearchMode { Online, Library, Artist, Playlist, Favorites }
 
-internal data class SourceRematchRequest(
-    val songs: List<Song>,
-    val index: Int,
-    val song: Song,
-    val onUnavailableSource: (Song) -> Unit,
-)

@@ -255,13 +255,18 @@ internal fun DynamicFlowBackground(
         }
 
         val target = renderFrame()
+        state.setViewportRenderer { size, density -> renderAt(size, density, state.displayedFrame) }
+        val visibleFrame = state.displayedFrame
+        if (cover == null && (visibleFrame == null || visibleFrame.width <= 1)) {
+            state.publishFrame(target, renderedSize, renderedDensity)
+            return@LaunchedEffect
+        }
         state.beginTransition(
             target,
             fallbackColor = fallbackColor,
             viewportSize = renderedSize,
             densityDpi = renderedDensity,
         )
-        state.setViewportRenderer { size, density -> renderAt(size, density, state.displayedFrame) }
         Animatable(0f).animateTo(
             targetValue = 1f,
             animationSpec = tween(

@@ -38,7 +38,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import moe.megurine.music.music.api.ListenMoeController
-import moe.megurine.music.music.lyrics.LyricLine
 import moe.megurine.music.ui.components.CoverPickerSheet
 import moe.megurine.music.ui.components.AppSheet
 import moe.megurine.music.ui.components.LyricPickerSheet
@@ -50,7 +49,6 @@ import moe.megurine.music.ui.screens.TitlePositionRow
 import moe.megurine.music.ui.utils.applyThemeAwareSystemBars
 import moe.megurine.music.ui.utils.isAppDarkTheme
 import moe.megurine.music.ui.utils.isCompactWindow
-import moe.megurine.music.ui.utils.rememberImmersiveCoverAllowed
 import moe.megurine.music.ui.utils.rememberWindowSizeDp
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -149,7 +147,7 @@ fun PlayerPageContent(
                 fetchingOnline = false
                 if (match != null) {
                     val startAt = ListenMoeController.positionMs()
-                    appActions.playback.playSongs(listOf(match), 0, startAt)
+                    appActions.playback.playRadioMatch(match, startAt)
                 } else {
                     Toast.makeText(context, "Nessun brano con lo stesso nome", Toast.LENGTH_SHORT).show()
                 }
@@ -162,14 +160,12 @@ fun PlayerPageContent(
             val windowSize = rememberWindowSizeDp()
             val isLandscape = maxWidth > maxHeight
             val isTablet = minOf(maxWidth, maxHeight) >= 600.dp
-            val immersiveCoverAllowed = rememberImmersiveCoverAllowed()
             val screenMode = rememberPlayerScreenMode(
                 settings = settings,
                 isLandscape = isLandscape,
                 isTablet = isTablet,
                 compact = !isLandscape && !isTablet &&
                     (maxHeight < 720.dp || isCompactWindow(windowSize)),
-                immersiveCoverAllowed = immersiveCoverAllowed,
             )
             val immersiveModeAllowed = screenMode.immersiveModeAllowed
 

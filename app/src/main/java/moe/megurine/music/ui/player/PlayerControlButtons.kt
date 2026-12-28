@@ -9,9 +9,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -27,8 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.Job
@@ -42,40 +39,20 @@ private const val TrackSkipTriangleTravel = TrackSkipGlyphWidth * 0.13f
 private const val TrackSkipBarTravel = TrackSkipGlyphWidth * 0.36f
 
 internal class ControlPressFeedback(
-    val modifier: Modifier,
+    val interactionSource: MutableInteractionSource,
     val scale: State<Float>,
 )
 
 @Composable
 internal fun rememberControlPressFeedback(enabled: Boolean = true): ControlPressFeedback {
-    var pressed by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
     val scale = animateFloatAsState(
         targetValue = if (enabled && pressed) 0.94f else 1f,
         animationSpec = tween(if (pressed) 100 else 140, easing = LinearOutSlowInEasing),
         label = "controlPressScale",
     )
-    val modifier = Modifier.pointerInput(enabled) {
-        if (!enabled) return@pointerInput
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            var cancelled = false
-            pressed = true
-            try {
-                do {
-                    val change = awaitPointerEvent(PointerEventPass.Final).changes
-                        .firstOrNull { it.id == down.id } ?: break
-                    val p = change.position
-                    val outside = p.x < 0f || p.y < 0f || p.x > size.width || p.y > size.height
-                    cancelled = cancelled || outside ||
-                        (change.isConsumed && p != change.previousPosition)
-                    pressed = change.pressed && !cancelled
-                } while (change.pressed)
-            } finally {
-                pressed = false
-            }
-        }
-    }
-    return ControlPressFeedback(modifier, scale)
+    return ControlPressFeedback(interactionSource, scale)
 }
 
 internal class TrackSkipIconMotion {
@@ -141,10 +118,9 @@ internal fun TrackSkipButton(
     Box(
         modifier = modifier
             .size(boxSize)
-            .then(press.modifier)
             .combinedClickable(
                 enabled = enabled,
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = press.interactionSource,
                 indication = null,
                 onClick = {
                     onClick()
@@ -207,10 +183,9 @@ internal fun PlayPauseButton(
     Box(
         modifier = modifier
             .size(boxSize)
-            .then(press.modifier)
             .combinedClickable(
                 enabled = enabled,
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = press.interactionSource,
                 indication = null,
                 onLongClick = onLongClick,
                 onClick = onClick,

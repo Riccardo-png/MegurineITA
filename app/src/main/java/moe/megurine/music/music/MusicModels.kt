@@ -1,5 +1,6 @@
 package moe.megurine.music.music
 
+import androidx.compose.runtime.Immutable
 import moe.megurine.music.music.api.ListenMoeSong
 import moe.megurine.music.music.api.SongText
 import moe.megurine.music.music.api.StreamApi
@@ -8,6 +9,7 @@ import moe.megurine.music.music.plugin.MusicFreePlatforms
 import moe.megurine.music.music.plugin.MusicFreePluginStore
 import moe.megurine.music.music.plugin.MusicFreeRuntime
 
+@Immutable
 data class Song(
     val id: String,
     val name: String,
@@ -192,6 +194,7 @@ data class MusicSettings(
 
     val playBarLyrics: Boolean = false,
     val playBarLyricsTranslation: Boolean = false,
+    val playBarProgress: Boolean = false,
     val advancedMaterial: Boolean = true,
 
     val dynamicColor: Boolean = false,
@@ -206,9 +209,6 @@ data class MusicSettings(
 
     val karaokeEnabled: Boolean = false,
     val karaokeStrength: Float = KARAOKE_STRENGTH_DEFAULT,
-
-    val advancedEffectsEnabled: Boolean = false,
-    val advancedEffect: Int = 0,
 
     val allowPlayWithOthers: Boolean = false,
     val highPrecisionOutput: Boolean = false,
@@ -295,14 +295,6 @@ data class MusicSettings(
         const val EQUALIZER_GAIN_STEP = 0.5f
         const val EQUALIZER_PRESET_CUSTOM = 0
         const val KARAOKE_STRENGTH_DEFAULT = 0.85f
-        val ADVANCED_EFFECT_TITLES = listOf(
-            "Super bassi",
-            "Bassi elastici",
-            "Voce gradevole",
-            "Ascolto notturno",
-            "LiveHouse",
-            "Sala da concerto",
-        )
         val EQUALIZER_PRESET_TABS = listOf(
             "Personalizzato",
             "Rock",

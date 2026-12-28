@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -263,13 +262,6 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                             summary = "Supporto ai plugin dei testi",
                             onClick = {
                                 openUrl(context, "https://github.com/Replica0110/Lyrico-Plugins")
-                            },
-                        )
-                        ArrowPreference(
-                            title = "Sonance",
-                            summary = "Algoritmi per gli effetti audio",
-                            onClick = {
-                                openUrl(context, "https://github.com/gxslcl/Sonance")
                             },
                         )
                         ArrowPreference(

@@ -3,6 +3,7 @@ import moe.megurine.music.ui.actions.LocalAppActions
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -20,10 +21,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -49,28 +52,45 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.abs
+import kotlin.math.max
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import moe.megurine.music.music.lyrics.BarLyricLine
 import moe.megurine.music.music.store.CoverSize
 import moe.megurine.music.ui.components.GlassCapsule
 import moe.megurine.music.ui.components.floatingBarGlass
 import moe.megurine.music.ui.components.floatingBarShadow
+import moe.megurine.music.ui.effects.ContentFadeMillis
 import moe.megurine.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.megurine.music.ui.effects.rememberLoadingAlpha
 import moe.megurine.music.ui.utils.BottomFloatingHeight
 import moe.megurine.music.ui.utils.BottomFloatingWidthFraction
+import moe.megurine.music.ui.utils.isAppDarkTheme
 import moe.megurine.music.ui.utils.rememberBottomDockInset
 import moe.megurine.music.ui.utils.rememberSetting
 import top.yukonga.miuix.kmp.basic.Text
@@ -83,6 +103,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 val MiniPlayerHeight = BottomFloatingHeight
 const val MiniPlayerWidthFraction = BottomFloatingWidthFraction
+const val MiniPlayerLandscapeWidthFraction = 0.60f
 val MiniPlayerToNavBarSpacing = 8.dp
 @Composable
 fun bottomBarAreaHeight(): Dp = MiniPlayerHeight + rememberBottomDockInset()
@@ -127,6 +148,7 @@ fun MiniPlayer(
     val advancedMaterial = LocalAdvancedMaterialEnabled.current
     val density = LocalDensity.current.density
     val dragState = rememberDraggableState { delta -> sheet.dragBy(delta) }
+    var scrubbing by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
@@ -168,7 +190,7 @@ fun MiniPlayer(
                 )
                 .clip(GlassCapsule())
                 .clickable(
-                    enabled = touchEnabled,
+                    enabled = touchEnabled && !scrubbing,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = onExpand,
@@ -176,7 +198,7 @@ fun MiniPlayer(
                 .draggable(
                     state = dragState,
                     orientation = Orientation.Vertical,
-                    enabled = touchEnabled && state.track.hasSong && !state.isExpanded,
+                    enabled = touchEnabled && state.track.hasSong && !state.isExpanded && !scrubbing,
                     onDragStarted = { sheet.dragStart() },
                     onDragStopped = { velocity -> sheet.dragEnd(velocity, density) },
                 )
@@ -195,6 +217,7 @@ fun MiniPlayer(
                 touchEnabled = touchEnabled,
                 onOpenQueue = onOpenQueue,
                 queueExpand = queueExpand,
+                onScrubbingChange = { scrubbing = it },
             )
         }
     }
@@ -210,10 +233,22 @@ internal fun MiniPlayerBarContent(
     touchEnabled: Boolean = interactive,
     onOpenQueue: () -> Unit = {},
     queueExpand: () -> Float = { 1f },
+    onScrubbingChange: (Boolean) -> Unit = {},
 ) {
     val appActions = LocalAppActions.current
     val sheet = state.sheet
     val track by remember { derivedStateOf { state.track } }
+    val haptic = LocalHapticFeedback.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val safeDuration = track.durationMs.coerceAtLeast(1L)
+    val radio = appActions.playback.isRadio()
+    var scrubbing by remember { mutableStateOf(false) }
+    var scrubPositionMs by remember { mutableLongStateOf(0L) }
+    val scrubAlpha by animateFloatAsState(
+        targetValue = if (scrubbing) 1f else 0f,
+        animationSpec = tween(ContentFadeMillis, easing = FastOutSlowInEasing),
+        label = "miniPlayerScrubAlpha",
+    )
     val trackChangeDirection by remember { derivedStateOf { state.playback.trackChangeDirection } }
     val playing by remember { derivedStateOf { state.isPlaying } }
     val scope = rememberCoroutineScope()
@@ -222,6 +257,11 @@ internal fun MiniPlayerBarContent(
     val immersiveCover = rememberSetting { it.immersiveCover }
     val effectiveCircular = coverCircular && !immersiveCover
     val playBarLyricsEnabled = rememberSetting { it.playBarLyrics }
+    val playBarProgressEnabled = rememberSetting { it.playBarProgress }
+    val barProgressSettingAlpha = rememberLoadingAlpha(
+        playBarProgressEnabled,
+        label = "miniPlayerBarProgress",
+    )
     val barLyricsTranslationEnabled = rememberSetting { it.playBarLyricsTranslation }
     val barLyric by appActions.playback.playBarLyric.collectAsStateWithLifecycle()
     val barLyricTranslation by appActions.playback.playBarLyricTranslation.collectAsStateWithLifecycle()
@@ -279,88 +319,226 @@ internal fun MiniPlayerBarContent(
     fun slideExitPx(sizeWidth: Float): Float =
         (if (corridorWpx > 0f) corridorWpx else sizeWidth) + with(density) { 40.dp.toPx() }
 
-    Row(
+    val barProgressTint = if (isAppDarkTheme()) {
+        Color(0xFFB0B0B0).copy(alpha = 0.24f)
+    } else {
+        Color(0xFF7A7A7A).copy(alpha = 0.22f)
+    }
+
+    Box(
         modifier = modifier
             .fillMaxSize()
+            .drawBehind {
+                val barProgressAlpha = max(barProgressSettingAlpha, scrubAlpha) * sheet.barProgressVisibility
+                if (barProgressAlpha <= 0f) return@drawBehind
+                val fraction = if (scrubbing) {
+                    (scrubPositionMs.toFloat() / safeDuration).coerceIn(0f, 1f)
+                } else {
+                    state.playback.progress.coerceIn(0f, 1f)
+                }
+                if (fraction <= 0f) return@drawBehind
+                val fillWidth = size.width * fraction
+                val radius = size.height / 2f
+                val centerX = fillWidth - radius
+                val fillPath = Path().apply {
+                    moveTo(centerX, 0f)
+                    lineTo(0f, 0f)
+                    lineTo(0f, size.height)
+                    lineTo(centerX, size.height)
+                    arcTo(
+                        rect = Rect(centerX - radius, 0f, centerX + radius, size.height),
+                        startAngleDegrees = 90f,
+                        sweepAngleDegrees = -180f,
+                        forceMoveTo = false,
+                    )
+                    close()
+                }
+                val capsule = Path().apply {
+                    addRoundRect(
+                        RoundRect(
+                            left = 0f,
+                            top = 0f,
+                            right = size.width,
+                            bottom = size.height,
+                            topLeftCornerRadius = CornerRadius(radius),
+                            topRightCornerRadius = CornerRadius(radius),
+                            bottomRightCornerRadius = CornerRadius(radius),
+                            bottomLeftCornerRadius = CornerRadius(radius),
+                        )
+                    )
+                }
+                clipPath(capsule) {
+                    drawPath(
+                        path = fillPath,
+                        color = barProgressTint.copy(alpha = barProgressTint.alpha * barProgressAlpha),
+                    )
+                }
+            }
             .then(
                 if (interactive && touchEnabled) {
-                    Modifier.pointerInput(Unit) {
-                        detectHorizontalDragGestures(
-                            onDragStart = {
-                                dragTotal = 0f
-                                scope.launch {
-                                    offsetX.stop()
-                                    textAlpha.stop()
-                                }
-                            },
-                            onDragCancel = {
-                                dragTotal = 0f
-                                scope.launch {
-                                    offsetX.animateTo(0f, spring(dampingRatio = 0.75f, stiffness = 520f))
-                                    textAlpha.animateTo(1f, tween(160))
-                                }
-                            },
-                            onDragEnd = {
-                                val commitPx = size.width * SwipeCommitFraction
-                                val canChange = state.track.hasSong && !appActions.playback.isRadio()
-                                scope.launch {
-                                    when {
-                                        canChange && dragTotal < -commitPx -> {
-                                            val exit = slideExitPx(size.width.toFloat())
-                                            val a = launch {
-                                                offsetX.animateTo(-exit, tween(240, easing = FastOutSlowInEasing))
-                                            }
-                                            val b = launch { textAlpha.animateTo(0f, tween(180)) }
-                                            a.join(); b.join()
-                                            state.next()
-                                            offsetX.snapTo(exit)
-                                            textAlpha.snapTo(1f)
-                                            offsetX.animateTo(0f, tween(340, easing = FastOutSlowInEasing))
+                    Modifier.pointerInput(track.durationMs, state.track.hasSong, radio) {
+                        val touchSlop = viewConfiguration.touchSlop
+                        val longPressTimeout = viewConfiguration.longPressTimeoutMillis
+                        fun endSwipe(widthPx: Float) {
+                            val total = dragTotal
+                            dragTotal = 0f
+                            val commitPx = widthPx * SwipeCommitFraction
+                            val canChange = state.track.hasSong && !radio
+                            scope.launch {
+                                when {
+                                    canChange && total < -commitPx -> {
+                                        val exit = slideExitPx(widthPx)
+                                        val a = launch {
+                                            offsetX.animateTo(-exit, tween(240, easing = FastOutSlowInEasing))
                                         }
+                                        val b = launch { textAlpha.animateTo(0f, tween(180)) }
+                                        a.join(); b.join()
+                                        state.next()
+                                        offsetX.snapTo(exit)
+                                        textAlpha.snapTo(1f)
+                                        offsetX.animateTo(0f, tween(340, easing = FastOutSlowInEasing))
+                                    }
 
-                                        canChange && dragTotal > commitPx -> {
-                                            val exit = slideExitPx(size.width.toFloat())
-                                            val a = launch {
-                                                offsetX.animateTo(exit, tween(240, easing = FastOutSlowInEasing))
-                                            }
-                                            val b = launch { textAlpha.animateTo(0f, tween(180)) }
-                                            a.join(); b.join()
-                                            state.previous()
-                                            offsetX.snapTo(-exit)
-                                            textAlpha.snapTo(1f)
-                                            offsetX.animateTo(0f, tween(340, easing = FastOutSlowInEasing))
+                                    canChange && total > commitPx -> {
+                                        val exit = slideExitPx(widthPx)
+                                        val a = launch {
+                                            offsetX.animateTo(exit, tween(240, easing = FastOutSlowInEasing))
                                         }
+                                        val b = launch { textAlpha.animateTo(0f, tween(180)) }
+                                        a.join(); b.join()
+                                        state.previous()
+                                        offsetX.snapTo(-exit)
+                                        textAlpha.snapTo(1f)
+                                        offsetX.animateTo(0f, tween(340, easing = FastOutSlowInEasing))
+                                    }
 
-                                        else -> {
-                                            offsetX.animateTo(0f, SwipeRebound)
-                                            textAlpha.animateTo(1f, tween(160))
+                                    else -> {
+                                        offsetX.animateTo(0f, SwipeRebound)
+                                        textAlpha.animateTo(1f, tween(160))
+                                    }
+                                }
+                            }
+                        }
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            val canScrub = state.track.hasSong && !radio && safeDuration > 1L
+                            var mode = 0
+                            var anchorPosition = 0L
+                            var lastDx = 0f
+                            var lastSecond = -1L
+                            if (canScrub) {
+                                val longPressed = withTimeoutOrNull(longPressTimeout) {
+                                    while (true) {
+                                        val event = awaitPointerEvent(PointerEventPass.Main)
+                                        val change = event.changes.firstOrNull { it.id == down.id }
+                                            ?: return@withTimeoutOrNull false
+                                        if (event.changes.any { it.id != down.id && it.pressed }) {
+                                            return@withTimeoutOrNull false
+                                        }
+                                        val dx = change.position.x - down.position.x
+                                        val dy = change.position.y - down.position.y
+                                        if (abs(dx) >= touchSlop || abs(dy) >= touchSlop) {
+                                            return@withTimeoutOrNull false
+                                        }
+                                        if (!change.pressed) return@withTimeoutOrNull false
+                                    }
+                                }
+                                if (longPressed == null) {
+                                    mode = 2
+                                    anchorPosition = state.positionMs.coerceIn(0L, safeDuration)
+                                    scrubPositionMs = anchorPosition
+                                    lastSecond = anchorPosition / 1000L
+                                    scrubbing = true
+                                    onScrubbingChange(true)
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    scope.launch {
+                                        offsetX.stop()
+                                        textAlpha.stop()
+                                        offsetX.snapTo(0f)
+                                        textAlpha.snapTo(1f)
+                                    }
+                                }
+                            }
+                            if (mode == 0) {
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Main)
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (event.changes.any { it.id != down.id && it.pressed }) break
+                                    val dx = change.position.x - down.position.x
+                                    val dy = change.position.y - down.position.y
+                                    if (abs(dx) >= touchSlop && abs(dx) >= abs(dy)) {
+                                        mode = 1
+                                        dragTotal = 0f
+                                        lastDx = 0f
+                                        scope.launch {
+                                            offsetX.stop()
+                                            textAlpha.stop()
+                                        }
+                                        change.consume()
+                                        break
+                                    }
+                                    if (abs(dy) >= touchSlop || !change.pressed) break
+                                }
+                            }
+                            if (mode != 0) {
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Main)
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    change.consume()
+                                    if (!change.pressed) {
+                                        if (mode == 1) endSwipe(size.width.toFloat())
+                                        break
+                                    }
+                                    val dx = change.position.x - down.position.x
+                                    if (mode == 2) {
+                                        val target = playerProgressSeekPosition(
+                                            anchorPosition,
+                                            dx,
+                                            size.width,
+                                            safeDuration,
+                                            rtl,
+                                        )
+                                        scrubPositionMs = target
+                                        state.seekTo(target)
+                                        val second = target / 1000L
+                                        if (second != lastSecond) {
+                                            lastSecond = second
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        }
+                                    } else {
+                                        val dragAmount = dx - lastDx
+                                        lastDx = dx
+                                        dragTotal += dragAmount
+                                        scope.launch {
+                                            val raw = offsetX.value + dragAmount
+                                            val next = when {
+                                                raw < scrollLo() -> scrollLo() + (raw - scrollLo()) * 0.3f
+                                                raw > 0f -> raw * 0.3f
+                                                else -> raw
+                                            }
+                                            offsetX.snapTo(next)
                                         }
                                     }
-                                    dragTotal = 0f
                                 }
-                            },
-                        ) { change, dragAmount ->
-                            change.consume()
-                            dragTotal += dragAmount
-                            scope.launch {
-                                val raw = offsetX.value + dragAmount
-                                val next = when {
-                                    raw < scrollLo() -> scrollLo() + (raw - scrollLo()) * 0.3f
-                                    raw > 0f -> raw * 0.3f
-                                    else -> raw
-                                }
-                                offsetX.snapTo(next)
+                            }
+                            if (mode == 2) {
+                                scrubbing = false
+                                onScrubbingChange(false)
                             }
                         }
                     }
                 } else {
                     Modifier
                 }
-            )
-
-            .padding(start = leadingInset, end = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            ),
     ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = 1f - scrubAlpha }
+                .padding(start = leadingInset, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
         Box(
             modifier = Modifier
                 .size(miniSize)
@@ -525,6 +703,26 @@ internal fun MiniPlayerBarContent(
                 iconSize = 26.dp,
                 enabled = touchEnabled,
                 onClick = { onOpenQueue() },
+            )
+        }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = scrubAlpha }
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = formatDuration(if (scrubbing) scrubPositionMs else state.positionMs),
+                color = MiuixTheme.colorScheme.onSurface,
+                style = MiuixTheme.textStyles.footnote1,
+            )
+            Text(
+                text = formatDuration(track.durationMs),
+                color = MiuixTheme.colorScheme.onSurface,
+                style = MiuixTheme.textStyles.footnote1,
             )
         }
     }

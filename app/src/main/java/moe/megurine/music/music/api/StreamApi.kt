@@ -230,14 +230,15 @@ object StreamApi {
         title: String = "",
         artist: String = "",
         preferredPlugin: String = "",
-    ): String? = StreamResolver.resolveStreamUrl(id, br, source, force, title, artist, preferredPlugin)
+        durationMs: Long = 0L,
+    ): String? = StreamResolver.resolveStreamUrl(id, br, source, force, title, artist, preferredPlugin, durationMs)
 
     suspend fun resolveStream(song: Song, br: Int, force: Boolean = false): StreamInfo? =
         StreamResolver.resolveStream(song, br, force)
 
     suspend fun prefetch(song: Song?, br: Int) = StreamResolver.prefetch(song, br)
 
-    suspend fun rematchSong(song: Song): Song? = SongMatcher.rematchSong(song)
+    suspend fun rematchSong(song: Song): Song? = StreamResolver.rematchSong(song)
 
     suspend fun fallbackPlaybackSource(song: Song, br: Int): Song? =
         StreamResolver.fallbackPlaybackSource(song, br)
@@ -267,7 +268,8 @@ object StreamApi {
         title: String = "",
         artist: String = "",
         preferredPlugin: String = "",
-    ): String = StreamResolver.streamEndpoint(id, br, source, title, artist, preferredPlugin)
+        durationMs: Long = 0L,
+    ): String = StreamResolver.streamEndpoint(id, br, source, title, artist, preferredPlugin, durationMs)
 
     fun cachedStreamUrl(id: String, br: Int, source: String): String? =
         StreamResolver.cachedStreamUrl(id, br, source)

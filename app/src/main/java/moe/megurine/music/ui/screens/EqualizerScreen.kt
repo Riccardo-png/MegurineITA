@@ -1,6 +1,10 @@
 package moe.megurine.music.ui.screens
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.widget.Toast
 import moe.megurine.music.ui.actions.LocalAppActions
-import moe.megurine.music.ui.components.PillTabFlow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -19,14 +23,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -41,7 +44,7 @@ import top.yukonga.miuix.kmp.basic.VerticalSlider
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
 import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
-import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import moe.megurine.music.ui.theme.AppColors
 
@@ -50,7 +53,7 @@ private val BandLabels = listOf("141", "234", "469", "844", "1.3k", "2.2k", "3.7
 private val BandSliderHeight = 224.dp
 private val BandRailWidth = 18.dp
 
-private val DisabledAlpha = 0.35f
+private const val FlowmixPackage = "cn.ykload.flowmix"
 
 @Composable
 fun EqualizerScreen(
@@ -58,11 +61,11 @@ fun EqualizerScreen(
     backdrop: LayerBackdrop,
 ) {
     val appActions = LocalAppActions.current
+    val context = LocalContext.current
     val settings by appActions.library.settings.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
     val resetInteraction = remember { MutableInteractionSource() }
     val advancedMaterial = LocalAdvancedMaterialEnabled.current
-    val equalizerInteractive = !settings.advancedEffectsEnabled
 
     SettingsPage(
         title = "Equalizzatore",
@@ -80,7 +83,6 @@ fun EqualizerScreen(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
                                 .clickable(
-                                    enabled = equalizerInteractive,
                                     interactionSource = resetInteraction,
                                     indication = null,
                                 ) {
@@ -95,7 +97,7 @@ fun EqualizerScreen(
                         tabs = MusicSettings.EQUALIZER_PRESET_TABS,
                         selectedIndex = settings.equalizerPreset,
                         onSelect = { index ->
-                            if (equalizerInteractive && index != settings.equalizerPreset) {
+                            if (index != settings.equalizerPreset) {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                 appActions.library.selectEqualizerPreset(index)
                             }
@@ -104,8 +106,7 @@ fun EqualizerScreen(
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 12.dp)
-                            .alpha(if (equalizerInteractive) 1f else DisabledAlpha),
+                            .padding(top = 12.dp),
                         colors = GlassTabRowDefaults.primaryColors(),
                     )
                     Row(
@@ -122,12 +123,10 @@ fun EqualizerScreen(
                             ) {
                                 EqualizerBandSlider(
                                     gain = gain,
-                                    enabled = equalizerInteractive,
                                     onGainChange = { appActions.library.setEqualizerGain(band, it) },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(BandSliderHeight)
-                                        .alpha(if (equalizerInteractive) 1f else DisabledAlpha),
+                                        .height(BandSliderHeight),
                                 )
                                 Text(
                                     text = BandLabels[band],
@@ -148,41 +147,36 @@ fun EqualizerScreen(
                         }
                     }
                 }
-                SettingsSection(title = "Effetti audio avanzati") {
-                    SwitchPreference(
-                        title = "Attiva effetti avanzati",
-                        checked = settings.advancedEffectsEnabled,
-                        onCheckedChange = {
-                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                            appActions.library.setAdvancedEffectsEnabled(it)
-                        },
+                SettingsSection {
+                    ArrowPreference(
+                        title = "Personalizza il suono in Flowmix",
+                        onClick = { openFlowmix(context) },
                     )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .alpha(if (settings.advancedEffectsEnabled) 1f else DisabledAlpha),
-                    ) {
-                        PillTabFlow(
-                            titles = MusicSettings.ADVANCED_EFFECT_TITLES,
-                            isSelected = { index -> settings.advancedEffect == index },
-                            enabled = settings.advancedEffectsEnabled,
-                            onSelect = { index ->
-                                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                appActions.library.setAdvancedEffect(index)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 16.dp),
-                        )
-                    }
                 }
+    }
+}
+
+private fun openFlowmix(context: Context) {
+    val pm = context.packageManager
+    val installed = runCatching {
+        pm.getPackageInfo(FlowmixPackage, PackageManager.PackageInfoFlags.of(0))
+    }.isSuccess
+    if (!installed) {
+        Toast.makeText(context, "Flowmix non è installato", Toast.LENGTH_SHORT).show()
+        return
+    }
+    val intent = pm.getLaunchIntentForPackage(FlowmixPackage)
+        ?: Intent().setComponent(
+            ComponentName(FlowmixPackage, "$FlowmixPackage.MainActivity"),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(intent) }.onFailure {
+        Toast.makeText(context, "Impossibile avviare Flowmix", Toast.LENGTH_SHORT).show()
     }
 }
 
 @Composable
 private fun EqualizerBandSlider(
     gain: Float,
-    enabled: Boolean,
     onGainChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -219,7 +213,6 @@ private fun EqualizerBandSlider(
             value = gain,
             onValueChange = onGainChange,
             modifier = Modifier.fillMaxSize(),
-            enabled = enabled,
             valueRange = -MusicSettings.EQUALIZER_GAIN_LIMIT..MusicSettings.EQUALIZER_GAIN_LIMIT,
             width = BandRailWidth,
             steps = 23,

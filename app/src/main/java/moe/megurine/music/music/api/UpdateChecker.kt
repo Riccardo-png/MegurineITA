@@ -101,10 +101,12 @@ object UpdateChecker {
         val isPrerelease: Boolean,
     )
 
+    @Suppress("UNREACHABLE_CODE")
     suspend fun check(
         currentVersion: String,
         includePrerelease: Boolean = false,
     ): UpdateCheckResult = withContext(Dispatchers.IO) {
+        return@withContext UpdateCheckResult.UpToDate
         val body = HttpClient.text(
             RELEASES_API,
             headers = mapOf(

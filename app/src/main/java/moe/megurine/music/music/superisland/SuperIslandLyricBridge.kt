@@ -279,10 +279,10 @@ internal class SuperIslandLyricBridge(
 
     private fun renderAndDispatch(request: RenderRequest) {
         val notification = buildNotification(request)
-        dispatch(notification, request.trackKey)
+        dispatch(notification)
     }
 
-    private fun dispatch(notification: Notification, trackKey: String) {
+    private fun dispatch(notification: Notification) {
         val generation = synchronized(this) { ++dispatchGeneration }
         networkJob?.cancel()
         networkJob = scope.launch(Dispatchers.IO) {

@@ -95,7 +95,6 @@ fun ColumnScope.PlaylistSearchScreen(
                         ),
                         onPlaySongs = onPlaySongs,
                         onMore = onMore,
-                        onLoadMore = {},
                         loadingMore = false,
                         emptyText = "Nessun risultato",
                         emptyModifier = emptyModifier,

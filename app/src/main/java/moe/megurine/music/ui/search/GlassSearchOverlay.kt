@@ -103,7 +103,7 @@ import moe.megurine.music.ui.utils.displayCutoutPadding
 
 private const val SEARCH_TOP_BAR_BLUR_RADIUS = 50f
 
-private val SearchOverlayProgressiveGradient = ProgressiveBlur.Top.copy(curve = 0.5f)
+private val SearchOverlayProgressiveGradient = ProgressiveBlur.Top
 
 internal val SearchBarBlockHeight: Dp =
     GlassSearchOverlayDefaults.BarHeight + GlassSearchOverlayDefaults.VerticalPadding * 2

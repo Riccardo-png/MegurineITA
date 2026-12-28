@@ -46,10 +46,10 @@ object FairMemoryGuard {
             val callback = common.getBinder("callback")
 
             when (action) {
-                ACTION_TRIM -> releaseMemory(notifyType)
+                ACTION_TRIM -> releaseMemory()
                 ACTION_KILL -> {
                     saveSession()
-                    releaseMemory(notifyType)
+                    releaseMemory()
                 }
             }
 
@@ -59,7 +59,7 @@ object FairMemoryGuard {
         }
     }
 
-    private fun releaseMemory(notifyType: Int) {
+    private fun releaseMemory() {
         CoverLoader.trimMemory()
     }
 

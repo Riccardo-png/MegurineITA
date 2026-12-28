@@ -423,7 +423,7 @@ object LocalLibrary {
             if (uri.scheme.equals("content", ignoreCase = true)) {
                 buildFromDocument(app, uri, name, 0L, 0L)
             } else {
-                buildFromFile(app, File(uri.path ?: name))
+                buildFromFile(File(uri.path ?: name))
             }
         }.getOrNull()
     }
@@ -438,7 +438,7 @@ object LocalLibrary {
         )?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
     }.getOrNull()
 
-    private fun buildFromFile(app: Context, file: File): Song? {
+    private fun buildFromFile(file: File): Song? {
         val tags = runCatching { LocalTagReader.readFile(file) }.getOrNull()
         var duration = 0L
         var props = AudioProps(0, 0, 0)

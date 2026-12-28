@@ -10,6 +10,29 @@ private const val TailStopCount = 13
 internal fun smoothstep(t: Float): Float = t * t * (3f - 2f * t)
 
 internal const val ImmersiveLandscapeFeather = 0.28f
+internal const val ImmersiveTabletLeftFeather = 0.28f
+internal const val ImmersiveTabletRightFeather = 0.28f
+internal const val ImmersiveTabletBottomFeather = 0.22f
+
+internal fun immersiveLeftFeatherBrush(
+    edge: Float = ImmersiveTabletLeftFeather,
+    startX: Float = 0f,
+    endX: Float = Float.POSITIVE_INFINITY,
+): Brush {
+    val fade = edge.coerceIn(0.001f, 0.999f)
+    val stops = ArrayList<Pair<Float, Color>>(TailStopCount + 1)
+    stops += 0f to AppColors.Black.copy(alpha = 0f)
+    for (index in 1 until TailStopCount) {
+        val t = index / (TailStopCount - 1f)
+        stops += (fade * t) to AppColors.Black.copy(alpha = smoothstep(t))
+    }
+    stops += 1f to AppColors.Black
+    return Brush.horizontalGradient(
+        *stops.toTypedArray(),
+        startX = startX,
+        endX = endX,
+    )
+}
 
 internal fun immersiveRightFeatherBrush(
     edge: Float = ImmersiveLandscapeFeather,
@@ -29,6 +52,52 @@ internal fun immersiveRightFeatherBrush(
         startX = startX,
         endX = endX,
     )
+}
+
+internal fun immersiveBottomFeatherBrush(
+    edge: Float = ImmersiveTabletBottomFeather,
+    startY: Float = 0f,
+    endY: Float = Float.POSITIVE_INFINITY,
+): Brush {
+    val fade = edge.coerceIn(0.001f, 0.999f)
+    val stops = ArrayList<Pair<Float, Color>>(TailStopCount + 1)
+    stops += 0f to AppColors.Black
+    stops += (1f - fade) to AppColors.Black
+    for (index in 1 until TailStopCount) {
+        val t = index / (TailStopCount - 1f)
+        stops += ((1f - fade) + fade * t) to AppColors.Black.copy(alpha = 1f - smoothstep(t))
+    }
+    return Brush.verticalGradient(
+        *stops.toTypedArray(),
+        startY = startY,
+        endY = endY,
+    )
+}
+
+internal fun immersiveHorizontalFeatherBrush(
+    feather: Float,
+    startX: Float = 0f,
+    endX: Float = Float.POSITIVE_INFINITY,
+): Brush {
+    val edge = feather.coerceIn(0f, 0.5f)
+    if (edge <= 0.001f) {
+        return Brush.horizontalGradient(
+            0f to AppColors.Black,
+            1f to AppColors.Black,
+            startX = startX,
+            endX = endX,
+        )
+    }
+    val stops = ArrayList<Pair<Float, Color>>(TailStopCount * 2)
+    for (index in 0 until TailStopCount) {
+        val t = index / (TailStopCount - 1f)
+        stops += (edge * t) to AppColors.Black.copy(alpha = smoothstep(t))
+    }
+    for (index in TailStopCount - 1 downTo 0) {
+        val t = index / (TailStopCount - 1f)
+        stops += ((1f - edge) + edge * (1f - t)) to AppColors.Black.copy(alpha = smoothstep(t))
+    }
+    return Brush.horizontalGradient(*stops.toTypedArray(), startX = startX, endX = endX)
 }
 
 internal fun immersiveFeatherBrush(

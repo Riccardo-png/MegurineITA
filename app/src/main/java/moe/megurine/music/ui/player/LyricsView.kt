@@ -48,7 +48,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.LayerOutsets
 import androidx.compose.ui.graphics.TileMode
@@ -183,7 +182,6 @@ fun LyricsView(
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
     horizontalInset: Dp? = null,
-    bottomReserve: Dp = 0.dp,
     viewportTopInset: Dp = 0.dp,
     viewportBottomInset: Dp = 0.dp,
     viewportCenterOffset: Dp = 0.dp,
@@ -258,8 +256,6 @@ fun LyricsView(
             }
         }
     }
-    
-    
     
     val listState = remember(lines) {
         LazyListState(

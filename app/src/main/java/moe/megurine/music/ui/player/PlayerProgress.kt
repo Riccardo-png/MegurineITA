@@ -6,9 +6,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -113,71 +111,76 @@ internal fun PlayerProgressBar(
                     }
                 }
             }
-            .pointerInput(interactionEnabled, safeDuration, rtl, playbackIteration) {
-                if (!interactionEnabled) return@pointerInput
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    val anchorPositionMs = currentPositionMs().coerceIn(0L, safeDuration)
-                    seekPositionMs = anchorPositionMs
-                    isSeeking = true
-                    down.consume()
-                    var isDragging = false
-                    try {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (change.isConsumed || event.changes.any { it.id != down.id && it.pressed }) {
-                                break
-                            }
-                            val horizontalDistance = change.position.x - down.position.x
-                            if (!isDragging) {
-                                val verticalDistance = abs(change.position.y - down.position.y)
-                                if (verticalDistance > abs(horizontalDistance) &&
-                                    verticalDistance >= viewConfiguration.touchSlop
-                                ) {
-                                    break
+            .then(
+                if (interactionEnabled) {
+                    Modifier.pointerInput(safeDuration, rtl, playbackIteration) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            val anchorPositionMs = currentPositionMs().coerceIn(0L, safeDuration)
+                            seekPositionMs = anchorPositionMs
+                            isSeeking = true
+                            down.consume()
+                            var isDragging = false
+                            try {
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (change.isConsumed || event.changes.any { it.id != down.id && it.pressed }) {
+                                        break
+                                    }
+                                    val horizontalDistance = change.position.x - down.position.x
+                                    if (!isDragging) {
+                                        val verticalDistance = abs(change.position.y - down.position.y)
+                                        if (verticalDistance > abs(horizontalDistance) &&
+                                            verticalDistance >= viewConfiguration.touchSlop
+                                        ) {
+                                            break
+                                        }
+                                        isDragging = progressGestureIsDrag(
+                                            horizontalDistance,
+                                            viewConfiguration.touchSlop,
+                                        )
+                                    }
+                                    val dragTarget = if (isDragging) {
+                                        playerProgressSeekPosition(
+                                            anchorPositionMs,
+                                            horizontalDistance,
+                                            size.width,
+                                            safeDuration,
+                                            rtl,
+                                        )
+                                    } else {
+                                        null
+                                    }
+                                    if (!change.pressed) {
+                                        val elapsed = change.uptimeMillis - down.uptimeMillis
+                                        val target = dragTarget ?: if (elapsed < viewConfiguration.longPressTimeoutMillis) {
+                                            playerProgressSeekPosition(
+                                                if (rtl) safeDuration else 0L,
+                                                down.position.x,
+                                                size.width,
+                                                safeDuration,
+                                                rtl,
+                                            )
+                                        } else {
+                                            null
+                                        }
+                                        change.consume()
+                                        if (target != null) currentOnSeek(target)
+                                        break
+                                    }
+                                    if (dragTarget != null) seekPositionMs = dragTarget
+                                    change.consume()
                                 }
-                                isDragging = progressGestureIsDrag(
-                                    horizontalDistance,
-                                    viewConfiguration.touchSlop,
-                                )
+                            } finally {
+                                isSeeking = false
                             }
-                            val dragTarget = if (isDragging) {
-                                playerProgressSeekPosition(
-                                    anchorPositionMs,
-                                    horizontalDistance,
-                                    size.width,
-                                    safeDuration,
-                                    rtl,
-                                )
-                            } else {
-                                null
-                            }
-                            if (!change.pressed) {
-                                val elapsed = change.uptimeMillis - down.uptimeMillis
-                                val target = dragTarget ?: if (elapsed < viewConfiguration.longPressTimeoutMillis) {
-                                    playerProgressSeekPosition(
-                                        if (rtl) safeDuration else 0L,
-                                        down.position.x,
-                                        size.width,
-                                        safeDuration,
-                                        rtl,
-                                    )
-                                } else {
-                                    null
-                                }
-                                change.consume()
-                                if (target != null) currentOnSeek(target)
-                                break
-                            }
-                            if (dragTarget != null) seekPositionMs = dragTarget
-                            change.consume()
                         }
-                    } finally {
-                        isSeeking = false
                     }
+                } else {
+                    Modifier
                 }
-            },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         GlowProgress(

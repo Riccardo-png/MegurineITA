@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
@@ -83,7 +82,7 @@ internal fun PortraitPlayerLayout(
                     modifier = Modifier.padding(horizontal = PageSideInset),
                     sheet = state.sheet,
                     direction = trackChangeDirection,
-                    onLongPress = rememberTrackCopyAction(track, model.radioMode),
+                    onLongPress = rememberTrackCopyAction(track, model.radioMode && model.chromeVisible),
                 )
             }
 
@@ -165,7 +164,6 @@ internal fun PortraitPlayerLayout(
                                 (lockedHeight - stageExtend).coerceAtLeast(0.dp),
                             ) * stageFraction
                         },
-                        lyricBottomReserve = stageExtend,
                         coverFlipEnabled = model.coverFlipEnabled,
                         coverFlipDirection = model.coverFlipDirection,
                     ),

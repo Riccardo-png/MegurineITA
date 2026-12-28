@@ -26,8 +26,8 @@ internal class PcmFormatAdapter : BaseAudioProcessor() {
         val frameBytes = sampleBytes * channelCount
         val frames = inputBuffer.remaining() / frameBytes
         val output = replaceOutputBuffer(frames * Float.SIZE_BYTES * channelCount)
-        for (frame in 0 until frames) {
-            for (channel in 0 until channelCount) {
+        repeat(frames) {
+            repeat(channelCount) {
                 output.putFloat(readSample(inputBuffer, encoding).toFloat())
             }
         }

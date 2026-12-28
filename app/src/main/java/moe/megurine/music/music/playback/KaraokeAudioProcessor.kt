@@ -56,7 +56,7 @@ internal class KaraokeAudioProcessor(
         val floatingPoint = inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
         val frameBytes = inputAudioFormat.bytesPerFrame.coerceAtLeast(1)
         val frames = inputBuffer.remaining() / frameBytes
-        for (frame in 0 until frames) {
+        repeat(frames) {
             val left = if (floatingPoint) inputBuffer.getFloat().toDouble() else inputBuffer.getShort() / 32768.0
             val right = if (floatingPoint) inputBuffer.getFloat().toDouble() else inputBuffer.getShort() / 32768.0
             smoothStrength += (target - smoothStrength) * smoothCoefficient

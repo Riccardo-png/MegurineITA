@@ -36,6 +36,8 @@ import java.util.WeakHashMap
 import kotlin.math.floor
 import kotlin.math.round
 import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val PlayerBackgroundFallback = AppColors.PlayerNeutralFallback
 private const val PlayerBlurSizePx = 128
@@ -91,16 +93,19 @@ private fun CoverBlurLayer(
     palette: AlbumPalette?,
 ) {
     val soft = advancedMaterial && coverBitmap != null
-    val blurred = remember(coverBitmap, soft) {
-        if (!soft) {
+    var blurred by remember(coverBitmap) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(coverBitmap, soft) {
+        blurred = if (!soft) {
             null
         } else {
-            val source = coverBitmap.asAndroidBitmap()
-            val bitmap = synchronized(playerBlurCache) { playerBlurCache[source] }
-                ?: createBlurredCover(source).also { blurred ->
-                    synchronized(playerBlurCache) { playerBlurCache[source] = blurred }
-                }
-            bitmap.asImageBitmap()
+            val source = requireNotNull(coverBitmap).asAndroidBitmap()
+            withContext(Dispatchers.Default) {
+                val bitmap = synchronized(playerBlurCache) { playerBlurCache[source] }
+                    ?: createBlurredCover(source).also { result ->
+                        synchronized(playerBlurCache) { playerBlurCache[source] = result }
+                    }
+                bitmap.asImageBitmap()
+            }
         }
     }
     val fade = tween<Color>(durationMillis = 300, easing = FastOutSlowInEasing)
@@ -132,8 +137,9 @@ private fun CoverBlurLayer(
                 )
             },
     ) {
-        if (blurred != null) {
-            BlurredCoverBackdrop(blurred)
+        val backdrop = blurred
+        if (backdrop != null) {
+            BlurredCoverBackdrop(backdrop)
         }
     }
 }

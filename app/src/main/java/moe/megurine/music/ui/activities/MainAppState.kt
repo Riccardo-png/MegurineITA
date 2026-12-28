@@ -34,7 +34,6 @@ internal class MainAppState(
     val navBackStack = navBackStackOf(RootRoute)
     private var routeSeq = 0L
     var suppressDimNavId by mutableStateOf(-1L)
-    var rematchRequest by mutableStateOf<SourceRematchRequest?>(null)
     var pendingDirectDelete by mutableStateOf<List<Song>>(emptyList())
     var pendingMediaDelete by mutableStateOf<List<Song>>(emptyList())
     var downloadDeleteConfirm by mutableStateOf<List<Song>?>(null)
@@ -141,14 +140,9 @@ internal class MainAppState(
         index: Int,
         hapticFeedback: Boolean = true,
         preferFirstSource: Boolean = false,
-        onUnavailableSource: ((Song) -> Unit)? = null,
     ) {
         if (songs.isEmpty()) return
         val target = songs.getOrNull(index) ?: return
-        if (onUnavailableSource != null && actions.stream.needsSourceRematch(target)) {
-            rematchRequest = SourceRematchRequest(songs, index, target, onUnavailableSource)
-            return
-        }
         if (preferFirstSource) {
             if (target.isAutoSource) {
                 actions.stream.preferFirstAutoSource(
@@ -170,7 +164,6 @@ internal class MainAppState(
     fun shuffleList(
         songs: List<Song>,
         preferFirstSource: Boolean = false,
-        onUnavailableSource: ((Song) -> Unit)? = null,
     ) {
         if (songs.isEmpty()) return
         actions.playback.setPlayMode(PlayMode.SHUFFLE)
@@ -178,7 +171,6 @@ internal class MainAppState(
             songs = songs,
             index = songs.indices.random(),
             preferFirstSource = preferFirstSource,
-            onUnavailableSource = onUnavailableSource,
         )
     }
 

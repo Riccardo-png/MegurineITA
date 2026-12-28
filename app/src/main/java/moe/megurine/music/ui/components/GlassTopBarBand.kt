@@ -3,11 +3,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
-import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -30,18 +26,17 @@ import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurDefaults
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
+import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import moe.megurine.music.ui.utils.stableWindowInsets
 import moe.megurine.music.ui.theme.AppColors
 
 object GlassTopBarBandDefaults {
-    const val BlurRadius: Float = 32f
+    const val BlurRadius: Float = 20f
 
-    const val Curve: Float = 0.5f
+    val Overhang = GlassTopAppBarDefaults.ProgressiveBlurOverhang
 
     val RampDistance = 48.dp
-
-    val Overhang = 16.dp
 
     const val Headroom: Float = 1f
 
@@ -99,9 +94,7 @@ fun GlassTopBarBand(
             listOf(BlendColorEntry(surface.copy(alpha = 0.3f)))
         }
         val colors = BlurDefaults.blurColors(blendColors = blendColors)
-        val gradient = remember {
-            ProgressiveBlur.Top.copy(curve = GlassTopBarBandDefaults.Curve)
-        }
+        val gradient = ProgressiveBlur.Top
         val active by remember(strength) { derivedStateOf { strength() > 0.01f } }
         Box(
             modifier = modifier

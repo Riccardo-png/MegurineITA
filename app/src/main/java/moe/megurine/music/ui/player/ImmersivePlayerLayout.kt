@@ -42,7 +42,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
@@ -71,6 +70,7 @@ import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 
 internal val ImmersiveCoverTitleGap = 4.dp
 internal val ImmersiveCoverAnchorLift = 42.dp
+internal val ImmersiveTitleProgressGap = 14.dp
 internal const val ImmersivePagerSnapThreshold = 0.15f
 
 @Composable
@@ -109,15 +109,13 @@ internal fun ImmersivePlayerLayout(
         val screenWidthPx = constraints.maxWidth.toFloat()
         val screenHeightPx = constraints.maxHeight.toFloat()
 
-        val screenHeight = maxHeight
-        val coverSide = minOf(maxWidth, screenHeight)
-        val coverSidePx = with(density) { coverSide.toPx() }
+        val compact = env.compact
 
         val itemInset = PageSideInset + PlayerSpacing.ProgressSideInset
-        val thumbSize = 48.dp
-        val thumbTop = statusTop + 28.dp
+        val thumbSize = if (compact) 40.dp else 48.dp
+        val thumbTop = statusTop + if (compact) 12.dp else 28.dp
         val thumbCorner = CoverRoundedCorner
-        val titleGap = 14.dp
+        val titleGap = if (compact) 10.dp else 14.dp
         val itemInsetPx = with(density) { itemInset.toPx() }
         val thumbSizePx = with(density) { thumbSize.toPx() }
         val thumbTopPx = with(density) { thumbTop.toPx() }
@@ -167,6 +165,11 @@ internal fun ImmersivePlayerLayout(
 
         val titleGapPx = with(density) { ImmersiveCoverTitleGap.toPx() }
         val anchorLiftPx = with(density) { ImmersiveCoverAnchorLift.toPx() }
+        val coverAnchorGapPx = if (compact) {
+            with(density) { (ImmersiveTitleProgressGap + PlayerSpacing.ProgressToTime).toPx() }
+        } else {
+            titleGapPx + anchorLiftPx
+        }
         val titleTopPx = if (transportHeightPx > 0f) {
             screenHeightPx -
                 with(density) { (navBarPadding + 8.dp).toPx() } -
@@ -174,14 +177,20 @@ internal fun ImmersivePlayerLayout(
         } else {
             0f
         }
+        val availableCoverPx = if (titleTopPx > 0f) {
+            (titleTopPx - coverAnchorGapPx).coerceAtLeast(0f)
+        } else {
+            screenHeightPx
+        }
+        val coverSidePx = minOf(screenWidthPx, screenHeightPx, availableCoverPx)
+        val coverSide = with(density) { coverSidePx.toDp() }
         val coverTopPx = if (titleTopPx > 0f) {
-            (titleTopPx - titleGapPx - coverSidePx - anchorLiftPx).coerceAtLeast(0f)
+            (titleTopPx - coverAnchorGapPx - coverSidePx).coerceAtLeast(0f)
         } else {
             0f
         }
         val coverLeftPx = (screenWidthPx - coverSidePx) / 2f
         val headerReserve = thumbTop + thumbSize + 8.dp
-        val lyricsBottomReserve = navBarPadding + 8.dp + 44.dp * scale + 8.dp
 
         fun coverRect(driftY: Float): Rect {
             val top = coverTopPx + driftY
@@ -267,6 +276,12 @@ internal fun ImmersivePlayerLayout(
                             brush = immersiveFeatherBrush(feather),
                             blendMode = BlendMode.DstIn,
                         )
+                        if (compact) {
+                            drawRect(
+                                brush = immersiveHorizontalFeatherBrush(feather),
+                                blendMode = BlendMode.DstIn,
+                            )
+                        }
                     }
                 },
         ) {
@@ -306,7 +321,11 @@ internal fun ImmersivePlayerLayout(
                 val coverPageInteraction = remember { MutableInteractionSource() }
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .offset(
+                            x = with(density) { coverLeftPx.toDp() },
+                            y = with(density) { coverTopPx.toDp() },
+                        )
+                        .requiredSize(coverSide)
                         .then(
                             if (state.coverActionsVisible) {
                                 Modifier.clickable(
@@ -335,19 +354,7 @@ internal fun ImmersivePlayerLayout(
                             visible = state.coverActionsVisible,
                             showScrim = false,
                             showButtons = true,
-                            modifier = Modifier
-                                .wrapContentSize(Alignment.TopStart, unbounded = true)
-                                .requiredSize(coverSide)
-                                .graphicsLayer {
-                                    val p = lyricProgress.coerceIn(0f, 1f)
-                                    val rect = artworkRectAt(p)
-                                    val s = (rect.width / coverSidePx).coerceAtLeast(0.001f)
-                                    transformOrigin = TransformOrigin(0f, 0f)
-                                    scaleX = s
-                                    scaleY = s
-                                    translationX = rect.left
-                                    translationY = rect.top
-                                },
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
@@ -363,7 +370,6 @@ internal fun ImmersivePlayerLayout(
                             showTranslation = settings.showLyricsTranslation,
                             centered = settings.lyricCentered,
                             lyricInset = PageSideInset + PlayerSpacing.ProgressSideInset,
-                            bottomReserve = lyricsBottomReserve,
                         ),
                         onDismiss = null,
                         modifier = Modifier
@@ -382,6 +388,7 @@ internal fun ImmersivePlayerLayout(
             titleGap = titleGap,
             alpha = titleAlpha,
             progress = { lyricProgress },
+            compact = compact,
         )
 
         Column(
@@ -425,9 +432,9 @@ internal fun ImmersivePlayerLayout(
                             centered = settings.titleCentered,
                             sheet = null,
                             direction = trackChangeDirection,
-                            onLongPress = rememberTrackCopyAction(track, radioMode),
+                            onLongPress = rememberTrackCopyAction(track, radioMode && model.chromeVisible),
                         )
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(ImmersiveTitleProgressGap))
                     }
                 },
             )
@@ -506,9 +513,12 @@ internal fun ImmersiveLyricsHeader(
     titleGap: Dp,
     alpha: Float,
     progress: () -> Float,
+    compact: Boolean = false,
 ) {
     val density = LocalDensity.current
-    val titleFontSize = with(density) { (18.sp.toPx() + 4f).toSp() }
+    val titleFontSize = with(density) {
+        ((if (compact) 15.sp else 18.sp).toPx() + 4f).toSp()
+    }
     val titleOffsetPx = with(density) { (thumbSize + titleGap).toPx() }
     Row(
         modifier = Modifier
@@ -551,5 +561,3 @@ internal fun ImmersiveLyricsHeader(
         }
     }
 }
-
-

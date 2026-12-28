@@ -82,7 +82,7 @@ object AppCache {
 
     fun matchedDataBytes(): Long = StreamApi.lyricOverrideBytes() + CoverOverrideStore.storedBytes()
 
-    fun clearMatchedData(context: Context) {
+    fun clearMatchedData() {
         CoverOverrideStore.clear()
         StreamApi.clearLyricOverrides()
         ListenMoeController.clearMatchCache()

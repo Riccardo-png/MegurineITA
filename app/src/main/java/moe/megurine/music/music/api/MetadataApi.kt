@@ -607,7 +607,7 @@ internal object MetadataApi {
                 MusicFreePlatforms.QQ -> qqArtistSongs(mid, pageIndex, size)
                 MusicFreePlatforms.KUGOU -> kugouArtistSongs(id, pageIndex, size, name)
                 MusicFreePlatforms.KUWO -> kuwoArtistSongs(id, pageIndex, size)
-                MusicFreePlatforms.MIGU -> miguArtistSongs(id, pageIndex, size)
+                MusicFreePlatforms.MIGU -> miguArtistSongs(id, pageIndex)
                 else -> noArtistSongs()
             }.takeIf { it.first.isNotEmpty() }
         }
@@ -738,7 +738,7 @@ internal object MetadataApi {
         return filled to hasMorePage(filled.size, offset, limit, data.optInt("total", 0))
     }
 
-    private fun miguArtistSongs(id: String, page: Int, limit: Int): Pair<List<ArtistSong>, Boolean> {
+    private fun miguArtistSongs(id: String, page: Int): Pair<List<ArtistSong>, Boolean> {
         val root = json("https://app.c.nf.migu.cn/bmw/singer/song/v1.0?pageNo=$page&singerId=$id&type=1")
             ?: return noArtistSongs()
         val blocks = root.optJSONObject("data")?.optJSONArray("contents") ?: return noArtistSongs()

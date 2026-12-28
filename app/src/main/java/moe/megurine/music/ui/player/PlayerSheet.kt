@@ -1,7 +1,9 @@
 package moe.megurine.music.ui.player
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Stable
@@ -30,6 +32,7 @@ internal object PlayerSheetSpec {
     const val Settled = 0.9995f
     const val VelocityThresholdDp = 125f
     const val PositionThresholdDp = 56f
+    const val BarProgressRevealMs = 160
 }
 
 internal fun easeOutCubic(t: Float): Float {
@@ -65,6 +68,8 @@ internal val LocalSharedArtwork = compositionLocalOf { false }
 internal class PlayerSheetState(private val scope: CoroutineScope) {
     private val animation = Animatable(0f)
     private var animationJob: Job? = null
+    private val barProgressReveal = Animatable(1f)
+    private var barProgressRevealJob: Job? = null
 
     var renderedProgress by mutableFloatStateOf(0f)
         private set
@@ -95,6 +100,8 @@ internal class PlayerSheetState(private val scope: CoroutineScope) {
 
     val progress: Float get() = renderedProgress
 
+    val barProgressVisibility: Float get() = barProgressReveal.value
+
     val isMounted: Boolean
         get() = isDragging || targetOpen || renderedProgress > 0.0005f
 
@@ -112,12 +119,14 @@ internal class PlayerSheetState(private val scope: CoroutineScope) {
     fun open() {
         if (targetOpen) return
         targetOpen = true
+        syncBarProgressVisibility()
         animateTo(1f, 0f)
     }
 
     fun close() {
         if (!targetOpen && renderedProgress <= 0f) return
         targetOpen = false
+        syncBarProgressVisibility()
         animateTo(0f, 0f)
     }
 
@@ -129,6 +138,7 @@ internal class PlayerSheetState(private val scope: CoroutineScope) {
         dragTravel = travelPx()
         isDragging = true
         animationJob?.cancel()
+        syncBarProgressVisibility()
     }
 
     fun dragBy(delta: Float) {
@@ -150,12 +160,14 @@ internal class PlayerSheetState(private val scope: CoroutineScope) {
             else -> delta > 0f
         }
         targetOpen = open
+        syncBarProgressVisibility()
         animateTo(if (open) 1f else 0f, (-velocityY / dragTravel).coerceIn(-4f, 4f))
     }
 
     fun dragCancel() {
         if (!isDragging) return
         isDragging = false
+        syncBarProgressVisibility()
         animateTo(if (targetOpen) 1f else 0f, 0f)
     }
 
@@ -193,6 +205,22 @@ internal class PlayerSheetState(private val scope: CoroutineScope) {
             ) {
                 if (!isDragging) renderedProgress = value
             }
+            syncBarProgressVisibility()
+        }
+    }
+
+    private fun syncBarProgressVisibility() {
+        val target = if (isMounted) 0f else 1f
+        if (barProgressReveal.targetValue == target) return
+        barProgressRevealJob?.cancel()
+        barProgressRevealJob = scope.launch {
+            barProgressReveal.animateTo(
+                targetValue = target,
+                animationSpec = tween(
+                    durationMillis = PlayerSheetSpec.BarProgressRevealMs,
+                    easing = FastOutSlowInEasing,
+                ),
+            )
         }
     }
 }
@@ -207,6 +235,7 @@ internal fun Modifier.playerSheetDrag(
         tracker.resetTracking()
         tracker.addPosition(down.uptimeMillis, down.position)
         var accumulated = 0f
+        var horizontal = 0f
         var active = false
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Main)
@@ -217,6 +246,8 @@ internal fun Modifier.playerSheetDrag(
             if (!active) {
                 if (change.isConsumed) break
                 accumulated += dy
+                horizontal += change.position.x - change.previousPosition.x
+                if (abs(horizontal) > slop && abs(horizontal) > abs(accumulated)) break
                 if (abs(accumulated) > slop) {
                     active = true
                     sheet.dragStart()

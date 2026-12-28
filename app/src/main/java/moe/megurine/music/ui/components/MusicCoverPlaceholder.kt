@@ -12,12 +12,8 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import moe.megurine.music.ui.utils.isAppDarkTheme
@@ -53,19 +49,8 @@ fun MusicCoverPlaceholder(
     val lavenderGlow = if (dark) AppColors.PlaceholderLavenderGlowDark else AppColors.PlaceholderLavenderGlowLight
     val blueGlow = if (dark) AppColors.PlaceholderBlueGlowDark else AppColors.PlaceholderBlueGlowLight
     val iconAlpha = if (dark) 0.72f else 0.64f
-    val iconColors = if (dark) {
-        listOf(
-            AppColors.PlaceholderIconPeachDark.copy(alpha = iconAlpha),
-            AppColors.PlaceholderIconPinkDark.copy(alpha = iconAlpha),
-            AppColors.PlaceholderIconBlueDark.copy(alpha = iconAlpha),
-        )
-    } else {
-        listOf(
-            AppColors.PlaceholderIconPeachLight.copy(alpha = iconAlpha),
-            AppColors.PlaceholderIconPinkLight.copy(alpha = iconAlpha),
-            AppColors.PlaceholderIconBlueLight.copy(alpha = iconAlpha),
-        )
-    }
+    val iconTint = (if (dark) AppColors.PlaceholderIconPinkDark else AppColors.PlaceholderIconPinkLight)
+        .copy(alpha = iconAlpha)
 
     Box(
         modifier = modifier
@@ -131,21 +116,8 @@ fun MusicCoverPlaceholder(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = AppColors.Black,
-            modifier = Modifier
-                .fillMaxSize(iconFraction)
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithCache {
-                    val brush = Brush.linearGradient(
-                        colors = iconColors,
-                        start = Offset(size.width, 0f),
-                        end = Offset(0f, size.height),
-                    )
-                    onDrawWithContent {
-                        drawContent()
-                        drawRect(brush = brush, blendMode = BlendMode.SrcIn)
-                    }
-                },
+            tint = iconTint,
+            modifier = Modifier.fillMaxSize(iconFraction),
         )
     }
 }

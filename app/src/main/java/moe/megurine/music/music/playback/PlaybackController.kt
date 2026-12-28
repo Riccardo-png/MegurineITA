@@ -76,6 +76,7 @@ object PlaybackController {
     private var ticker: Job? = null
 
     private var queue: List<Song> = emptyList()
+    private var radioQueueSnapshot: List<Song> = emptyList()
     private var queuePreferredPlugin = ""
     private var previewSongId = ""
     private var previewAttempts = 0
@@ -566,6 +567,17 @@ object PlaybackController {
 
     fun ensureIslandShare(song: Song) = warmShare(song)
 
+    fun playRadioMatch(song: Song, startPositionMs: Long = 0L) {
+        if (!radioActive) {
+            playSongs(listOf(song), 0, startPositionMs)
+            return
+        }
+        val base = radioQueueSnapshot.ifEmpty { MusicLibrary.loadSession()?.songs.orEmpty() }
+        val songs = base + song
+        radioQueueSnapshot = emptyList()
+        playSongs(songs, songs.lastIndex, startPositionMs)
+    }
+
     fun playSongs(songs: List<Song>, startIndex: Int = 0, startPositionMs: Long = 0L) {
         if (songs.isEmpty()) return
         val requested = songs[startIndex.coerceIn(0, songs.lastIndex)]
@@ -602,6 +614,9 @@ object PlaybackController {
         if (radioActive) (ListenMoeController.positionMs() + radioOffsetMs).coerceAtLeast(0L) else 0L
 
     fun startRadio(station: ListenMoeStation, autoPlay: Boolean = true) {
+        if (!radioActive) {
+            radioQueueSnapshot = queue.ifEmpty { MusicLibrary.loadSession()?.songs.orEmpty() }
+        }
         radioActive = true
         radioOffsetMs = 0L
         radioWasPlaying = false
@@ -692,11 +707,32 @@ object PlaybackController {
 
     private suspend fun prepareAndPlay(songs: List<Song>, index: Int, startPositionMs: Long = 0L) {
         val br = currentBr
+        var list = songs
+        val requested = list.getOrNull(index)
+        if (requested != null && StreamApi.needsSourceRematch(requested)) {
+            val matched = withContext(Dispatchers.IO) {
+                runCatching { StreamApi.rematchSong(requested) }.getOrNull()
+            }
+            if (matched == null) {
+                Toast.makeText(MegurineApp.instance, "Nessuna sorgente utilizzabile trovata", Toast.LENGTH_SHORT).show()
+                _state.update { it.copy(isLoading = false) }
+                return
+            }
+            list = list.toMutableList().also { it[index] = matched }
+            queue = list
+            _state.update {
+                it.copy(
+                    queue = list,
+                    song = matched,
+                    durationMs = matched.durationMs.takeIf { d -> d > 0L } ?: it.durationMs,
+                )
+            }
+        }
         val p = player ?: return
-        queue = songs
+        queue = list
         errorRetryCount = 0
-        val items = songs.map { it.toMediaItem(br) }
-        val duration = songs[index].durationMs
+        val items = list.map { it.toMediaItem(br) }
+        val duration = list[index].durationMs
         val start = when {
             startPositionMs <= 0L -> 0L
             duration > 5_000L -> startPositionMs.coerceIn(0L, duration - 3_000L)
@@ -1163,6 +1199,7 @@ object PlaybackController {
                 title = song.name,
                 artist = song.artistText,
                 preferredPlugin = if (song.isMusicFree) queuePreferredPlugin else "",
+                durationMs = song.durationMs,
             )
         }
         val artwork: Uri? = when {

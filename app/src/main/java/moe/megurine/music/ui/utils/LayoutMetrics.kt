@@ -1,7 +1,4 @@
 package moe.megurine.music.ui.utils
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -19,11 +16,8 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -89,37 +83,6 @@ fun rememberWindowSizeDp(): WindowSizeDp {
 
 fun isCompactWindow(size: WindowSizeDp): Boolean =
     size.width > size.height || size.height < 600.dp
-
-@Composable
-fun rememberIsSmallWindow(): Boolean {
-    val context = LocalContext.current
-    val configuration = LocalConfiguration.current
-    val info = LocalWindowInfo.current
-    return remember(context, info.containerSize, configuration.screenWidthDp, configuration.screenHeightDp) {
-        val activity = context.findActivity() ?: return@remember false
-        if (activity.isInMultiWindowMode || activity.isInPictureInPictureMode) return@remember true
-        val current = activity.windowManager.currentWindowMetrics.bounds
-        val maximum = activity.windowManager.maximumWindowMetrics.bounds
-        current.width() < maximum.width() || current.height() < maximum.height()
-    }
-}
-
-private fun Context.findActivity(): Activity? {
-    var target: Context? = this
-    while (target != null) {
-        if (target is Activity) return target
-        target = (target as? ContextWrapper)?.baseContext
-    }
-    return null
-}
-
-@Composable
-fun rememberImmersiveCoverAllowed(): Boolean {
-    val size = rememberWindowSizeDp()
-    if (size.width > size.height || minOf(size.width, size.height) >= 600.dp) return false
-    if (isCompactWindow(size)) return false
-    return !rememberIsSmallWindow()
-}
 
 @ReadOnlyComposable
 fun isLargeScreen(size: WindowSizeDp): Boolean {
