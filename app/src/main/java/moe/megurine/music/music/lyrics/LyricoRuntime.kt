@@ -155,7 +155,7 @@ object LyricoRuntime {
                 .put("metadata", false)
                 .put("config", JSONObject(plugin.config))
             val raw = call(plugin.id, "searchSongs", request) ?: return emptyList()
-            val array = searchArray(raw) ?: return emptyList()
+            val array = parseArray(raw, listOf("items", "results", "songs", "data")) ?: return emptyList()
             val result = ArrayList<LyricoCandidate>(array.length())
             for (index in 0 until array.length()) {
                 val item = array.optJSONObject(index) ?: continue
@@ -181,16 +181,26 @@ object LyricoRuntime {
         mutex.lock()
         try {
             if (!ensureLoaded(plugin)) return null
-            val song = runCatching { JSONObject(candidate.payload) }.getOrNull() ?: JSONObject()
-            if (song.optString("pluginId").isBlank()) song.put("pluginId", plugin.id)
             val request = JSONObject()
-                .put("song", song)
+                .put("song", JSONObject(candidate.payload))
                 .put("page", 1)
                 .put("pageSize", 5)
                 .put("separator", "/")
                 .put("config", JSONObject(plugin.config))
             val raw = call(plugin.id, "getLyrics", request) ?: return null
-            return parseLyricsResponse(raw, candidate)
+            val array = parseArray(raw, listOf("items", "results", "candidates")) ?: return null
+            var best: LyricResult? = null
+            var bestScore = Int.MIN_VALUE
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val result = runCatching { LyricoLyrics.toResult(item) }.getOrNull() ?: continue
+                val score = candidateScore(item, candidate)
+                if (best == null || score > bestScore) {
+                    best = result
+                    bestScore = score
+                }
+            }
+            return best
         } finally {
             mutex.unlock()
         }
@@ -205,10 +215,10 @@ object LyricoRuntime {
         pageReady = CompletableDeferred()
         if (view != null) {
             mainHandler.post {
-                runCatching {
+                val _ = runCatching {
                     view.stopLoading()
                     view.destroy()
-                }.let {}
+                }
             }
         }
     }
@@ -232,7 +242,7 @@ object LyricoRuntime {
                     override fun onPageFinished(target: WebView?, loadedUrl: String?) {
                         val finish = {
                             if (target == webView) {
-                                runCatching { if (pageReady.isActive) pageReady.complete(Unit) }.let {}
+                                val _ = runCatching { if (pageReady.isActive) pageReady.complete(Unit) }
                             }
                         }
                         if (shim.isNotBlank()) {
@@ -322,6 +332,7 @@ object LyricoRuntime {
         } finally {
             pending.remove(callId)
         }
+        if (result == null) Log.e(LOG_TAG + "Eval", "failed " + callId)
         return result
     }
 
@@ -341,8 +352,7 @@ object LyricoRuntime {
             append("getLyrics:typeof getLyrics==='function'?getLyrics:null,")
             append("searchCovers:typeof searchCovers==='function'?searchCovers:null};})(__p);")
             append("window.__lyrico=window.__lyrico||{};")
-            append("window.__lyrico[").append(jsString(plugin.id)).append("]={platform:__p,api:__api};")
-            append("window.__lyricoUse&&window.__lyricoUse(").append(jsString(plugin.id)).append(");")
+            append("window.__lyrico[").append(jsString(plugin.id)).append("]=__api;")
             append("return !!(__api&&(__api.searchSongs||__api.getLyrics||__api.searchCovers));})()")
         }
         val ok = eval(script, LOAD_TIMEOUT_MS) == "true"
@@ -360,33 +370,28 @@ object LyricoRuntime {
         }
         val script = buildString {
             append("(function(){var __id=").append(jsString(plugin.id)).append(";")
-            append("var __p=window.__lyricoPlatform(__id,")
+            append("window.__lyricoPlatform(__id,")
             append(JSONObject(plugin.config).toString()).append(',')
             append(plugin.strings.runtimeJson().toString()).append(");")
-            append("window.__lyrico=window.__lyrico||{};")
-            append("window.__lyrico[__id]={platform:__p,api:null};")
-            append("window.__lyricoUse&&window.__lyricoUse(__id);")
             append("return import(").append(jsString(url)).append(").then(function(m){")
             append("var __api={searchSongs:typeof m.searchSongs==='function'?m.searchSongs:null,")
             append("getLyrics:typeof m.getLyrics==='function'?m.getLyrics:null,")
             append("searchCovers:typeof m.searchCovers==='function'?m.searchCovers:null};")
             append("if(!__api.searchSongs&&!__api.getLyrics&&!__api.searchCovers)")
                 .append("throw new Error('plugin exports no callbacks');")
-            append("window.__lyrico[__id].api=__api;return true;});})()")
+            append("window.__lyrico=window.__lyrico||{};")
+            append("window.__lyrico[__id]=__api;return true;});})()")
         }
         val ok = eval(script, LOAD_TIMEOUT_MS) == "true"
-        if (ok) loadedKeys += key
+        if (ok) loadedKeys += key else Log.e(LOG_TAG + "Load", "failed " + plugin.id)
         return ok
     }
 
     private suspend fun call(pluginId: String, method: String, request: JSONObject): String? {
         val script = buildString {
-            append("(function(){var __e=(window.__lyrico||{})[").append(jsString(pluginId)).append("];")
-            append("var __api=__e&&__e.platform?__e.api:(__e||(window.__lyricoUse?window.__lyricoUse(")
-                .append(jsString(pluginId)).append("):null));")
-            append("if(__e&&__e.platform){window.Platform=__e.platform;window.app=__e.platform.app;window.runtime=__e.platform.runtime;}")
-            append("if(!__api||typeof __api[").append(jsString(method)).append("]!=='function')return null;")
-            append("return __api[").append(jsString(method)).append("](").append(request.toString()).append(");})()")
+            append("(function(){var p=(window.__lyrico||{})[").append(jsString(pluginId)).append("];")
+            append("if(!p||typeof p[").append(jsString(method)).append("]!=='function')return null;")
+            append("return p[").append(jsString(method)).append("](").append(request.toString()).append(");})()")
         }
         val result = eval(script)
         if (result == null) Log.e(LOG_TAG + "Call", "failed " + pluginId + "/" + method)
@@ -395,6 +400,10 @@ object LyricoRuntime {
 
     private fun buildBundle(plugin: LyricoPlugin): String {
         val code = StringBuilder()
+        if (plugin.scriptType.equals("module", ignoreCase = true)) {
+            appendModule(plugin, File(plugin.dir, plugin.entry), HashSet(), code, 0)
+            return stripModuleSyntax(code.toString())
+        }
         plugin.includeDirs.forEach { include ->
             val dir = File(plugin.dir, include)
             if (!dir.isDirectory) return@forEach
@@ -407,34 +416,62 @@ object LyricoRuntime {
         return code.toString()
     }
 
-    private fun searchArray(raw: String): JSONArray? {
-        val value = runCatching { JSONTokener(raw).nextValue() }.getOrNull() ?: return null
-        return when (value) {
-            is JSONArray -> value
-            is JSONObject -> firstArray(value, listOf("items", "results", "songs", "data"))
-            else -> null
-        }
-    }
-
-    private fun parseLyricsResponse(raw: String, candidate: LyricoCandidate): LyricResult? {
-        val value = runCatching { JSONTokener(raw).nextValue() }.getOrNull() ?: return null
-        val list = when (value) {
-            is JSONArray -> value
-            is JSONObject -> firstArray(value, listOf("items", "results", "candidates")) ?: return null
-            else -> return null
-        }
-        var best: LyricResult? = null
-        var bestScore = Int.MIN_VALUE
-        for (index in 0 until list.length()) {
-            val item = list.optJSONObject(index) ?: continue
-            val result = runCatching { LyricoLyrics.toResult(item) }.getOrNull() ?: continue
-            val score = candidateScore(item, candidate)
-            if (best == null || score > bestScore) {
-                best = result
-                bestScore = score
+    private fun appendModule(
+        plugin: LyricoPlugin,
+        file: File,
+        visited: MutableSet<String>,
+        out: StringBuilder,
+        depth: Int,
+    ) {
+        if (depth > 8) return
+        val path = runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)
+        if (!visited.add(path)) return
+        val source = runCatching { file.readText() }.getOrNull() ?: return
+        IMPORT_FROM.findAll(source).forEach { match ->
+            val specifier = match.groupValues[1]
+            if (specifier.startsWith("./") || specifier.startsWith("../")) {
+                val target = File(file.parentFile, specifier)
+                val resolved = runCatching { target.canonicalPath }.getOrNull() ?: return@forEach
+                val root = runCatching { plugin.dir.canonicalPath }.getOrNull().orEmpty()
+                if (resolved.startsWith(root)) appendModule(plugin, target, visited, out, depth + 1)
             }
         }
-        return best
+        out.append(source).append('\n')
+    }
+
+    private fun stripModuleSyntax(source: String): String {
+        val builder = StringBuilder(source.length)
+        var skipping = false
+        source.lineSequence().forEach { line ->
+            val trimmed = line.trimStart()
+            if (skipping) {
+                if (trimmed.contains("from ")) skipping = false
+                return@forEach
+            }
+            if (IMPORT_LINE.containsMatchIn(trimmed)) {
+                if (!trimmed.contains("from ")) skipping = true
+                return@forEach
+            }
+            builder.append(line).append('\n')
+        }
+        return builder.toString()
+            .replace(EXPORT_DEFAULT, "var __lyricoDefault = ")
+            .replace(EXPORT_BLOCK, "")
+            .replace(EXPORT_DECL) { it.groupValues[1] }
+    }
+
+    private fun parseArray(raw: String, keys: List<String>): JSONArray? {
+        val value = runCatching { JSONTokener(raw).nextValue() }.getOrNull()
+            ?: return runCatching { JSONArray(raw) }.getOrNull()
+        return when (value) {
+            is JSONArray -> value
+            is String -> runCatching { JSONArray(value) }.getOrNull()
+            is JSONObject -> {
+                for (key in keys) value.optJSONArray(key)?.let { return it }
+                null
+            }
+            else -> null
+        }
     }
 
     private fun candidateScore(payload: JSONObject, candidate: LyricoCandidate): Int {
@@ -545,34 +582,16 @@ object LyricoRuntime {
         return null
     }
 
-    private fun firstArray(obj: JSONObject, keys: List<String>): JSONArray? {
-        for (key in keys) obj.optJSONArray(key)?.let { return it }
-        return null
+    private fun appPackageInfo(): android.content.pm.PackageInfo {
+        val context = MegurineApp.instance
+        return context.packageManager.getPackageInfo(context.packageName, 0)
     }
-
-    private fun appVersionName(): String = runCatching {
-        val context = MegurineApp.instance
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-    }.getOrDefault("")
-
-    private fun appVersionCode(): Long = runCatching {
-        val context = MegurineApp.instance
-        val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            info.longVersionCode
-        } else {
-            @Suppress("DEPRECATION")
-            info.versionCode.toLong()
-        }
-    }.getOrDefault(0L)
-
-    private fun hostUserAgent(): String = UA
 
     class HostBridge {
         @JavascriptInterface
         fun resolve(callId: String, json: String?) {
             pending.remove(callId)?.let { deferred ->
-                runCatching { if (deferred.isActive) deferred.complete(json) }.let {}
+                val _ = runCatching { if (deferred.isActive) deferred.complete(json) }
             }
         }
 
@@ -587,13 +606,21 @@ object LyricoRuntime {
         }
 
         @JavascriptInterface
-        fun appVersion(): String = appVersionName()
+        fun appVersion(): String = runCatching { appPackageInfo().versionName.orEmpty() }.getOrDefault("")
 
         @JavascriptInterface
-        fun appVersionCode(): Long = appVersionCode()
+        fun appVersionCode(): Long = runCatching {
+            val info = appPackageInfo()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode.toLong()
+            }
+        }.getOrDefault(0L)
 
         @JavascriptInterface
-        fun userAgent(): String = hostUserAgent()
+        fun userAgent(): String = UA
 
         @JavascriptInterface
         fun runtimeInfo(): String = runtimeInfoJson
@@ -669,26 +696,28 @@ object LyricoRuntime {
             }
             return runCatching {
                 builder.method(method, requestBody)
-                val client = HttpClient.clientFor(connectMs, readMs, readMs)
+                HttpClient.clientFor(connectMs, readMs, readMs)
                     .newBuilder()
                     .followRedirects(follow)
                     .followSslRedirects(follow)
                     .build()
-                client.newCall(builder.build()).execute().use { response ->
-                    val result = JSONObject()
-                        .put("code", response.code())
-                        .put("message", response.message())
-                        .put("headers", headerJson(response))
-                    val bytes = response.body()?.bytes() ?: ByteArray(0)
-                    if (binary) {
-                        result.put("body", "")
-                        result.put("bodyBase64", Base64.encodeToString(bytes, Base64.NO_WRAP))
-                    } else {
-                        result.put("body", decodeBody(bytes, response.header("Content-Type")))
-                        result.put("bodyBase64", "")
+                    .newCall(builder.build())
+                    .execute()
+                    .use { response ->
+                        val result = JSONObject()
+                            .put("code", response.code())
+                            .put("message", response.message())
+                            .put("headers", headerJson(response))
+                        val bytes = response.body()?.bytes() ?: ByteArray(0)
+                        if (binary) {
+                            result.put("body", "")
+                            result.put("bodyBase64", Base64.encodeToString(bytes, Base64.NO_WRAP))
+                        } else {
+                            result.put("body", decodeBody(bytes, response.header("Content-Type")))
+                            result.put("bodyBase64", "")
+                        }
+                        result.toString()
                     }
-                    result.toString()
-                }
             }.getOrElse { failure(-1, it.message.orEmpty()) }
         }
     }
@@ -769,5 +798,11 @@ object LyricoRuntime {
         bytes.forEach { byte -> append(((byte.toInt() and 0xff) + 0x100).toString(16).substring(1)) }
     }
 
+    private val IMPORT_LINE = Regex("""^import\b""")
+    private val IMPORT_FROM = Regex("""from\s*["']([^"']+)["']""")
+    private val EXPORT_DEFAULT = Regex("""^([ \t]*)export\s+default\s+""", RegexOption.MULTILINE)
+    private val EXPORT_BLOCK = Regex("""^[ \t]*export\s*\{[^}]*\}[ \t]*;?[ \t]*\n""", RegexOption.MULTILINE)
+    private val EXPORT_DECL =
+        Regex("""^([ \t]*)export\s+(?=(?:async\s+)?(?:function|const|let|var|class)\b)""", RegexOption.MULTILINE)
     private val CHARSET_PATTERN = Regex("""charset=([^;\s]+)""", RegexOption.IGNORE_CASE)
 }
