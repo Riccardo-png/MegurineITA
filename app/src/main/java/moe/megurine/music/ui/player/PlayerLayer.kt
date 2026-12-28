@@ -475,6 +475,16 @@ private fun FlyingArtwork(
                         when {
                             tabletFeather -> {
                                 drawRect(
+                                    brush = immersiveLeftFeatherBrush(
+                                        edge = ImmersiveTabletLeftFeather * reveal,
+                                        startX = f.left,
+                                        endX = f.left + f.width,
+                                    ),
+                                    topLeft = Offset(f.left, f.top),
+                                    size = Size(f.width, f.height),
+                                    blendMode = BlendMode.DstIn,
+                                )
+                                drawRect(
                                     brush = immersiveRightFeatherBrush(
                                         edge = ImmersiveTabletRightFeather * reveal,
                                         startX = f.left,

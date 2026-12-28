@@ -202,6 +202,8 @@ fun LyricsView(
     val lyricFontWeight = settings.lyricFontWeight
 
     val hasWordLyrics = remember(lines) { lines.any { it.words.isNotEmpty() } }
+    val interludes = remember(lines) { buildLyricInterludes(lines) }
+    val hasSmoothLyricClock = hasWordLyrics || interludes.isNotEmpty()
     val wordClock = remember(lines) { mutableFloatStateOf(0f) }
     var pendingSeekKey by remember(lines) { mutableIntStateOf(0) }
     var pendingSeekMs by remember(lines) { mutableStateOf(0L) }
@@ -211,8 +213,14 @@ fun LyricsView(
         if (latestPendingSeekKey.value > 0) latestPendingSeekMs.value.toFloat()
         else wordClock.floatValue
 
-    LaunchedEffect(hasWordLyrics, isPlaying) {
-        if (!hasWordLyrics || isPlaying) return@LaunchedEffect
+    val waitingState = remember(lines, interludes) {
+        derivedStateOf {
+            lyricInterludeAt(interludes, displayedWordPositionMs().toLong())
+        }
+    }
+
+    LaunchedEffect(hasSmoothLyricClock, isPlaying) {
+        if (!hasSmoothLyricClock || isPlaying) return@LaunchedEffect
         wordClock.floatValue = pausedPositionMs.toFloat()
     }
     LaunchedEffect(pendingSeekKey) {
@@ -223,8 +231,8 @@ fun LyricsView(
         withFrameMillis { }
         pendingSeekKey = 0
     }
-    LaunchedEffect(hasWordLyrics, isPlaying, songId) {
-        if (!hasWordLyrics || !isPlaying) return@LaunchedEffect
+    LaunchedEffect(hasSmoothLyricClock, isPlaying, songId) {
+        if (!hasSmoothLyricClock || !isPlaying) return@LaunchedEffect
         var lastFrame = 0L
         while (true) {
             withFrameMillis { frame ->
@@ -535,6 +543,7 @@ fun LyricsView(
     }
 
     val blurEnabled = isPlaying && settings.advancedMaterial && !isUserBrowsing
+    val waiting = waitingState.value
 
     BoxWithConstraints(
         modifier = modifier
@@ -576,6 +585,7 @@ fun LyricsView(
             }
         } else {
             val centerOffsetPx = with(density) { viewportCenterOffset.toPx() }
+            val boxMaxWidth = maxWidth
             val fallbackImmersive = remember { mutableFloatStateOf(0f) }
             val immersiveAlpha = viewportImmersiveAlpha ?: fallbackImmersive
             val viewportTapAllowed = remember { mutableStateOf(true) }
@@ -598,13 +608,14 @@ fun LyricsView(
                         allowed = viewportTapAllowed,
                     ),
             ) {
+            val listTranslationModifier = Modifier.graphicsLayer {
+                translationY = centerOffsetPx * (1f - immersiveAlpha.value)
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer {
-                        translationY = centerOffsetPx * (1f - immersiveAlpha.value)
-                    }
+                    .then(listTranslationModifier)
                     .lyricRetentionLayout { keepAliveZonePx + retainedTravelPx.roundToInt() },
                 userScrollEnabled = gesturesEnabled,
                 contentPadding = listContentPadding,
@@ -618,8 +629,12 @@ fun LyricsView(
                     val preservesOutgoingSeekProgress = i != currentIndex && i in outgoingSeekPositions
                     LyricRow(
                         line = lines[i],
-                        distance = abs(i - currentIndex),
-                        isCurrent = i == currentIndex,
+                        distance = if (waiting != null) {
+                            lyricWaitingDistance(i, waiting.nextIndex)
+                        } else {
+                            abs(i - currentIndex)
+                        },
+                        isCurrent = waiting == null && i == currentIndex,
                         translationMotion = translationMotion,
                         centered = centered,
                         baseFontSize = baseFontSize,
@@ -664,6 +679,23 @@ fun LyricsView(
                         onDismiss = onDismiss,
                     )
                 }
+            }
+            val activeWaiting = waiting
+            if (activeWaiting != null) {
+                val sideInset = horizontalInset
+                    ?: if (centered) LyricsInnerPadding else boxMaxWidth * (1f - CoverSizeFraction) / 2f
+                val sideInsetPx = with(density) { sideInset.toPx() }
+                LyricWaitingDots(
+                    waiting = activeWaiting,
+                    listState = listState,
+                    rowOffset = { index -> motion.offset(index) },
+                    position = { displayedWordPositionMs() },
+                    fontSizeSp = baseFontSize,
+                    centered = centered,
+                    sideInsetPx = sideInsetPx,
+                    color = LocalPlayerPalette.current.primary,
+                    modifier = listTranslationModifier,
+                )
             }
             }
         }

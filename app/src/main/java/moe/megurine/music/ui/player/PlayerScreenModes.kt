@@ -29,7 +29,10 @@ internal data class PlayerScreenMode(
 ) {
     val immersive: Boolean get() = coverMode == PlayerCoverMode.Immersive
     val landscape: Boolean get() = kind == PlayerScreenKind.Landscape
-    val immersiveModeAllowed: Boolean get() = kind == PlayerScreenKind.Normal || kind == PlayerScreenKind.Window
+    val immersiveModeAllowed: Boolean
+        get() = kind == PlayerScreenKind.Normal ||
+            kind == PlayerScreenKind.Window ||
+            kind == PlayerScreenKind.Tablet
 }
 
 @Composable

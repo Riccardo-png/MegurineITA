@@ -61,7 +61,11 @@ internal fun TabletImmersivePlayerLayout(
         val columnGap = 32.dp
         val paneWidth = ((screenWidth - startPad - endPad - columnGap) / 2f).coerceAtLeast(0.dp)
         val controlWidth = paneWidth * 0.8f
-        val coverMaxWidth = (startPad + paneWidth).coerceAtMost(screenWidth)
+        val controlAxisX = with(density) { (startPad + controlWidth / 2f).toPx() }
+        val coverMaxWidthPx = minOf(
+            with(density) { (startPad + paneWidth).toPx() },
+            (controlAxisX * 2f).coerceAtLeast(0f),
+        )
         val titleGap = 14.dp
         val titleTopPx = screenHeightPx -
             with(density) { (navBottom + 8.dp).toPx() } -
@@ -71,18 +75,28 @@ internal fun TabletImmersivePlayerLayout(
         } else {
             screenHeightPx
         }
-        val coverSide = with(density) {
-            minOf(coverMaxWidth.toPx(), availableCoverPx, screenHeightPx)
-                .coerceAtLeast(0f)
-                .toDp()
+        val coverSidePx = minOf(coverMaxWidthPx, availableCoverPx, screenHeightPx)
+            .coerceAtLeast(0f)
+        val coverSide = with(density) { coverSidePx.toDp() }
+        val coverLeft = with(density) {
+            (controlAxisX - coverSidePx / 2f).coerceAtLeast(0f).toDp()
         }
 
         Box(
             modifier = Modifier
+                .offset(x = coverLeft)
                 .requiredSize(coverSide)
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
+                    drawRect(
+                        brush = immersiveLeftFeatherBrush(
+                            edge = ImmersiveTabletLeftFeather,
+                            startX = 0f,
+                            endX = size.width,
+                        ),
+                        blendMode = BlendMode.DstIn,
+                    )
                     drawRect(
                         brush = immersiveRightFeatherBrush(
                             edge = ImmersiveTabletRightFeather,

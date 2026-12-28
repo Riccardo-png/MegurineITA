@@ -42,6 +42,10 @@ private val INLINE_TAG = Regex(
 )
 
 private const val LRC_FALLBACK_LINE_MS = 5_000L
+const val LYRIC_INTERLUDE_THRESHOLD_MS = 5_000L
+private const val LRC_DEFAULT_MS_PER_CHAR = 220L
+private const val LRC_MIN_LAST_WORD_MS = 300L
+private const val LRC_MAX_LAST_WORD_MS = 3_000L
 
 private fun timeOf(minute: String?, second: String?, fractionRaw: String?): Long? {
     val minuteValue = minute?.toLongOrNull() ?: return null
@@ -179,13 +183,40 @@ private fun parseLrcLines(raw: String?): List<RawLrcLine> {
     return result
 }
 
-private fun wordsOf(time: Long, marks: List<WordMark>, lineEnd: Long): List<LyricWord> =
-    marks.mapIndexed { index, mark ->
+private fun estimatedLastWordEnd(time: Long, marks: List<WordMark>, lineEnd: Long): Long? {
+    if (marks.isEmpty()) return null
+    val last = marks.last()
+    val lastStart = last.start.coerceAtLeast(time)
+    if (lineEnd - lastStart <= LYRIC_INTERLUDE_THRESHOLD_MS) return null
+    val charsBefore = marks.dropLast(1).sumOf { mark ->
+        mark.text.length + if (mark.trailing) 1 else 0
+    }
+    val elapsed = lastStart - marks.first().start.coerceAtLeast(time)
+    val pace = if (marks.size >= 2 && elapsed > 0L && charsBefore > 0) {
+        elapsed.toFloat() / charsBefore
+    } else {
+        LRC_DEFAULT_MS_PER_CHAR.toFloat()
+    }
+    val lastChars = last.text.length.coerceAtLeast(1)
+    val duration = (pace * lastChars).toLong()
+        .coerceIn(LRC_MIN_LAST_WORD_MS, LRC_MAX_LAST_WORD_MS)
+    val estimatedEnd = (lastStart + duration).coerceAtMost(lineEnd)
+    return if (lineEnd - estimatedEnd > LYRIC_INTERLUDE_THRESHOLD_MS) estimatedEnd else null
+}
+
+private fun wordsOf(time: Long, marks: List<WordMark>, lineEnd: Long): List<LyricWord> {
+    val lastEnd = estimatedLastWordEnd(time, marks, lineEnd)
+    return marks.mapIndexed { index, mark ->
         val start = mark.start.coerceAtLeast(time)
         val next = marks.getOrNull(index + 1)?.start
-        val end = if (index == marks.lastIndex) lineEnd else (next ?: lineEnd)
+        val end = when {
+            index != marks.lastIndex -> next ?: lineEnd
+            lastEnd != null -> lastEnd
+            else -> lineEnd
+        }
         LyricWord(start, end.coerceAtLeast(start + 1L), mark.text, mark.trailing)
     }
+}
 
 private fun wordIndex(lines: List<RawLrcLine>): Map<Long, List<LyricWord>> {
     if (lines.isEmpty()) return emptyMap()

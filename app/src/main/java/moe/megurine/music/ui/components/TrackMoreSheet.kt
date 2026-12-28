@@ -84,7 +84,7 @@ import top.yukonga.miuix.kmp.icon.symbol.NewWindow
 import top.yukonga.miuix.kmp.icon.symbol.Playlist
 import top.yukonga.miuix.kmp.icon.symbol.Reply
 import top.yukonga.miuix.kmp.icon.symbol.Share
-import top.yukonga.miuix.kmp.icon.symbol.StereoSpeaker
+import top.yukonga.miuix.kmp.icon.symbol.MediaSession
 import top.yukonga.miuix.kmp.icon.symbol.Stopwatch
 import top.yukonga.miuix.kmp.icon.symbol.UploadCloud
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
@@ -230,7 +230,7 @@ fun TrackMoreSheet(
                 horizontalArrangement = Arrangement.spacedBy(TrackActionTileGap),
             ) {
                 TrackActionTile(
-                    icon = MiuixIcons.Symbol.StereoSpeaker.toImageVector(),
+                    icon = MiuixIcons.Symbol.MediaSession.toImageVector(),
                     height = tileHeight,
                     modifier = Modifier.weight(1f),
                 ) {
