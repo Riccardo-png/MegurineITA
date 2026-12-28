@@ -1,8 +1,6 @@
 package moe.megurine.music.ui.components
 import moe.megurine.music.ui.actions.LocalAppActions
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.Indication
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -91,18 +89,6 @@ internal val SourceColorNetease = AppColors.SourceNetease
 internal val SourceColorCloud = AppColors.SourceCloud
 internal val SourceColorLocal = AppColors.SourceLocal
 
-@Composable
-internal fun Modifier.trackRowPressFeedback(
-    interactionSource: MutableInteractionSource,
-    onClick: () -> Unit,
-    onLongClick: (() -> Unit)? = null,
-    indication: Indication? = LocalIndication.current,
-): Modifier = this.combinedClickable(
-    interactionSource = interactionSource,
-    indication = indication,
-    onClick = onClick,
-    onLongClick = onLongClick,
-)
 
 fun formatTime(ms: Long): String {
     if (ms <= 0) return "--:--"
@@ -171,11 +157,11 @@ fun TrackRow(
                 }
                 drawContent()
             }
-            .trackRowPressFeedback(
+            .combinedClickable(
                 interactionSource = interactionSource,
+                indication = null,
                 onClick = onClick,
                 onLongClick = onLongPress,
-                indication = null,
             )
             .padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
