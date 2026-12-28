@@ -13,6 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Scarica miuix (non ancora su Maven Central)
+        uses: actions/checkout@v4
+        with:
+          repository: compose-miuix-ui/miuix
+          ref: v0.9.5-rc07
+          path: miuix-src
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,7 +30,7 @@ jobs:
       - name: Accetta le licenze Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Compila
-        run: gradle :app:assembleRelease --no-configuration-cache --stacktrace
+        run: gradle :app:assembleRelease -PmiuixLocalBuild=miuix-src --no-configuration-cache --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Megurine-italiano
