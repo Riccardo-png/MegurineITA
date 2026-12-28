@@ -1,11 +1,9 @@
 package moe.megurine.music.ui.activities
 import moe.megurine.music.ui.actions.LocalAppActions
-import android.Manifest
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
@@ -260,28 +258,6 @@ fun MegurineApp() {
     }
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    val libraryPermissionKey = "library_audio_permission_requested"
-    val libraryPermissionPrefs = remember(context) {
-        context.applicationContext.getSharedPreferences("library_permission", Context.MODE_PRIVATE)
-    }
-    val libraryPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (granted) {
-            scope.launch {
-                val settings = appActions.library.settings.value
-                val customFolders = (settings.scanFolders + settings.downloadTreeUri)
-                    .filter { it.isNotBlank() }
-                    .distinct()
-                appActions.local.scan(
-                    context = context,
-                    skipShortAudio = settings.skipShortAudio,
-                    customFolders = customFolders,
-                    shortAudioMinSeconds = settings.shortAudioMinSeconds,
-                )
-            }
-        }
-    }
     val selectedTab = remember { mutableIntStateOf(appActions.library.defaultHomeTab.value.coerceIn(0, 3)) }
 
     val windowSize = rememberWindowSizeDp()
@@ -332,16 +308,6 @@ fun MegurineApp() {
     val isNavigating = remember { mutableStateOf(false) }
 
     val selectTab: (Int) -> Unit = { index ->
-        if (index == 2 && !libraryPermissionPrefs.getBoolean(libraryPermissionKey, false)) {
-            libraryPermissionPrefs.edit().putBoolean(libraryPermissionKey, true).apply()
-            if (ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.READ_MEDIA_AUDIO,
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                libraryPermissionLauncher.launch(Manifest.permission.READ_MEDIA_AUDIO)
-            }
-        }
         if (index != selectedTab.intValue) {
             AnimationBooster.standard()
             navJob.value?.cancel()

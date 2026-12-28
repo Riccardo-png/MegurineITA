@@ -16,9 +16,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import moe.megurine.music.music.playback.MiPlayAudioManager
 import moe.megurine.music.music.store.CoverLoader
 import moe.megurine.music.music.store.WallpaperManager
@@ -27,33 +29,14 @@ import moe.megurine.music.ui.utils.WindowFocusState
 import moe.megurine.music.ui.utils.applyThemeAwareSystemBars
 import android.graphics.Color as AndroidColor
 
-private const val LaunchPrefs = "launch"
-private const val KeyNotificationRequested = "notification_requested"
-private const val KeyBluetoothRequested = "bluetooth_requested"
+private val StartupPermissions = arrayOf(
+    Manifest.permission.READ_MEDIA_AUDIO,
+    Manifest.permission.POST_NOTIFICATIONS,
+    Manifest.permission.BLUETOOTH_CONNECT,
+)
 
-private fun Context.shouldRequestNotificationPermission(): Boolean {
-    val prefs = applicationContext.getSharedPreferences(LaunchPrefs, Context.MODE_PRIVATE)
-    if (prefs.getBoolean(KeyNotificationRequested, false)) return false
-    prefs.edit().putBoolean(KeyNotificationRequested, true).apply()
-    val granted = ContextCompat.checkSelfPermission(
-        this,
-        Manifest.permission.POST_NOTIFICATIONS,
-    ) == PackageManager.PERMISSION_GRANTED
-    if (granted) return false
-    return runCatching {
-        val info = packageManager.getPackageInfo(packageName, 0)
-        info.firstInstallTime == info.lastUpdateTime
-    }.getOrDefault(false)
-}
-
-private fun Context.shouldRequestBluetoothPermission(): Boolean {
-    val prefs = applicationContext.getSharedPreferences(LaunchPrefs, Context.MODE_PRIVATE)
-    if (prefs.getBoolean(KeyBluetoothRequested, false)) return false
-    prefs.edit().putBoolean(KeyBluetoothRequested, true).apply()
-    return ContextCompat.checkSelfPermission(
-        this,
-        Manifest.permission.BLUETOOTH_CONNECT,
-    ) != PackageManager.PERMISSION_GRANTED
+private fun Context.missingStartupPermissions(): List<String> = StartupPermissions.filter {
+    ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
 }
 
 class MainActivity : ComponentActivity() {
@@ -78,21 +61,29 @@ class MainActivity : ComponentActivity() {
             MegurineTheme {
                 appActions = LocalAppActions.current
                 val context = LocalContext.current
-                val bluetoothLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.RequestPermission(),
-                ) { }
-                val notificationLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.RequestPermission(),
-                ) {
-                    if (context.shouldRequestBluetoothPermission()) {
-                        bluetoothLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                val scope = rememberCoroutineScope()
+                val permissionLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestMultiplePermissions(),
+                ) { permissions ->
+                    if (permissions[Manifest.permission.READ_MEDIA_AUDIO] == true) {
+                        scope.launch {
+                            val settings = appActions.library.settings.value
+                            val customFolders = (settings.scanFolders + settings.downloadTreeUri)
+                                .filter { it.isNotBlank() }
+                                .distinct()
+                            appActions.local.scan(
+                                context = context,
+                                skipShortAudio = settings.skipShortAudio,
+                                customFolders = customFolders,
+                                shortAudioMinSeconds = settings.shortAudioMinSeconds,
+                            )
+                        }
                     }
                 }
                 LaunchedEffect(Unit) {
-                    if (context.shouldRequestNotificationPermission()) {
-                        notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else if (context.shouldRequestBluetoothPermission()) {
-                        bluetoothLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                    val missing = context.missingStartupPermissions()
+                    if (missing.isNotEmpty()) {
+                        permissionLauncher.launch(missing.toTypedArray())
                     }
                 }
                 MegurineApp()
