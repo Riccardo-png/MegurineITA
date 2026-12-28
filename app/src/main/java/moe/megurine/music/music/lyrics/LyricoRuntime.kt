@@ -231,7 +231,9 @@ object LyricoRuntime {
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(target: WebView?, loadedUrl: String?) {
                         val finish = {
-                            runCatching { if (pageReady.isActive) pageReady.complete(Unit) }.let {}
+                            if (target == webView) {
+                                runCatching { if (pageReady.isActive) pageReady.complete(Unit) }.let {}
+                            }
                         }
                         if (shim.isNotBlank()) {
                             evaluateJavascript(shim, { finish() })
@@ -344,7 +346,7 @@ object LyricoRuntime {
             append("return !!(__api&&(__api.searchSongs||__api.getLyrics||__api.searchCovers));})()")
         }
         val ok = eval(script, LOAD_TIMEOUT_MS) == "true"
-        if (ok) loadedKeys += key
+        if (ok) loadedKeys += key else Log.e(LOG_TAG + "Load", "failed " + plugin.id)
         return ok
     }
 
@@ -379,12 +381,16 @@ object LyricoRuntime {
 
     private suspend fun call(pluginId: String, method: String, request: JSONObject): String? {
         val script = buildString {
-            append("(function(){var __api=window.__lyricoUse?window.__lyricoUse(")
-                .append(jsString(pluginId)).append("):null;")
+            append("(function(){var __e=(window.__lyrico||{})[").append(jsString(pluginId)).append("];")
+            append("var __api=__e&&__e.platform?__e.api:(__e||(window.__lyricoUse?window.__lyricoUse(")
+                .append(jsString(pluginId)).append("):null));")
+            append("if(__e&&__e.platform){window.Platform=__e.platform;window.app=__e.platform.app;window.runtime=__e.platform.runtime;}")
             append("if(!__api||typeof __api[").append(jsString(method)).append("]!=='function')return null;")
             append("return __api[").append(jsString(method)).append("](").append(request.toString()).append(");})()")
         }
-        return eval(script)
+        val result = eval(script)
+        if (result == null) Log.e(LOG_TAG + "Call", "failed " + pluginId + "/" + method)
+        return result
     }
 
     private fun buildBundle(plugin: LyricoPlugin): String {
