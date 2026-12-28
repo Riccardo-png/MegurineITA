@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -72,6 +73,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -194,6 +196,7 @@ import moe.megurine.music.ui.search.glassSearchBarTransition
 import moe.megurine.music.ui.search.rememberGlassSearchProgress
 import moe.megurine.music.ui.utils.AnimationBooster
 import moe.megurine.music.ui.utils.BottomFloatingHeight
+import moe.megurine.music.ui.utils.BottomFloatingPadding
 import moe.megurine.music.ui.utils.BottomFloatingWidthFraction
 import moe.megurine.music.ui.utils.LibrarySortKey
 import moe.megurine.music.ui.utils.LibrarySortTarget
@@ -211,6 +214,7 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassActionBar
 import top.yukonga.miuix.kmp.glass.GlassMotion
+import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
@@ -2114,29 +2118,47 @@ fun MegurineApp() {
                 val barSnapshot = selectionBar ?: barCache
                 val barVisible = selectionActive && barSnapshot != null
                 if (barSnapshot != null) {
-                    GlassActionBar(
-                        items = barSnapshot.actions.map { action ->
-                            GlassNavigationItem(
-                                icon = action.icon,
-                                label = action.label,
-                                contentDescription = action.label,
-                            )
-                        },
-                        onAction = { index -> barSnapshot.actions.getOrNull(index)?.onClick?.invoke() },
-                        backdrop = activeBackdrop,
-                        visible = barVisible,
-                        defaultWindowInsetsPadding = false,
-                        enterDelayMillis = DockMotion.ShowDelayMs,
-                        contentColor = MiuixTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(
-                            start = if (wideScreen) {
-                                railInset() + 30.dp * railState.progress
-                            } else {
-                                0.dp
+                    BoxWithConstraints(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = if (wideScreen) {
+                                    railInset() + 30.dp * railState.progress
+                                } else {
+                                    0.dp
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val portraitWidth = LocalConfiguration.current.smallestScreenWidthDp.dp
+                        val maxBarWidth = (portraitWidth * BottomFloatingWidthFraction)
+                            .coerceAtMost(maxWidth)
+                        val pitch = (maxBarWidth - BottomFloatingPadding * 2) / 4
+                        val actionBarWidth = (
+                            pitch * barSnapshot.actions.size +
+                                GlassNavigationBarDefaults.ContentPaddingHorizontal * 2
+                            ).coerceIn(BottomFloatingHeight, maxBarWidth)
+                        GlassActionBar(
+                            items = barSnapshot.actions.map { action ->
+                                GlassNavigationItem(
+                                    icon = action.icon,
+                                    label = action.label,
+                                    contentDescription = action.label,
+                                )
                             },
-                            bottom = (rememberBottomDockInset() - 0.5.dp).coerceAtLeast(0.dp),
-                        ),
-                    )
+                            onAction = { index -> barSnapshot.actions.getOrNull(index)?.onClick?.invoke() },
+                            backdrop = activeBackdrop,
+                            visible = barVisible,
+                            defaultWindowInsetsPadding = false,
+                            enterDelayMillis = DockMotion.ShowDelayMs,
+                            contentColor = MiuixTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .padding(
+                                    bottom = (rememberBottomDockInset() - 0.5.dp).coerceAtLeast(0.dp),
+                                )
+                                .requiredWidth(actionBarWidth),
+                        )
+                    }
                 }
             }
         }

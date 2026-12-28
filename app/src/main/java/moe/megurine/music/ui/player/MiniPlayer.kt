@@ -232,7 +232,10 @@ internal fun MiniPlayerBarContent(
     val effectiveCircular = coverCircular && !immersiveCover
     val playBarLyricsEnabled = rememberSetting { it.playBarLyrics }
     val playBarProgressEnabled = rememberSetting { it.playBarProgress }
-    val barProgressAlpha = rememberLoadingAlpha(playBarProgressEnabled, label = "miniPlayerBarProgress")
+    val barProgressSettingAlpha = rememberLoadingAlpha(
+        playBarProgressEnabled,
+        label = "miniPlayerBarProgress",
+    )
     val barLyricsTranslationEnabled = rememberSetting { it.playBarLyricsTranslation }
     val barLyric by appActions.playback.playBarLyric.collectAsStateWithLifecycle()
     val barLyricTranslation by appActions.playback.playBarLyricTranslation.collectAsStateWithLifecycle()
@@ -300,6 +303,7 @@ internal fun MiniPlayerBarContent(
         modifier = modifier
             .fillMaxSize()
             .drawBehind {
+                val barProgressAlpha = barProgressSettingAlpha * sheet.barProgressVisibility
                 if (barProgressAlpha <= 0f) return@drawBehind
                 val fraction = state.playback.progress.coerceIn(0f, 1f)
                 if (fraction <= 0f) return@drawBehind

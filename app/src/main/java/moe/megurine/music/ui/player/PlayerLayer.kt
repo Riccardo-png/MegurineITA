@@ -53,7 +53,6 @@ import kotlin.math.roundToInt
 import moe.megurine.music.ui.components.floatingBarGlass
 import moe.megurine.music.ui.components.floatingBarShadow
 import moe.megurine.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
-import moe.megurine.music.ui.utils.rememberImmersiveCoverAllowed
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -90,7 +89,6 @@ fun PlayerLayer(
     val sheet = state.sheet
     val settings by appActions.library.settings.collectAsStateWithLifecycle()
 
-    val immersiveCoverAllowed = rememberImmersiveCoverAllowed()
     val mounted by remember { derivedStateOf { sheet.isMounted } }
 
     val spin = coverSpinEnabled(settings)
@@ -287,15 +285,20 @@ fun PlayerLayer(
                 }
 
                 if (artwork != null) {
-                    val landscapeImmersive = settings.immersiveCover && windowWidthPx > windowHeightPx
+                    val minWindowSideDp = minOf(windowWidthPx, windowHeightPx) / density.density
+                    val tabletImmersive = settings.immersiveCover && minWindowSideDp >= 600f
+                    val landscapeImmersive = settings.immersiveCover &&
+                        !tabletImmersive &&
+                        windowWidthPx > windowHeightPx
                     FlyingArtwork(
                         sheet = sheet,
                         bitmap = artwork,
                         barCorner = barArtworkCornerPx,
                         circular = settings.coverCircular && !settings.immersiveCover,
 
-                        feather = settings.immersiveCover && (immersiveCoverAllowed || landscapeImmersive),
+                        feather = settings.immersiveCover,
                         landscapeFeather = landscapeImmersive,
+                        tabletFeather = tabletImmersive,
 
                         spin = spin,
                     )
@@ -347,6 +350,7 @@ private fun FlyingArtwork(
     circular: Boolean,
     feather: Boolean,
     landscapeFeather: Boolean,
+    tabletFeather: Boolean,
     spin: Boolean,
 ) {
     val squircleEnabled = isSquircleEnabled()
@@ -461,8 +465,30 @@ private fun FlyingArtwork(
                     val reveal = smoothstep(((p - 0.08f) / 0.24f).coerceIn(0f, 1f))
                     val amount = ImmersiveCoverFeather * reveal
                     if (amount > 0.001f) {
-                        if (landscapeFeather) {
-                            drawRect(
+                        when {
+                            tabletFeather -> {
+                                drawRect(
+                                    brush = immersiveRightFeatherBrush(
+                                        edge = ImmersiveTabletRightFeather * reveal,
+                                        startX = f.left,
+                                        endX = f.left + f.width,
+                                    ),
+                                    topLeft = Offset(f.left, f.top),
+                                    size = Size(f.width, f.height),
+                                    blendMode = BlendMode.DstIn,
+                                )
+                                drawRect(
+                                    brush = immersiveBottomFeatherBrush(
+                                        edge = ImmersiveTabletBottomFeather * reveal,
+                                        startY = f.top,
+                                        endY = f.top + f.height,
+                                    ),
+                                    topLeft = Offset(f.left, f.top),
+                                    size = Size(f.width, f.height),
+                                    blendMode = BlendMode.DstIn,
+                                )
+                            }
+                            landscapeFeather -> drawRect(
                                 brush = immersiveRightFeatherBrush(
                                     edge = ImmersiveLandscapeFeather * reveal,
                                     startX = f.left,
@@ -472,8 +498,7 @@ private fun FlyingArtwork(
                                 size = Size(f.width, f.height),
                                 blendMode = BlendMode.DstIn,
                             )
-                        } else {
-                            drawRect(
+                            else -> drawRect(
                                 brush = immersiveFeatherBrush(
                                     amount,
                                     startY = f.top,

@@ -113,14 +113,6 @@ private fun Context.findActivity(): Activity? {
     return null
 }
 
-@Composable
-fun rememberImmersiveCoverAllowed(): Boolean {
-    val size = rememberWindowSizeDp()
-    if (size.width > size.height || minOf(size.width, size.height) >= 600.dp) return false
-    if (isCompactWindow(size)) return false
-    return !rememberIsSmallWindow()
-}
-
 @ReadOnlyComposable
 fun isLargeScreen(size: WindowSizeDp): Boolean {
     if (size.width <= 0.dp) return false

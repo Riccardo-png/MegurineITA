@@ -74,15 +74,16 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.AntiTracking
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.DigitalStatistics
 import top.yukonga.miuix.kmp.icon.symbol.Forward
 import top.yukonga.miuix.kmp.icon.symbol.Playlist
 import top.yukonga.miuix.kmp.icon.symbol.Redo
 import top.yukonga.miuix.kmp.icon.symbol.SoundWave
 import top.yukonga.miuix.kmp.icon.symbol.Undo
 import top.yukonga.miuix.kmp.icon.symbol.WorldClock
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import moe.megurine.music.ui.utils.navigationBarsBottomPadding
@@ -257,7 +258,7 @@ fun PlaybackQueueSheet(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (selectedTab == 0) {
-                        TopBarGlassAction(imageVector = MiuixIcons.Symbol.DigitalStatistics.toTopBarVector(),
+                        TopBarGlassAction(imageVector = MiuixIcons.Symbol.AntiTracking.toImageVector(SymbolWeights.Light),
                             description = "定位当前歌曲",
                             enabled = uiState.index in uiState.queue.indices,
                             onClick = {

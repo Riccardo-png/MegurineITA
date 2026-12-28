@@ -56,7 +56,7 @@ import top.yukonga.miuix.kmp.icon.symbol.CloudFill
 import top.yukonga.miuix.kmp.icon.symbol.FolderFill
 import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
 import top.yukonga.miuix.kmp.icon.symbol.MyDevice
-import top.yukonga.miuix.kmp.icon.symbol.Rocket
+import top.yukonga.miuix.kmp.icon.symbol.PrivacyLab
 import top.yukonga.miuix.kmp.icon.symbol.SoundVibration
 import top.yukonga.miuix.kmp.icon.symbol.SoundWave
 import top.yukonga.miuix.kmp.icon.symbol.SystemPersonalization
@@ -203,7 +203,7 @@ fun SettingsScreen(
             SettingsSection {
                 ArrowPreference(
                     title = "实验室",
-                    startAction = { SettingsBadge(SettingsBadgeOrange, MiuixIcons.Symbol.Rocket) },
+                    startAction = { SettingsBadge(SettingsBadgeOrange, MiuixIcons.Symbol.PrivacyLab) },
                     onClick = onOpenLabSettings,
                 )
             }

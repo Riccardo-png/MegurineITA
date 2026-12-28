@@ -49,7 +49,6 @@ import moe.megurine.music.ui.screens.TitlePositionRow
 import moe.megurine.music.ui.utils.applyThemeAwareSystemBars
 import moe.megurine.music.ui.utils.isAppDarkTheme
 import moe.megurine.music.ui.utils.isCompactWindow
-import moe.megurine.music.ui.utils.rememberImmersiveCoverAllowed
 import moe.megurine.music.ui.utils.rememberWindowSizeDp
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -161,14 +160,12 @@ fun PlayerPageContent(
             val windowSize = rememberWindowSizeDp()
             val isLandscape = maxWidth > maxHeight
             val isTablet = minOf(maxWidth, maxHeight) >= 600.dp
-            val immersiveCoverAllowed = rememberImmersiveCoverAllowed()
             val screenMode = rememberPlayerScreenMode(
                 settings = settings,
                 isLandscape = isLandscape,
                 isTablet = isTablet,
                 compact = !isLandscape && !isTablet &&
                     (maxHeight < 720.dp || isCompactWindow(windowSize)),
-                immersiveCoverAllowed = immersiveCoverAllowed,
             )
             val immersiveModeAllowed = screenMode.immersiveModeAllowed
 

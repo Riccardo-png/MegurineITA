@@ -10,6 +10,8 @@ private const val TailStopCount = 13
 internal fun smoothstep(t: Float): Float = t * t * (3f - 2f * t)
 
 internal const val ImmersiveLandscapeFeather = 0.28f
+internal const val ImmersiveTabletRightFeather = 0.28f
+internal const val ImmersiveTabletBottomFeather = 0.22f
 
 internal fun immersiveRightFeatherBrush(
     edge: Float = ImmersiveLandscapeFeather,
@@ -28,6 +30,26 @@ internal fun immersiveRightFeatherBrush(
         *stops.toTypedArray(),
         startX = startX,
         endX = endX,
+    )
+}
+
+internal fun immersiveBottomFeatherBrush(
+    edge: Float = ImmersiveTabletBottomFeather,
+    startY: Float = 0f,
+    endY: Float = Float.POSITIVE_INFINITY,
+): Brush {
+    val fade = edge.coerceIn(0.001f, 0.999f)
+    val stops = ArrayList<Pair<Float, Color>>(TailStopCount + 1)
+    stops += 0f to AppColors.Black
+    stops += (1f - fade) to AppColors.Black
+    for (index in 1 until TailStopCount) {
+        val t = index / (TailStopCount - 1f)
+        stops += ((1f - fade) + fade * t) to AppColors.Black.copy(alpha = 1f - smoothstep(t))
+    }
+    return Brush.verticalGradient(
+        *stops.toTypedArray(),
+        startY = startY,
+        endY = endY,
     )
 }
 

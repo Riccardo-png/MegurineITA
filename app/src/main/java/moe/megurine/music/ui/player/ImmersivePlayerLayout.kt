@@ -109,14 +109,13 @@ internal fun ImmersivePlayerLayout(
         val screenHeightPx = constraints.maxHeight.toFloat()
 
         val screenHeight = maxHeight
-        val coverSide = minOf(maxWidth, screenHeight)
-        val coverSidePx = with(density) { coverSide.toPx() }
+        val compact = env.compact
 
         val itemInset = PageSideInset + PlayerSpacing.ProgressSideInset
-        val thumbSize = 48.dp
-        val thumbTop = statusTop + 28.dp
+        val thumbSize = if (compact) 40.dp else 48.dp
+        val thumbTop = statusTop + if (compact) 12.dp else 28.dp
         val thumbCorner = CoverRoundedCorner
-        val titleGap = 14.dp
+        val titleGap = if (compact) 10.dp else 14.dp
         val itemInsetPx = with(density) { itemInset.toPx() }
         val thumbSizePx = with(density) { thumbSize.toPx() }
         val thumbTopPx = with(density) { thumbTop.toPx() }
@@ -173,6 +172,13 @@ internal fun ImmersivePlayerLayout(
         } else {
             0f
         }
+        val availableCoverPx = if (titleTopPx > 0f) {
+            (titleTopPx - titleGapPx - anchorLiftPx).coerceAtLeast(0f)
+        } else {
+            screenHeightPx
+        }
+        val coverSidePx = minOf(screenWidthPx, screenHeightPx, availableCoverPx)
+        val coverSide = with(density) { coverSidePx.toDp() }
         val coverTopPx = if (titleTopPx > 0f) {
             (titleTopPx - titleGapPx - coverSidePx - anchorLiftPx).coerceAtLeast(0f)
         } else {
@@ -381,6 +387,7 @@ internal fun ImmersivePlayerLayout(
             titleGap = titleGap,
             alpha = titleAlpha,
             progress = { lyricProgress },
+            compact = compact,
         )
 
         Column(
@@ -505,9 +512,12 @@ internal fun ImmersiveLyricsHeader(
     titleGap: Dp,
     alpha: Float,
     progress: () -> Float,
+    compact: Boolean = false,
 ) {
     val density = LocalDensity.current
-    val titleFontSize = with(density) { (18.sp.toPx() + 4f).toSp() }
+    val titleFontSize = with(density) {
+        ((if (compact) 15.sp else 18.sp).toPx() + 4f).toSp()
+    }
     val titleOffsetPx = with(density) { (thumbSize + titleGap).toPx() }
     Row(
         modifier = Modifier
