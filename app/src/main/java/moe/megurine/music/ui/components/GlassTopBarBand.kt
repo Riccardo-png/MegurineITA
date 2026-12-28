@@ -32,7 +32,6 @@ import moe.megurine.music.ui.utils.stableWindowInsets
 import moe.megurine.music.ui.theme.AppColors
 
 object GlassTopBarBandDefaults {
-    /** Matches Miuix GlassTopAppBarDefaults.ProgressiveBlurRadius (20.dp). */
     const val BlurRadius: Float = 20f
 
     val Overhang = GlassTopAppBarDefaults.ProgressiveBlurOverhang

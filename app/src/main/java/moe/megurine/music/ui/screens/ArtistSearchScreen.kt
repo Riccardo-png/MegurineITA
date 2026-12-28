@@ -248,7 +248,6 @@ fun ColumnScope.ArtistSearchScreen(
                                         contentPadding = contentPadding,
                                         onPlaySongs = onPlaySongs,
                                         onMore = onMore,
-                                        onLoadMore = {},
                                         loadingMore = false,
                                         emptyModifier = emptyModifier,
                                     )

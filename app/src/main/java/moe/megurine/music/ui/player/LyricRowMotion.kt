@@ -218,7 +218,7 @@ internal class LyricRowMotion {
 
     fun place(
         previousVisualOffsets: Map<Int, Float>,
-        placedOffsets: Map<Int, Float>,
+        placedOffsets: Map<Int, Int>,
         fallbackTranslation: Float,
         fallbackVelocity: Float,
         animate: Boolean,

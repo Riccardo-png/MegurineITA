@@ -85,7 +85,6 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 @Composable
 fun PlaylistScreen(
     onOpen: (Playlist) -> Unit,
-    onCreate: () -> Unit,
     modifier: Modifier = Modifier,
     topInset: Dp = 0.dp,
     scrollBehavior: ScrollBehavior? = null,

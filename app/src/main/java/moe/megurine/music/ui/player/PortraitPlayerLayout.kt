@@ -164,7 +164,6 @@ internal fun PortraitPlayerLayout(
                                 (lockedHeight - stageExtend).coerceAtLeast(0.dp),
                             ) * stageFraction
                         },
-                        lyricBottomReserve = stageExtend,
                         coverFlipEnabled = model.coverFlipEnabled,
                         coverFlipDirection = model.coverFlipDirection,
                     ),

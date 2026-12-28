@@ -1,6 +1,4 @@
 package moe.megurine.music.ui.activities
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import top.yukonga.miuix.kmp.nav.core.NavKey
 
 internal val TAB_TITLES = listOf("首页", "榜单", "曲库", "我的")

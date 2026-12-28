@@ -119,7 +119,6 @@ internal data class PlayerStageSpec(
     val contentInset: Dp = 0.dp,
     val coverOffsetY: Dp = 0.dp,
     val fixedCoverSize: Dp? = null,
-    val lyricBottomReserve: Dp = 0.dp,
     val coverFlipEnabled: Boolean = false,
     val coverFlipDirection: Int = 1,
 )
@@ -149,6 +148,5 @@ internal data class LyricLayerSpec(
     val showTranslation: Boolean,
     val centered: Boolean,
     val lyricInset: Dp?,
-    val bottomReserve: Dp = 0.dp,
     val viewport: LyricViewportSpec = LyricViewportSpec(),
 )

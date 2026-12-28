@@ -182,7 +182,6 @@ fun LyricsView(
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
     horizontalInset: Dp? = null,
-    bottomReserve: Dp = 0.dp,
     viewportTopInset: Dp = 0.dp,
     viewportBottomInset: Dp = 0.dp,
     viewportCenterOffset: Dp = 0.dp,
@@ -202,8 +201,6 @@ fun LyricsView(
     val lyricFontWeight = settings.lyricFontWeight
 
     val hasWordLyrics = remember(lines) { lines.any { it.words.isNotEmpty() } }
-    val interludes = remember(lines) { buildLyricInterludes(lines) }
-    val hasSmoothLyricClock = hasWordLyrics || interludes.isNotEmpty()
     val wordClock = remember(lines) { mutableFloatStateOf(0f) }
     var pendingSeekKey by remember(lines) { mutableIntStateOf(0) }
     var pendingSeekMs by remember(lines) { mutableStateOf(0L) }
@@ -213,15 +210,8 @@ fun LyricsView(
         if (latestPendingSeekKey.value > 0) latestPendingSeekMs.value.toFloat()
         else wordClock.floatValue
 
-    val waitingState = remember(lines, interludes) {
-        derivedStateOf {
-            lyricInterludeAt(interludes, displayedWordPositionMs().toLong())
-        }
-    }
-    val waiting = waitingState.value
-
-    LaunchedEffect(hasSmoothLyricClock, isPlaying) {
-        if (!hasSmoothLyricClock || isPlaying) return@LaunchedEffect
+    LaunchedEffect(hasWordLyrics, isPlaying) {
+        if (!hasWordLyrics || isPlaying) return@LaunchedEffect
         wordClock.floatValue = pausedPositionMs.toFloat()
     }
     LaunchedEffect(pendingSeekKey) {
@@ -232,8 +222,8 @@ fun LyricsView(
         withFrameMillis { }
         pendingSeekKey = 0
     }
-    LaunchedEffect(hasSmoothLyricClock, isPlaying, songId) {
-        if (!hasSmoothLyricClock || !isPlaying) return@LaunchedEffect
+    LaunchedEffect(hasWordLyrics, isPlaying, songId) {
+        if (!hasWordLyrics || !isPlaying) return@LaunchedEffect
         var lastFrame = 0L
         while (true) {
             withFrameMillis { frame ->
@@ -293,19 +283,6 @@ fun LyricsView(
     var viewportHeightPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val keepAliveZonePx = with(density) { LyricsKeepAliveZone.roundToPx() }
-    val lyricFontScale = baseFontSize / LYRIC_PRIMARY_FONT_SIZE_SP
-    val waitingRowPaddingPx = with(density) {
-        lyricTranslationPaddingDp(0f, lyricFontScale).dp.roundToPx()
-    }
-    val waitingLineHeightPx = with(density) {
-        (baseFontSize * 1.43f).sp.toPx()
-    }.roundToInt()
-    val waitHeightPx = (waitingLineHeightPx + 2 * waitingRowPaddingPx).toFloat()
-    val dotsCenterFromNextTop = -waitingRowPaddingPx - waitingLineHeightPx * 0.5f
-    val centeredWaitingIndex = waiting?.nextIndex
-    var placedWaitingIndex by remember(lines) { mutableStateOf<Int?>(null) }
-    fun precedingRowShift(index: Int, waitingIndex: Int?): Float =
-        if (waitingIndex != null && index < waitingIndex) waitHeightPx else 0f
 
     val revealAlpha = remember(lines) { Animatable(0f) }
     LaunchedEffect(lines) {
@@ -363,9 +340,8 @@ fun LyricsView(
         }
     }
 
-    LaunchedEffect(currentIndex, centeredWaitingIndex, lines, followResumeKey, resumeTick) {
-        val focusIndex = centeredWaitingIndex ?: currentIndex
-        if (focusIndex !in lines.indices || viewportHeightPx == 0) return@LaunchedEffect
+    LaunchedEffect(currentIndex, lines, followResumeKey, resumeTick) {
+        if (currentIndex !in lines.indices || viewportHeightPx == 0) return@LaunchedEffect
         val instantReanchor = resumeTick != appliedResumeTick
         appliedResumeTick = resumeTick
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
@@ -382,7 +358,6 @@ fun LyricsView(
             positioned = true
             return@LaunchedEffect
         }
-        val waitingAnchor = if (centeredWaitingIndex != null) dotsCenterFromNextTop else null
 
         var animateCentering = false
         var centeringSpringStiffness = LYRIC_CENTERING_BASE_STIFFNESS
@@ -393,16 +368,15 @@ fun LyricsView(
             retainedTravelPx = 0f
             isUserBrowsing = false
             if (positioned && revealAlpha.value < 1f) revealAlpha.snapTo(1f)
-        } else if (listState.layoutInfo.visibleItemsInfo.none { it.index == focusIndex }) {
+        } else if (listState.layoutInfo.visibleItemsInfo.none { it.index == currentIndex }) {
             scrollInCode.value = true
             try {
                 withTimeoutOrNull(LYRIC_RETURN_SCROLL_TIMEOUT_MS) {
-                    listState.animateScrollToItem(focusIndex.coerceAtMost(lines.lastIndex))
+                    listState.animateScrollToItem(currentIndex.coerceAtMost(lines.lastIndex))
                     val info = listState.layoutInfo
-                    val item = info.visibleItemsInfo.firstOrNull { it.index == focusIndex }
+                    val item = info.visibleItemsInfo.firstOrNull { it.index == currentIndex }
                     if (item != null) {
-                        val anchor = waitingAnchor ?: (item.size / 2f)
-                        val d = item.offset + anchor -
+                        val d = item.offset + item.size / 2f -
                             (info.viewportStartOffset + info.viewportEndOffset) / 2f
                         if (abs(d) > 0.5f) {
                             listState.animateScrollBy(
@@ -420,9 +394,9 @@ fun LyricsView(
             scrollInCode.value = true
 
             val layoutInfo = listState.layoutInfo
-            val targetItem = layoutInfo.visibleItemsInfo.firstOrNull { it.index == focusIndex }
+            val targetItem = layoutInfo.visibleItemsInfo.firstOrNull { it.index == currentIndex }
             animateCentering = positioned && !instantReanchor
-            val gapMs = lines.getOrNull(focusIndex + 1)?.timeMs?.minus(lines[focusIndex].timeMs)
+            val gapMs = lines.getOrNull(currentIndex + 1)?.timeMs?.minus(lines[currentIndex].timeMs)
             centeringSpringStiffness = lyricCenteringSpringStiffness(gapMs)
             val estimatedItemSize = layoutInfo.visibleItemsInfo
                 .map { it.size }
@@ -431,11 +405,11 @@ fun LyricsView(
                 ?.roundToInt()
                 ?: with(density) { 64.dp.roundToPx() }
             val itemSize = targetItem?.size ?: estimatedItemSize
-            val anchor = waitingAnchor ?: (itemSize / 2f)
+            val anchor = itemSize / 2f
             val measuredScrollDelta = targetItem?.let { visibleTarget ->
                 lyricCenterScrollDelta(
                     itemOffset = visibleTarget.offset,
-                    anchorFromItemTopPx = waitingAnchor ?: (visibleTarget.size / 2f),
+                    anchorFromItemTopPx = anchor,
                     viewportStartOffset = layoutInfo.viewportStartOffset,
                     viewportEndOffset = layoutInfo.viewportEndOffset,
                 )
@@ -445,12 +419,12 @@ fun LyricsView(
                 viewportEndOffset = viewportHeightPx + keepAliveZonePx * 2,
                 itemSize = itemSize,
             )
-            val previousTranslation = motion.offset(focusIndex)
+            val previousTranslation = motion.offset(currentIndex)
             val requestedTranslation = if (animateCentering) {
                 val translationStart = lyricProgrammaticTranslationStart(
                     currentTranslationY = previousTranslation,
                     measuredScrollDelta = measuredScrollDelta,
-                    targetRenderIndex = focusIndex,
+                    targetRenderIndex = currentIndex,
                     previousRenderIndex = lastFocusIndex,
                     offscreenTravelPx = offscreenCenteringTravelPx,
                 )
@@ -461,7 +435,7 @@ fun LyricsView(
                         abs(translationStart - previousTranslation),
                     lyricRetainedTravelPx(
                         translationStartPx = translationStart,
-                        velocityPxPerSecond = motion.velocity(focusIndex),
+                        velocityPxPerSecond = motion.velocity(currentIndex),
                         stiffness = centeringSpringStiffness,
                     ),
                 )
@@ -485,12 +459,9 @@ fun LyricsView(
             }
 
             val readyLayout = listState.layoutInfo
-            val readyTarget = readyLayout.visibleItemsInfo.firstOrNull { it.index == focusIndex }
+            val readyTarget = readyLayout.visibleItemsInfo.firstOrNull { it.index == currentIndex }
             val previousVisualOffsets = readyLayout.visibleItemsInfo.associate { item ->
-                item.index to (
-                    item.offset + motion.offset(item.index) -
-                        precedingRowShift(item.index, placedWaitingIndex)
-                    )
+                item.index to item.offset + motion.offset(item.index)
             }
             val viewportStart = readyLayout.viewportStartOffset + reservePx
             visibleRowOrder = lyricVisibleRowOrder(
@@ -504,11 +475,11 @@ fun LyricsView(
                 viewportStart = viewportStart.toFloat(),
                 viewportEnd = viewportStart + viewportHeightPx.toFloat(),
             )
-            val placementTranslation = motion.offset(focusIndex)
-            val placementVelocity = motion.velocity(focusIndex)
+            val placementTranslation = motion.offset(currentIndex)
+            val placementVelocity = motion.velocity(currentIndex)
 
             listState.scrollToItem(
-                index = focusIndex,
+                index = currentIndex,
                 scrollOffset = lyricTargetScrollOffset(
                     anchorFromItemTopPx = anchor,
                     viewportStartOffset = readyLayout.viewportStartOffset,
@@ -516,54 +487,46 @@ fun LyricsView(
                 ),
             )
 
-            listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == focusIndex }?.let { centeredItem ->
+            listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == currentIndex }?.let { centeredItem ->
                 val centeredLayoutInfo = listState.layoutInfo
-                val centeredAnchor = waitingAnchor ?: (centeredItem.size / 2f)
                 val correction = lyricCenterScrollDelta(
                     itemOffset = centeredItem.offset,
-                    anchorFromItemTopPx = centeredAnchor,
+                    anchorFromItemTopPx = centeredItem.size / 2f,
                     viewportStartOffset = centeredLayoutInfo.viewportStartOffset,
                     viewportEndOffset = centeredLayoutInfo.viewportEndOffset,
                 )
                 if (abs(correction) > 0.5f) {
                     listState.scrollToItem(
-                        index = focusIndex,
+                        index = currentIndex,
                         scrollOffset = lyricTargetScrollOffset(
-                            anchorFromItemTopPx = centeredAnchor,
+                            anchorFromItemTopPx = centeredItem.size / 2f,
                             viewportStartOffset = centeredLayoutInfo.viewportStartOffset,
                             viewportEndOffset = centeredLayoutInfo.viewportEndOffset,
                         ),
                     )
                 }
             }
-            val placedRawOffsets = listState.layoutInfo.visibleItemsInfo
+            val placedOffsets = listState.layoutInfo.visibleItemsInfo
                 .associate { item -> item.index to item.offset }
-            val placedVisualOffsets = listState.layoutInfo.visibleItemsInfo
-                .associate { item ->
-                    item.index to (
-                        item.offset - precedingRowShift(item.index, centeredWaitingIndex)
-                        )
-                }
             motion.place(
                 previousVisualOffsets = previousVisualOffsets,
-                placedOffsets = placedVisualOffsets,
+                placedOffsets = placedOffsets,
                 fallbackTranslation = lyricActualPlacementTranslation(
                     previousTranslationPx = placementTranslation,
                     previousTargetOffsetPx = readyTarget?.offset,
-                    placedTargetOffsetPx = placedRawOffsets[focusIndex],
+                    placedTargetOffsetPx = placedOffsets[currentIndex],
                     offscreenTranslationPx = requestedTranslation,
                 ),
                 fallbackVelocity = placementVelocity,
                 animate = animateCentering,
             )
-            placedWaitingIndex = centeredWaitingIndex
             placementCommitted = true
         } finally {
             scrollInCode.value = false
         }
         if (!placementCommitted) return@LaunchedEffect
         positioned = true
-        lastFocusIndex = focusIndex
+        lastFocusIndex = currentIndex
         if (animateCentering) {
             motion.settle(centeringSpringStiffness, visibleRowOrder, cascade = true)
             retainedTravelPx = 0f
@@ -612,7 +575,6 @@ fun LyricsView(
             }
         } else {
             val centerOffsetPx = with(density) { viewportCenterOffset.toPx() }
-            val boxMaxWidth = maxWidth
             val fallbackImmersive = remember { mutableFloatStateOf(0f) }
             val immersiveAlpha = viewportImmersiveAlpha ?: fallbackImmersive
             val viewportTapAllowed = remember { mutableStateOf(true) }
@@ -635,14 +597,13 @@ fun LyricsView(
                         allowed = viewportTapAllowed,
                     ),
             ) {
-            val listTranslationModifier = Modifier.graphicsLayer {
-                translationY = centerOffsetPx * (1f - immersiveAlpha.value)
-            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(listTranslationModifier)
+                    .graphicsLayer {
+                        translationY = centerOffsetPx * (1f - immersiveAlpha.value)
+                    }
                     .lyricRetentionLayout { keepAliveZonePx + retainedTravelPx.roundToInt() },
                 userScrollEnabled = gesturesEnabled,
                 contentPadding = listContentPadding,
@@ -656,12 +617,8 @@ fun LyricsView(
                     val preservesOutgoingSeekProgress = i != currentIndex && i in outgoingSeekPositions
                     LyricRow(
                         line = lines[i],
-                        distance = if (waiting != null) {
-                            lyricWaitingDistance(i, waiting.nextIndex)
-                        } else {
-                            abs(i - currentIndex)
-                        },
-                        isCurrent = waiting == null && i == currentIndex,
+                        distance = abs(i - currentIndex),
+                        isCurrent = i == currentIndex,
                         translationMotion = translationMotion,
                         centered = centered,
                         baseFontSize = baseFontSize,
@@ -670,7 +627,7 @@ fun LyricsView(
                         lyricRomanMode = lyricRomanMode,
                         blurEnabled = blurEnabled,
                         trackAlphaSettle = preservesOutgoingSeekProgress,
-                        shift = { motion.offset(i) - precedingRowShift(i, placedWaitingIndex) },
+                        shift = { motion.offset(i) },
                         wordByWord = hasWordLyrics,
                         wordPosition = {
                             lyricLineRenderPositionMs(
@@ -706,37 +663,6 @@ fun LyricsView(
                         onDismiss = onDismiss,
                     )
                 }
-            }
-            val activeWaiting = waiting
-            val nextWaitingLine = activeWaiting?.let { lines.getOrNull(it.nextIndex) }
-            if (activeWaiting != null && nextWaitingLine != null) {
-                val sideInset = horizontalInset
-                    ?: if (centered) LyricsInnerPadding else boxMaxWidth * (1f - CoverSizeFraction) / 2f
-                val sideInsetPx = with(density) { sideInset.toPx() }
-                val availableTextWidthPx = with(density) {
-                    (boxMaxWidth - sideInset * 2).toPx()
-                }.coerceAtLeast(1f)
-                val nextText = nextWaitingLine.words
-                    .joinToString("") { word -> word.text + if (word.hasTrailingSpace) " " else "" }
-                    .ifEmpty { nextWaitingLine.text }
-                LyricWaitingDots(
-                    waiting = activeWaiting,
-                    nextText = nextText,
-                    listState = listState,
-                    rowOffset = { index -> motion.offset(index) },
-                    placedWaitingIndex = placedWaitingIndex,
-                    retentionReservePx = keepAliveZonePx + retainedTravelPx.roundToInt(),
-                    position = { displayedWordPositionMs() },
-                    fontSizeSp = baseFontSize,
-                    fontWeight = lyricFontWeight,
-                    centered = centered,
-                    sideInsetPx = sideInsetPx,
-                    availableWidthPx = availableTextWidthPx,
-                    dotsCenterFromNextTop = dotsCenterFromNextTop,
-                    waitHeightPx = waitHeightPx,
-                    color = LocalPlayerPalette.current.primary,
-                    modifier = listTranslationModifier,
-                )
             }
             }
         }

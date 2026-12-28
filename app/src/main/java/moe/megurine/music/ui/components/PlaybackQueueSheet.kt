@@ -154,12 +154,9 @@ private data class QueuePlaybackView(
 fun PlaybackQueueSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
-
     backdrop: Backdrop,
 ) {
     val appActions = LocalAppActions.current
-    // 播放进度每 400ms 刷新一次 PlaybackUiState；队列面板只关心队列与当前下标，
-    // 通过切片 + distinctUntilChanged 屏蔽纯进度更新，避免整个 sheet 跟着周期性重组。
     val playbackViewFlow = remember(appActions) {
         appActions.playback.state
             .map { QueuePlaybackView(queue = it.queue, index = it.index) }

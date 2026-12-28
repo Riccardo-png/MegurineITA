@@ -101,14 +101,6 @@ private fun Int.playbackPriority(): Int = when (this) {
     else -> 3
 }
 
-private fun Int.isBluetoothPlaybackType(): Boolean = when (this) {
-    AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-    AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
-    AudioDeviceInfo.TYPE_BLE_HEADSET,
-    AudioDeviceInfo.TYPE_BLE_SPEAKER -> true
-    else -> false
-}
-
 private fun bluetoothDisplayName(context: Context, address: String, fallback: String): String {
     if (address.isBlank()) return fallback
     if (ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) !=

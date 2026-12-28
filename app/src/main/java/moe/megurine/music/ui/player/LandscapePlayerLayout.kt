@@ -41,7 +41,6 @@ import moe.megurine.music.ui.utils.cutoutCaptionPaddingValues
 internal fun LandscapePlayerLayout(
     model: PlayerLayoutModel,
     actions: PlayerUiActions,
-    env: PlayerLayoutEnv,
     modifier: Modifier = Modifier,
 ) {
     val state = model.state

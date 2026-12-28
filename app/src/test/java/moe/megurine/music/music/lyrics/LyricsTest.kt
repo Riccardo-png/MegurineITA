@@ -77,24 +77,4 @@ class LyricsTest {
         assertEquals(10_500L, lines[0].words[1].startTimeMs)
         assertEquals(15_000L, lines[0].words[1].endTimeMs)
     }
-
-    @Test
-    fun longGapShortensLastWordForCountdown() {
-        val lines = buildLyrics(
-            "[00:01.00]<00:01.00>一<00:01.50>二<00:02.00>三\n[00:12.00]四",
-            null,
-        )
-        assertEquals(2, lines.size)
-        assertEquals(2_000L, lines[0].words[2].startTimeMs)
-        assertEquals(2_500L, lines[0].words[2].endTimeMs)
-    }
-
-    @Test
-    fun shortGapStillStretchesLastWordToNextLine() {
-        val lines = buildLyrics(
-            "[00:01.00]<00:01.00>一<00:01.50>二<00:02.00>三\n[00:05.00]四",
-            null,
-        )
-        assertEquals(5_000L, lines[0].words[2].endTimeMs)
-    }
 }

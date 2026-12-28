@@ -428,7 +428,7 @@ fun DataSettingsScreen(
         onConfirm = {
             showClearMatchedDataDialog = false
             scope.launch {
-                withContext(Dispatchers.IO) { AppCache.clearMatchedData(context) }
+                withContext(Dispatchers.IO) { AppCache.clearMatchedData() }
                 refreshSizes()
                 Toast.makeText(context, "匹配数据缓存已清理", Toast.LENGTH_SHORT).show()
             }

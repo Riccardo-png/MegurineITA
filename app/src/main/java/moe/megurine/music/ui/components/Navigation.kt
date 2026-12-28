@@ -213,7 +213,6 @@ internal fun BottomNavigation(
     trailingAction: (@Composable () -> Unit)? = null,
     offsetX: Dp = 0.dp,
     offsetY: () -> Float = { 0f },
-    collapsed: Boolean = false,
     presence: () -> Float = { 1f },
 ) {
     if (backdrop == null) return

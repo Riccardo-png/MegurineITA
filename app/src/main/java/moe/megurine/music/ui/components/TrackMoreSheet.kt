@@ -316,8 +316,7 @@ fun TrackMoreSheet(
                     }
                 }
 
-                if (target.isCloud) {
-                } else if (!target.isLocal) {
+                if (!target.isCloud && !target.isLocal) {
                     MenuEntry(MiuixIcons.Symbol.Music1.toImageVector(), "切换音源") {
                         onDismiss()
                         onOpenSourceSwitch(target)

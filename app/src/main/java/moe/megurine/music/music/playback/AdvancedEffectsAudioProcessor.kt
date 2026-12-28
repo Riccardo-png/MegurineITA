@@ -66,7 +66,7 @@ internal class AdvancedEffectsAudioProcessor(
             val frameBytes = (if (floatingPoint) 4 else 2) * channelCount
             val frames = input.remaining() / frameBytes.coerceAtLeast(1)
             var unstable = false
-            for (frame in 0 until frames) {
+            repeat(frames) {
                 val left = if (floatingPoint) {
                     input.getFloat().toDouble()
                 } else {

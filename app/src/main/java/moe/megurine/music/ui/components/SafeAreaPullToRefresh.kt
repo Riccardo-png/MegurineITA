@@ -18,10 +18,6 @@ import top.yukonga.miuix.kmp.basic.PullToRefreshState
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
 
-/**
- * PullToRefresh whose refresh header centers in the safe content area instead of the full
- * window, while the content keeps its original full-bleed layout and insets.
- */
 @Composable
 fun SafeAreaPullToRefresh(
     isRefreshing: Boolean,

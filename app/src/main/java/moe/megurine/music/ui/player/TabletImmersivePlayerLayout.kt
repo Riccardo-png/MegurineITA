@@ -35,7 +35,6 @@ import moe.megurine.music.ui.utils.safeWindowPaddingValues
 internal fun TabletImmersivePlayerLayout(
     model: PlayerLayoutModel,
     actions: PlayerUiActions,
-    env: PlayerLayoutEnv,
     modifier: Modifier = Modifier,
 ) {
     val state = model.state

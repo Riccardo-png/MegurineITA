@@ -1469,10 +1469,6 @@ fun MegurineApp() {
                         PlaylistScreen(
                             modifier = Modifier.fillMaxSize(),
                             onOpen = { playlist -> pushRoute(MusicRoute.PlaylistDetail(playlistId = playlist.id)) },
-                            onCreate = {
-                                createForSongs = emptyList()
-                                showCreateDialog = true
-                            },
                             topInset = topInset,
                             scrollBehavior = playlistScrollBehavior,
                             onRename = { playlist -> renameTarget = playlist },
@@ -1892,7 +1888,6 @@ fun MegurineApp() {
                 LibrarySearchScreen(
                     query = q,
                     active = searchExpanded,
-                    onQueryText = { searchQuery = it },
                     onPlaySongs = { list, index ->
                         playList(list, index)
                         searchExpanded = false

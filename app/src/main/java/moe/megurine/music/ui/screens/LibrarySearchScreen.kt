@@ -41,7 +41,6 @@ private enum class LibrarySearchStage { Idle, Results }
 fun ColumnScope.LibrarySearchScreen(
     query: String,
     active: Boolean,
-    onQueryText: (String) -> Unit,
     onPlaySongs: (List<Song>, Int) -> Unit,
     onMore: (Song) -> Unit,
     onScrollStrengthChange: (Float) -> Unit = {},
@@ -152,7 +151,6 @@ fun ColumnScope.LibrarySearchScreen(
                                     contentPadding = contentPadding,
                                     onPlaySongs = onPlaySongs,
                                     onMore = onMore,
-                                    onLoadMore = {},
                                     loadingMore = false,
                                     emptyModifier = emptyModifier,
                                 )

@@ -495,7 +495,6 @@ fun LibraryScreen(
                                 libraryPage(
                                     page = page,
                                     songs = rows,
-                                    loading = pageLoading,
                                     columns = libraryColumns,
                                     endInset = rowEndInset,
                                     multiSelect = multiSelect,
@@ -574,7 +573,6 @@ fun LibraryScreen(
 private fun LazyListScope.libraryPage(
     page: Int,
     songs: List<Song>,
-    loading: Boolean,
     columns: Int,
     endInset: Dp,
     multiSelect: Boolean,

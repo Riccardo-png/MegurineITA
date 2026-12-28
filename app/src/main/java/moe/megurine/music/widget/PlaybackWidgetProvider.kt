@@ -259,7 +259,7 @@ open class PlaybackWidgetProvider : AppWidgetProvider() {
                         val secondary = colors.foreground.copy(alpha = 0.78f).toArgb()
                         setImageViewBitmap(
                             R.id.widget_mini_background,
-                            WidgetCanvas.coverBackground(context, widthPx, heightPx, accent),
+                            WidgetCanvas.coverBackground(widthPx, heightPx, accent),
                         )
                         setColorInt(R.id.widget_title, "setTextColor", foreground, foreground)
                         setColorInt(R.id.widget_artist, "setTextColor", secondary, secondary)

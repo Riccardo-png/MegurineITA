@@ -237,7 +237,6 @@ fun Modifier.dragReorderItem(
     index: Int,
     state: DragReorderState,
     enabled: Boolean,
-    snapshot: () -> List<ReorderGeom>,
 ): Modifier {
     val dragged = state.draggingIndex == index
     val dragging = state.isDragging

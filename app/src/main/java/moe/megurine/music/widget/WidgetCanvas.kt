@@ -106,7 +106,6 @@ internal object WidgetCanvas {
     }
 
     fun coverBackground(
-        context: Context,
         widthPx: Int,
         heightPx: Int,
         seed: ComposeColor,

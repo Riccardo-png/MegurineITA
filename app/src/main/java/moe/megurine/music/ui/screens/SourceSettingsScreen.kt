@@ -391,7 +391,6 @@ fun SourceSettingsScreen(
                             index = index,
                             state = dragState,
                             enabled = selecting,
-                            snapshot = { pluginGeoms() },
                         ),
                                 selectionMode = selecting,
                                 selected = plugin.id in selectedIds,

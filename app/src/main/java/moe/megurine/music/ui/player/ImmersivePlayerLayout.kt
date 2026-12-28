@@ -109,7 +109,6 @@ internal fun ImmersivePlayerLayout(
         val screenWidthPx = constraints.maxWidth.toFloat()
         val screenHeightPx = constraints.maxHeight.toFloat()
 
-        val screenHeight = maxHeight
         val compact = env.compact
 
         val itemInset = PageSideInset + PlayerSpacing.ProgressSideInset
@@ -192,7 +191,6 @@ internal fun ImmersivePlayerLayout(
         }
         val coverLeftPx = (screenWidthPx - coverSidePx) / 2f
         val headerReserve = thumbTop + thumbSize + 8.dp
-        val lyricsBottomReserve = navBarPadding + 8.dp + 44.dp * scale + 8.dp
 
         fun coverRect(driftY: Float): Rect {
             val top = coverTopPx + driftY
@@ -380,7 +378,6 @@ internal fun ImmersivePlayerLayout(
                             showTranslation = settings.showLyricsTranslation,
                             centered = settings.lyricCentered,
                             lyricInset = PageSideInset + PlayerSpacing.ProgressSideInset,
-                            bottomReserve = lyricsBottomReserve,
                         ),
                         onDismiss = null,
                         modifier = Modifier
