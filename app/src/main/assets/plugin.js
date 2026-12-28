@@ -23,7 +23,7 @@ L=function(q,j,v){if(v===undefined){v=j;j="PlatformPlugin"}var s=i(j).trim()||"P
 try{if(e.log)e.log(q,s,i(v))}catch(x){}return""},
 H=function(q){var s={};if(q&&typeof q==="object")Object.keys(q).forEach(function(j){var v=q[j];if(v!=null)s[j]=Array.isArray(v)?v.map(i).join(", "):i(v)});return s},
 J=function(q,s,aa,w,z){w=w||{};
-var v={method:q,url:i(s),headers:H(w.headers),contentType:w.contentType?t(w.contentType):"",body:"",bodyBase64:"",binary:!!z,followRedirects:w.followRedirects!==false,connectTimeoutMs:Number(w.connectTimeoutMs||0),readTimeoutMs:Number(w.readTimeoutMs||0)};
+var v={method:q,url:i(s),headers:H(w.headers),contentType:w.contentType?t(w.contentType):(z?"application/octet-stream":"application/json; charset=utf-8"),body:"",bodyBase64:"",binary:!!z,followRedirects:w.followRedirects!==false,connectTimeoutMs:Number(w.connectTimeoutMs||0),readTimeoutMs:Number(w.readTimeoutMs||0)};
 if(w.bodyBase64)v.bodyBase64=t(w.bodyBase64);else if(w.bodyBytes!=null)v.bodyBase64=c(w.bodyBytes);
 else if(aa!=null&&typeof aa!=="string")v.bodyBase64=c(aa);else if(aa!=null)v.body=t(aa);
 var jj=a(e.request(n.stringify(v)));
@@ -74,8 +74,8 @@ removeElements:function(v,j){var q=O(v),w=j||{};
 (function rm(z){if(z.type!=="element")return;z.children=z.children.filter(function(aa){if(aa.type==="element"&&Q(aa,w))return false;rm(aa);return true})})(q);
 W(q,function(z){if(z.type==="element"&&z.name==="translations"&&!z.children.some(function(aa){return aa.type==="element"}))z.children=[]});
 return S(q)}};
-g.__lyricoPlatform=function(id,config,i18nInfo){var info={name:"Megurine",packageName:"moe.megurine.music",versionName:i(e.appVersion()),versionCode:Number(e.appVersionCode?e.appVersionCode():0),buildType:"android",debug:false};
-var api={i18n:I(i18nInfo),app:{getInfo:function(){return info},getUserAgent:function(){return i(e.userAgent())}},
+g.__lyricoPlatform=function(id,config,i18nInfo){var info=a(e.appInfo());
+var api={i18n:I(i18nInfo),app:{getInfo:function(){return info},getUserAgent:function(){return i(info.userAgent)}},
 runtime:{getInfo:function(){return a(e.runtimeInfo())}},cache:C(i(id)+"|"),
 crypto:{md5:function(v){return i(e.md5(i(v)))},aesEcbPkcs5EncryptBase64:function(v,q){return i(e.aesEncrypt(i(v),i(q),false))},
 aesEcbPkcs5EncryptHex:function(v,q){return i(e.aesEncrypt(i(v),i(q),true))},aesEcbPkcs5DecryptBase64ToText:function(v,q){return i(e.aesDecrypt(i(v),i(q)))}},
