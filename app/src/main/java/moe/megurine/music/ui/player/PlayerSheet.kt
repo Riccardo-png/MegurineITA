@@ -235,6 +235,7 @@ internal fun Modifier.playerSheetDrag(
         tracker.resetTracking()
         tracker.addPosition(down.uptimeMillis, down.position)
         var accumulated = 0f
+        var horizontal = 0f
         var active = false
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Main)
@@ -245,6 +246,8 @@ internal fun Modifier.playerSheetDrag(
             if (!active) {
                 if (change.isConsumed) break
                 accumulated += dy
+                horizontal += change.position.x - change.previousPosition.x
+                if (abs(horizontal) > slop && abs(horizontal) > abs(accumulated)) break
                 if (abs(accumulated) > slop) {
                     active = true
                     sheet.dragStart()

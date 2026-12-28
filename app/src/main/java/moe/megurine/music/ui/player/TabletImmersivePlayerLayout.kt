@@ -205,7 +205,7 @@ internal fun TabletImmersivePlayerLayout(
                             centered = settings.titleCentered,
                             sheet = null,
                             direction = trackChangeDirection,
-                            onLongPress = rememberTrackCopyAction(track, model.radioMode),
+                            onLongPress = rememberTrackCopyAction(track, model.radioMode && model.chromeVisible),
                         )
                         Spacer(Modifier.height(14.dp))
                     }

@@ -49,7 +49,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -320,35 +319,34 @@ internal fun ImmersivePlayerLayout(
         ) { page ->
             if (page == 0) {
                 val coverPageInteraction = remember { MutableInteractionSource() }
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier
-                            .offset(
-                                x = with(density) { coverLeftPx.toDp() },
-                                y = with(density) { coverTopPx.toDp() },
-                            )
-                            .requiredSize(coverSide)
-                            .then(
-                                if (state.coverActionsVisible) {
-                                    Modifier.clickable(
-                                        interactionSource = coverPageInteraction,
-                                        indication = null,
-                                        onClick = { state.coverActionsVisible = false },
-                                    )
-                                } else {
-                                    Modifier.saveCoverOnLongPress(
-                                        url = track.coverUrl,
-                                        name = track.title,
-                                        onTap = coverTap,
-                                        onLongPress = if (canPickCover) {
-                                            { state.coverActionsVisible = true }
-                                        } else {
-                                            null
-                                        },
-                                    )
-                                }
-                            ),
-                    )
+                Box(
+                    modifier = Modifier
+                        .offset(
+                            x = with(density) { coverLeftPx.toDp() },
+                            y = with(density) { coverTopPx.toDp() },
+                        )
+                        .requiredSize(coverSide)
+                        .then(
+                            if (state.coverActionsVisible) {
+                                Modifier.clickable(
+                                    interactionSource = coverPageInteraction,
+                                    indication = null,
+                                    onClick = { state.coverActionsVisible = false },
+                                )
+                            } else {
+                                Modifier.saveCoverOnLongPress(
+                                    url = track.coverUrl,
+                                    name = track.title,
+                                    onTap = coverTap,
+                                    onLongPress = if (canPickCover) {
+                                        { state.coverActionsVisible = true }
+                                    } else {
+                                        null
+                                    },
+                                )
+                            }
+                        ),
+                ) {
                     if (canPickCover) {
                         CoverActionOverlay(
                             state = state,
@@ -356,19 +354,7 @@ internal fun ImmersivePlayerLayout(
                             visible = state.coverActionsVisible,
                             showScrim = false,
                             showButtons = true,
-                            modifier = Modifier
-                                .wrapContentSize(Alignment.TopStart, unbounded = true)
-                                .requiredSize(coverSide)
-                                .graphicsLayer {
-                                    val p = lyricProgress.coerceIn(0f, 1f)
-                                    val rect = artworkRectAt(p)
-                                    val s = (rect.width / coverSidePx).coerceAtLeast(0.001f)
-                                    transformOrigin = TransformOrigin(0f, 0f)
-                                    scaleX = s
-                                    scaleY = s
-                                    translationX = rect.left
-                                    translationY = rect.top
-                                },
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
@@ -391,52 +377,6 @@ internal fun ImmersivePlayerLayout(
                             .weight(1f),
                     )
                 }
-            }
-        }
-
-        if (!onLyricsPage && !state.coverActionsVisible) {
-            val coverTop = with(density) { coverTopPx.toDp() }
-            val coverLeft = with(density) { coverLeftPx.toDp() }
-            val screenWidth = with(density) { screenWidthPx.toDp() }
-            val screenHeight = with(density) { screenHeightPx.toDp() }
-            val coverBottom = coverTop + coverSide
-            val coverRight = coverLeft + coverSide
-            val bottomHeight = (screenHeight - coverBottom).coerceAtLeast(0.dp)
-            val rightWidth = (screenWidth - coverRight).coerceAtLeast(0.dp)
-            if (coverTop > 0.dp) {
-                ImmersiveInputBlocker(
-                    Modifier
-                        .zIndex(1f)
-                        .fillMaxWidth()
-                        .height(coverTop),
-                )
-            }
-            if (bottomHeight > 0.dp) {
-                ImmersiveInputBlocker(
-                    Modifier
-                        .zIndex(1f)
-                        .offset(y = coverBottom)
-                        .fillMaxWidth()
-                        .height(bottomHeight),
-                )
-            }
-            if (coverLeft > 0.dp) {
-                ImmersiveInputBlocker(
-                    Modifier
-                        .zIndex(1f)
-                        .offset(y = coverTop)
-                        .width(coverLeft)
-                        .height(coverSide),
-                )
-            }
-            if (rightWidth > 0.dp) {
-                ImmersiveInputBlocker(
-                    Modifier
-                        .zIndex(1f)
-                        .offset(x = coverRight, y = coverTop)
-                        .width(rightWidth)
-                        .height(coverSide),
-                )
             }
         }
 
@@ -492,7 +432,7 @@ internal fun ImmersivePlayerLayout(
                             centered = settings.titleCentered,
                             sheet = null,
                             direction = trackChangeDirection,
-                            onLongPress = rememberTrackCopyAction(track, radioMode),
+                            onLongPress = rememberTrackCopyAction(track, radioMode && model.chromeVisible),
                         )
                         Spacer(Modifier.height(ImmersiveTitleProgressGap))
                     }
@@ -620,17 +560,4 @@ internal fun ImmersiveLyricsHeader(
             )
         }
     }
-}
-
-@Composable
-private fun ImmersiveInputBlocker(modifier: Modifier) {
-    Box(
-        modifier = modifier.pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) {
-                    awaitPointerEvent().changes.forEach { it.consume() }
-                }
-            }
-        },
-    )
 }

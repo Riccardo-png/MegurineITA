@@ -82,7 +82,7 @@ internal fun PortraitPlayerLayout(
                     modifier = Modifier.padding(horizontal = PageSideInset),
                     sheet = state.sheet,
                     direction = trackChangeDirection,
-                    onLongPress = rememberTrackCopyAction(track, model.radioMode),
+                    onLongPress = rememberTrackCopyAction(track, model.radioMode && model.chromeVisible),
                 )
             }
 
