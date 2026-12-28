@@ -5,7 +5,7 @@
 - 判定口径：许可证非 `GPL-3.0` / `AGPL-3.0` 的依赖均列入，包含 Apache-2.0、MIT、EPL-1.0、Public Domain 等；`android.*` 为 Android SDK 平台接口，不属于导入的第三方组件。
 - 版本依据：`app/build.gradle.kts`、`gradle/libs.versions.toml`、`settings.gradle.kts`，以及 `:app:dependencies --configuration releaseRuntimeClasspath` 的实际解析结果。
 - 许可依据：各依赖在 Gradle 缓存中的 POM 许可字段、父 POM 许可字段及上游 `LICENSE` 文本。
-- 核查日期：2026-12-28。
+- 核查日期：2026-12-29。
 
 ## 一、随应用分发的运行时组件（Apache-2.0）
 
@@ -22,6 +22,7 @@
 | HyperNotification Focus API | `1.4` | Apache-2.0 | 直接依赖；焦点通知能力 | xzakota / https://github.com/xzakota/HyperNotification |
 | Poko Annotations | `0.23.2` | Apache-2.0 | 传递依赖；编译期注解 | Drew Hamilton / https://github.com/drewhamilton/Poko |
 | JSpecify / JetBrains Annotations | `1.0.0` / `23.0.0` | Apache-2.0 | 传递依赖；空安全注解 | JSpecify / JetBrains |
+| Lyrico / Lyrico-Plugins | `1.8.0` / `0.8.0` | Apache-2.0 | 非 Gradle 依赖；歌词插件运行时按 Lyrico 插件 API 5 / Host API 5 规范实现：`assets/plugin.js` 的 `window.__lyricoPlatform` 兼容层、`music/lyrics/LyricoRuntime.kt`、`LyricoPlugins.kt`、`LyricoLyrics.kt`、`LyricoI18n.kt`，并兼容 Lyrico-Plugins 插件包 | Replica0110 / https://github.com/Replica0110/Lyrico |
 
 ## 二、随应用分发的运行时组件（MIT）
 
@@ -57,3 +58,5 @@
 - MIT License：https://opensource.org/licenses/MIT
 - Eclipse Public License 1.0：https://www.eclipse.org/legal/epl-v10.html
 - JSON-java License：https://github.com/stleary/JSON-java/blob/master/LICENSE
+- Lyrico：https://github.com/Replica0110/Lyrico
+- Lyrico-Plugins：https://github.com/Replica0110/Lyrico-Plugins
