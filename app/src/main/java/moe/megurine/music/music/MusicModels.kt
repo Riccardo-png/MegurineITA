@@ -272,21 +272,17 @@ data class MusicSettings(
                 LYRIC_FONT_WEIGHT_STEP / 2) / LYRIC_FONT_WEIGHT_STEP) * LYRIC_FONT_WEIGHT_STEP
 
         val PLAYLIST_PREFERENCES = listOf(
-            "华语",
-            "粤语",
             "欧美",
             "日语",
             "韩语",
             "流行",
             "ACG",
-            "网络",
             "影视",
             "民谣",
             "爵士",
             "电音",
             "摇滚",
             "说唱",
-            "校园",
             "怀旧",
         )
 

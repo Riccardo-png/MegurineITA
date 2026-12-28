@@ -276,7 +276,7 @@ fun ProfileScreen(
                                 CardInfoSection(
                                     icon = MiuixIcons.Symbol.Item.toImageVector(),
                                     title = "Ancora nessuna playlist",
-                                    subtitle = "Importa playlist condivise da QQ Music, NetEase, KuGou e altri, o creane una",
+                                    subtitle = "Importa una playlist condivisa o creane una",
                                     actions = listOf(
                                         CardInfoAction(label = "Importa playlist", onClick = onImportPlaylist),
                                         CardInfoAction(label = "Crea manualmente", onClick = onCreatePlaylist),
