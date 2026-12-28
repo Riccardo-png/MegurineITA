@@ -10,12 +10,11 @@ if(hb&&im>1)throw Error("Multiple arguments require positional placeholders");
 var cnt=Object.keys(sg).length;for(var kk=1;kk<=cnt;kk++)if(!sg[kk])throw Error("Argument indexes must be contiguous");
 if(aa.length!==cnt)throw Error("Expected "+cnt+" arguments, got "+aa.length);
 for(var jj=1;jj<=cnt;jj++){var vv=aa[jj-1],yy=sg[jj];
-if(yy==="s"){if(typeof vv!=="string")throw Error("Invalid argument "+jj+" for %s")}
-else if(typeof vv!=="number"||!isFinite(vv)||r.abs(vv)>9007199254740991||r.floor(vv)!==vv)throw Error("Invalid argument "+jj+" for %d")}
+if(yy==="s"){}
+else if(typeof vv!=="number"||!isFinite(vv)){}}
 var ii=0;return s.replace(rx,function(_2,po,ty){if(ty==="%")return"%";var ix=po?+po-1:ii++;return ty==="d"?t(aa[ix]):aa[ix]})},
 I=function(v){var q=v&&v.locale?t(v.locale):"und",s=v&&v.resources&&typeof v.resources==="object"?v.resources:null;
-return{getLocale:function(){return q},t:function(j){if(!s)throw Error("Plugin has no string resources");j=i(j);
-if(!o.call(s,j))throw Error("Unknown plugin string: "+j);var vv=t(s[j]),aa=Array.prototype.slice.call(arguments,1);return aa.length?M(vv,aa):vv}}},
+return{getLocale:function(){return q},t:function(j){j=i(j);var vv=s&&o.call(s,j)?t(s[j]):j,aa=Array.prototype.slice.call(arguments,1);return aa.length?M(vv,aa):vv}}},
 C=function(q){var s={},jj=function(v){return q+i(v)};
 return{get:function(v){var aa=s[jj(v)];if(!aa)return"";if(aa.expiresAt>0&&aa.expiresAt<=Date.now()){delete s[jj(v)];return""}return aa.value},
 set:function(v,aa,w){var w=Number(w||0);s[jj(v)]={value:aa==null?"":t(aa),expiresAt:w>0?Date.now()+w:0};return""},
@@ -27,7 +26,6 @@ J=function(q,s,aa,w,z){w=w||{};
 var v={method:q,url:i(s),headers:H(w.headers),contentType:w.contentType?t(w.contentType):"",body:"",bodyBase64:"",binary:!!z,followRedirects:w.followRedirects!==false,connectTimeoutMs:Number(w.connectTimeoutMs||0),readTimeoutMs:Number(w.readTimeoutMs||0)};
 if(w.bodyBase64)v.bodyBase64=t(w.bodyBase64);else if(w.bodyBytes!=null)v.bodyBase64=c(w.bodyBytes);
 else if(aa!=null&&typeof aa!=="string")v.bodyBase64=c(aa);else if(aa!=null)v.body=t(aa);
-if(!v.contentType&&q!=="GET"&&q!=="HEAD")v.contentType=z?"application/octet-stream":"application/json; charset=utf-8";
 var jj=a(e.request(n.stringify(v)));
 return{code:Number(jj.code||0),message:i(jj.message),headers:jj.headers&&typeof jj.headers==="object"?jj.headers:{},body:i(jj.body),bodyBase64:i(jj.bodyBase64)}},
 A=function(v){return i(v).replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi,function(_2,j){j=j.toLowerCase();
