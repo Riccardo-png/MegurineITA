@@ -27,16 +27,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -45,8 +47,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.min
@@ -176,8 +181,8 @@ fun PlayerLayer(
         val screenCornerPx = rememberDeviceCornerPx()
         val deviceCornerPx = if (rememberUsesScreenCorners()) screenCornerPx else 0f
 
-        fun cornerPx(): Float {
-            val p = sheet.progress.coerceIn(0f, 1f)
+        fun cornerPx(progress: Float): Float {
+            val p = progress.coerceIn(0f, 1f)
             if (p >= ScreenCornerCutoff) return 0f
             return lerpF(barCornerPx, deviceCornerPx, p)
         }
@@ -188,81 +193,29 @@ fun PlayerLayer(
         ) {
             Box(Modifier.fillMaxSize()) {
                 if (glassVisible) {
-                    val rect = sheet.containerRect(sheet.progress.coerceIn(0f, 1f))
-                    val corner = with(density) { cornerPx().toDp() }
-                    Box(
-                        modifier = Modifier
-                            .offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
-                            .size(
-                                with(density) { rect.width.coerceAtLeast(1f).toDp() },
-                                with(density) { rect.height.coerceAtLeast(1f).toDp() },
-                            )
-                            .floatingBarShadow((1f - sheet.progress / 0.01f).coerceIn(0f, 1f))
-                            .clip(RoundedCornerShape(corner))
-                            .floatingBarGlass(
-                                backdrop = glassBackdrop,
-                                shape = GlassShape(
-                                    CornerSize(corner),
-                                    CornerSize(corner),
-                                    CornerSize(corner),
-                                    CornerSize(corner),
-
-                                    extension = 1f,
-                                ),
-                                enabled = advancedMaterial,
-                            ),
-                    ) {
-                        if (sheet.progress < PlayerSheetSpec.MiniContentEnd) {
-                            MiniPlayerBarContent(
-                                state = state,
-                                barHeight = barHeight,
-                                modifier = Modifier
-                                    .offset {
-                                        val rect = sheet.containerRect(sheet.progress.coerceIn(0f, 1f))
-                                        IntOffset((bar.left - rect.left).roundToInt(), 0)
-                                    }
-                                    .width(barWidth)
-                                    .height(barHeight)
-                                    .graphicsLayer {
-                                        val p = sheet.progress.coerceIn(0f, 1f)
-                                        alpha = 1f - easeOutCubic(p / PlayerSheetSpec.MiniContentEnd)
-                                    },
-                                coverAlpha = { if (artwork != null) 0f else 1f },
-                                interactive = false,
-                                onOpenQueue = onOpenQueue,
-                                queueExpand = queueExpand,
-                            )
-                        }
-                    }
+                    SheetGlassLayer(
+                        sheet = sheet,
+                        state = state,
+                        barHeight = barHeight,
+                        barWidth = barWidth,
+                        glassBackdrop = glassBackdrop,
+                        advancedMaterial = advancedMaterial,
+                        artworkVisible = artwork != null,
+                        cornerPx = ::cornerPx,
+                        onOpenQueue = onOpenQueue,
+                        queueExpand = queueExpand,
+                    )
                 }
 
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .drawWithContent {
-                            val rect = sheet.containerRect(sheet.progress.coerceIn(0f, 1f))
-                            val radius = cornerPx()
-                            clipPath(
-                                Path().apply {
-                                    addRoundRect(
-                                        RoundRect(
-                                            left = rect.left,
-                                            top = rect.top,
-                                            right = rect.right,
-                                            bottom = rect.bottom,
-                                            topLeftCornerRadius = CornerRadius(min(radius, rect.width / 2f)),
-                                            topRightCornerRadius = CornerRadius(min(radius, rect.width / 2f)),
-                                            bottomRightCornerRadius = CornerRadius(min(radius, rect.width / 2f)),
-                                            bottomLeftCornerRadius = CornerRadius(min(radius, rect.width / 2f)),
-                                        )
-                                    )
-                                },
-                            ) {
-                                this@drawWithContent.drawContent()
-                            }
-                        }
                         .graphicsLayer {
                             val p = sheet.progress.coerceIn(0f, 1f)
+                            val rect = sheet.containerRect(p)
+                            val radius = min(cornerPx(p), min(rect.width, rect.height) / 2f)
+                            clip = true
+                            shape = SheetClipShape(rect, radius)
                             alpha = easeInCubic(
                                 (p - PlayerSheetSpec.ContentAppearStart) /
                                     (PlayerSheetSpec.ContentAppearEnd - PlayerSheetSpec.ContentAppearStart),
@@ -321,6 +274,95 @@ fun PlayerLayer(
     }
 }
 
+private class SheetClipShape(
+    private val rect: Rect,
+    private val radius: Float,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline = Outline.Generic(
+        Path().apply {
+            addRoundRect(
+                RoundRect(
+                    left = rect.left,
+                    top = rect.top,
+                    right = rect.right,
+                    bottom = rect.bottom,
+                    topLeftCornerRadius = CornerRadius(radius),
+                    topRightCornerRadius = CornerRadius(radius),
+                    bottomRightCornerRadius = CornerRadius(radius),
+                    bottomLeftCornerRadius = CornerRadius(radius),
+                ),
+            )
+        },
+    )
+}
+
+@Composable
+private fun SheetGlassLayer(
+    sheet: PlayerSheetState,
+    state: PlayerState,
+    barHeight: Dp,
+    barWidth: Dp,
+    glassBackdrop: Backdrop?,
+    advancedMaterial: Boolean,
+    artworkVisible: Boolean,
+    cornerPx: (Float) -> Float,
+    onOpenQueue: () -> Unit,
+    queueExpand: () -> Float,
+) {
+    val density = LocalDensity.current
+    val bar = sheet.barBounds
+    val p = sheet.progress.coerceIn(0f, 1f)
+    val rect = sheet.containerRect(p)
+    val corner = with(density) { cornerPx(p).toDp() }
+    Box(
+        modifier = Modifier
+            .offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
+            .size(
+                with(density) { rect.width.coerceAtLeast(1f).toDp() },
+                with(density) { rect.height.coerceAtLeast(1f).toDp() },
+            )
+            .floatingBarShadow((1f - sheet.progress / 0.01f).coerceIn(0f, 1f))
+            .clip(RoundedCornerShape(corner))
+            .floatingBarGlass(
+                backdrop = glassBackdrop,
+                shape = GlassShape(
+                    CornerSize(corner),
+                    CornerSize(corner),
+                    CornerSize(corner),
+                    CornerSize(corner),
+                    extension = 1f,
+                ),
+                enabled = advancedMaterial,
+            ),
+    ) {
+        if (p < PlayerSheetSpec.MiniContentEnd) {
+            MiniPlayerBarContent(
+                state = state,
+                barHeight = barHeight,
+                modifier = Modifier
+                    .offset {
+                        val current = sheet.containerRect(sheet.progress.coerceIn(0f, 1f))
+                        IntOffset((bar.left - current.left).roundToInt(), 0)
+                    }
+                    .width(barWidth)
+                    .height(barHeight)
+                    .graphicsLayer {
+                        val progress = sheet.progress.coerceIn(0f, 1f)
+                        alpha = 1f - easeOutCubic(progress / PlayerSheetSpec.MiniContentEnd)
+                    },
+                coverAlpha = { if (artworkVisible) 0f else 1f },
+                interactive = false,
+                onOpenQueue = onOpenQueue,
+                queueExpand = queueExpand,
+            )
+        }
+    }
+}
+
 @Composable
 private fun rememberDeviceCornerPx(): Float {
     val view = LocalView.current
@@ -371,9 +413,8 @@ private fun FlyingArtwork(
     val bar = sheet.barArtworkBounds
     if (bar.width <= 0f || bar.height <= 0f) return
 
-    val anchored = sheet.pageArtworkAnchored && !sheet.isTransitionActive
-
     fun frame(): FlightFrame? {
+        val anchored = sheet.pageArtworkAnchored && !sheet.isTransitionActive
         val progress = sheet.progress.coerceIn(0f, 1f)
         val target = sheet.pageArtworkBounds
 
