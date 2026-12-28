@@ -155,6 +155,7 @@ import moe.megurine.music.ui.player.MiniPlayer
 import moe.megurine.music.ui.player.ModernStandbyEffect
 import moe.megurine.music.ui.player.MiniPlayerHeight
 import moe.megurine.music.ui.player.MiniPlayerToNavBarSpacing
+import moe.megurine.music.ui.player.MiniPlayerLandscapeWidthFraction
 import moe.megurine.music.ui.player.MiniPlayerWidthFraction
 import moe.megurine.music.ui.player.PlayerLayer
 import moe.megurine.music.ui.player.bottomBarAreaHeight
@@ -2019,6 +2020,11 @@ fun MegurineApp() {
             val dockInset = (maxWidth - dockWidth) / 2
             val dockMiniOffsetX =
                 (dockNavCollapsedWidth + dockGap - dockSearchSlot) / 2 * dockBarShrink
+            val landscapeDock = maxWidth > maxHeight
+            val dockSafeWidth = (
+                maxWidth - cutoutStart - cutoutEnd - railInset()
+                ).coerceAtLeast(0.dp)
+            val landscapeMiniWidth = dockSafeWidth * MiniPlayerLandscapeWidthFraction
 
             AnimatedVisibility(
                 visible = route !is MusicRoute.Wallpaper && route !is MusicRoute.CheckUpdate && route !is MusicRoute.AboutApp,
@@ -2044,12 +2050,20 @@ fun MegurineApp() {
                                 if (playerState.track.hasSong) playerState.expand()
                             },
                             onOpenQueue = { showQueueSheet = true },
-                            widthFraction = MiniPlayerWidthFraction,
-                            width = if (!wideScreen) dockMiniWidth else null,
+                            widthFraction = if (landscapeDock) {
+                                MiniPlayerLandscapeWidthFraction
+                            } else {
+                                MiniPlayerWidthFraction
+                            },
+                            width = when {
+                                landscapeDock -> landscapeMiniWidth
+                                !wideScreen -> dockMiniWidth
+                                else -> null
+                            },
                             queueExpand = { 1f - dockBarShrink },
                             modifier = Modifier
                                 .offset(
-                                    x = if (!wideScreen) dockMiniOffsetX else 0.dp,
+                                    x = if (!wideScreen && !landscapeDock) dockMiniOffsetX else 0.dp,
                                     y = miniPlayerShift,
                                 )
                                 .padding(

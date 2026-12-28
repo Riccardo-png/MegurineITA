@@ -320,7 +320,8 @@ private class TtmlTiming(val frameRate: Double, val tickRate: Double)
 
 private data class RawWord(
     val start: Long,
-    val end: Long?,
+    val explicitEnd: Long?,
+    val fallbackEnd: Long,
     val text: String,
     val trailing: Boolean = false,
 )
@@ -384,10 +385,40 @@ private fun parseTtml(raw: String): List<LyricLine> {
         val nextStart = rows.getOrNull(index + 1)?.start
         val end = row.end.coerceAtLeast(row.start + 1L)
         val clamped = if (nextStart != null && nextStart > row.start) minOf(end, nextStart) else end
-        val words = row.words
-            .filter { it.startTimeMs < clamped }
-            .map { word -> word.copy(endTimeMs = word.endTimeMs.coerceIn(word.startTimeMs + 1L, clamped)) }
+        val words = trimInterludeTailWord(
+            row.words
+                .filter { it.startTimeMs < clamped }
+                .map { word -> word.copy(endTimeMs = word.endTimeMs.coerceIn(word.startTimeMs + 1L, clamped)) },
+            nextStart,
+        )
         LyricLine(row.start, row.text, row.translation, "", words)
+    }
+}
+
+/**
+ * 逐字歌词尾字被拉长到下一句或段落末尾时，先按前文语速收尾，
+ * 让剩余间隔去触发等待点倒计时（与 LRC 尾字估算同一策略）。
+ */
+private fun trimInterludeTailWord(words: List<LyricWord>, nextStart: Long?): List<LyricWord> {
+    if (nextStart == null || words.isEmpty()) return words
+    val last = words.last()
+    if (nextStart - last.startTimeMs <= LYRIC_INTERLUDE_THRESHOLD_MS) return words
+    if (nextStart - last.endTimeMs > LYRIC_INTERLUDE_THRESHOLD_MS) return words
+    val before = words.dropLast(1)
+    val charsBefore = before.sumOf { it.text.length + if (it.hasTrailingSpace) 1 else 0 }
+    val elapsed = last.startTimeMs - words.first().startTimeMs
+    val pace = if (before.isNotEmpty() && elapsed > 0L && charsBefore > 0) {
+        elapsed.toFloat() / charsBefore
+    } else {
+        LRC_DEFAULT_MS_PER_CHAR.toFloat()
+    }
+    val duration = (pace * last.text.length.coerceAtLeast(1)).toLong()
+        .coerceIn(LRC_MIN_LAST_WORD_MS, LRC_MAX_LAST_WORD_MS)
+    val estimatedEnd = last.startTimeMs + duration
+    return if (nextStart - estimatedEnd > LYRIC_INTERLUDE_THRESHOLD_MS) {
+        words.dropLast(1) + last.copy(endTimeMs = estimatedEnd)
+    } else {
+        words
     }
 }
 
@@ -527,12 +558,12 @@ private fun ttmlWords(
         if (node is Element) {
             if (node.attrOf("role") in TTML_AUX_ROLES) return
             val wordStart = node.ttmlTime("begin", timing) ?: inheritedStart
-            val wordEnd = node.ttmlTime("end", timing)
+            val ownEnd = node.ttmlTime("end", timing)
                 ?: node.ttmlTime("dur", timing)?.let { wordStart + it }
-                ?: inheritedEnd
+            val wordEnd = ownEnd ?: inheritedEnd
             if (node.localTag() == "span" && !node.ttmlHasTiming()) {
                 val text = node.ttmlVisibleText()
-                if (text.isNotEmpty()) raw += RawWord(wordStart, wordEnd, text)
+                if (text.isNotEmpty()) raw += RawWord(wordStart, ownEnd, wordEnd, text)
                 return
             }
             val nodes = node.childNodes
@@ -544,7 +575,7 @@ private fun ttmlWords(
                     raw[raw.lastIndex] = raw.last().copy(trailing = true)
                 }
             } else {
-                raw += RawWord(inheritedStart, inheritedEnd, text)
+                raw += RawWord(inheritedStart, null, inheritedEnd, text)
             }
         }
     }
@@ -553,7 +584,7 @@ private fun ttmlWords(
 
     return raw.mapIndexed { index, word ->
         val nextStart = raw.getOrNull(index + 1)?.start?.takeIf { it > word.start }
-        val end = word.end?.takeIf { it > word.start } ?: nextStart ?: fallbackEnd
+        val end = word.explicitEnd?.takeIf { it > word.start } ?: nextStart ?: word.fallbackEnd
         LyricWord(
             startTimeMs = word.start,
             endTimeMs = end.coerceAtLeast(word.start + 1L),

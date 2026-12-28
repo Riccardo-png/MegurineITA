@@ -140,7 +140,14 @@ fun PlayerLayer(
         val barWidth = if (bar.width > 0f) {
             with(density) { bar.width.toDp() }
         } else {
-            with(density) { windowWidthPx.toDp() * MiniPlayerWidthFraction }
+            val landscapeBar = windowWidthPx > windowHeightPx
+            with(density) {
+                windowWidthPx.toDp() * if (landscapeBar) {
+                    MiniPlayerLandscapeWidthFraction
+                } else {
+                    MiniPlayerWidthFraction
+                }
+            }
         }
         val barCornerPx = if (bar.height > 0f) minOf(bar.height, bar.width) / 2f else 0f
 

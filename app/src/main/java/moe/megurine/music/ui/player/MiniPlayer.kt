@@ -92,6 +92,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 val MiniPlayerHeight = BottomFloatingHeight
 const val MiniPlayerWidthFraction = BottomFloatingWidthFraction
+const val MiniPlayerLandscapeWidthFraction = 0.60f
 val MiniPlayerToNavBarSpacing = 8.dp
 @Composable
 fun bottomBarAreaHeight(): Dp = MiniPlayerHeight + rememberBottomDockInset()

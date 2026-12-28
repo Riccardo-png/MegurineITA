@@ -1,5 +1,6 @@
 package moe.megurine.music.music
 
+import androidx.compose.runtime.Immutable
 import moe.megurine.music.music.api.ListenMoeSong
 import moe.megurine.music.music.api.SongText
 import moe.megurine.music.music.api.StreamApi
@@ -8,6 +9,7 @@ import moe.megurine.music.music.plugin.MusicFreePlatforms
 import moe.megurine.music.music.plugin.MusicFreePluginStore
 import moe.megurine.music.music.plugin.MusicFreeRuntime
 
+@Immutable
 data class Song(
     val id: String,
     val name: String,

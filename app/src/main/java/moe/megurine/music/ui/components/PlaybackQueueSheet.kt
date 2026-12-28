@@ -5,6 +5,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -28,6 +29,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
@@ -49,6 +51,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -56,6 +59,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import moe.megurine.music.music.store.CoverSize
 import moe.megurine.music.music.api.ListenMoeController
@@ -98,6 +103,12 @@ private val QueueRowIconBox = 44.dp
 
 private val QueueRowIconHeight = 40.dp
 private val QueueRowIconSpacing = 8.dp
+private val QueueRowInsideMargin = PaddingValues(
+    start = 16.dp,
+    top = 8.dp,
+    end = QueueRowHorizontalEndPadding,
+    bottom = 8.dp,
+)
 
 private const val QueuePlacementStiffness = 960f
 private const val QueueRemovalFadeInMs = 200
@@ -115,18 +126,29 @@ private const val QueueRemovalSettleMs = 320
 private fun Modifier.settlingAppear(settling: Boolean): Modifier {
     val appear = remember { Animatable(if (settling) 0f else 1f) }
     var rowHeightPx by remember { mutableIntStateOf(0) }
+    var layerActive by remember { mutableStateOf(appear.value < 1f) }
     LaunchedEffect(Unit) {
         if (appear.value < 1f) {
             appear.animateTo(1f, tween(QueueRemovalSettleMs, easing = FastOutSlowInEasing))
+            layerActive = false
         }
     }
-    return this
-        .onSizeChanged { size -> if (size.height > 0) rowHeightPx = size.height }
-        .graphicsLayer {
+    val sized = this.onSizeChanged { size -> if (size.height > 0) rowHeightPx = size.height }
+    return if (layerActive) {
+        sized.graphicsLayer {
             alpha = appear.value
             translationY = (1f - appear.value) * rowHeightPx
         }
+    } else {
+        sized
+    }
 }
+
+@Immutable
+private data class QueuePlaybackView(
+    val queue: List<Song>,
+    val index: Int,
+)
 
 @Composable
 fun PlaybackQueueSheet(
@@ -136,19 +158,30 @@ fun PlaybackQueueSheet(
     backdrop: Backdrop,
 ) {
     val appActions = LocalAppActions.current
-    val state by appActions.playback.state.collectAsStateWithLifecycle()
+    // 播放进度每 400ms 刷新一次 PlaybackUiState；队列面板只关心队列与当前下标，
+    // 通过切片 + distinctUntilChanged 屏蔽纯进度更新，避免整个 sheet 跟着周期性重组。
+    val playbackViewFlow = remember(appActions) {
+        appActions.playback.state
+            .map { QueuePlaybackView(queue = it.queue, index = it.index) }
+            .distinctUntilChanged()
+    }
+    val initialPlaybackView = remember(appActions) {
+        appActions.playback.state.value.let { QueuePlaybackView(queue = it.queue, index = it.index) }
+    }
+    val uiState by playbackViewFlow.collectAsStateWithLifecycle(initialValue = initialPlaybackView)
     val radio by ListenMoeController.state.collectAsStateWithLifecycle()
     val history by appActions.library.history.collectAsStateWithLifecycle()
 
-    val uiState = state
     val radioState = radio
 
     val queueFade = rememberContentFade(uiState.queue)
     val historyFade = rememberContentFade(history)
     val shownQueue = queueFade.shown
     val shownHistory = historyFade.shown
-    val queueIds = shownQueue.map { it.id }
-    val historyIds = shownHistory.map { it.id }
+    val queueIds = remember(shownQueue) { shownQueue.map { it.id } }
+    val queueKeys = remember(queueIds) { queueSlotKeys(queueIds) }
+    val historyIds = remember(shownHistory) { shownHistory.map { it.id } }
+    val historyKeys = remember(historyIds) { queueSlotKeys(historyIds) }
     val radioQueues = listOf(
         radioState.queueFor(ListenMoeStation.JPOP),
         radioState.queueFor(ListenMoeStation.KPOP),
@@ -252,20 +285,39 @@ fun PlaybackQueueSheet(
         },
         endAction = {
             if (!radioState.active) {
+                val locateVisible = selectedTab == 0
+                val locateAlpha = animateFloatAsState(
+                    targetValue = if (locateVisible) 1f else 0f,
+                    animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+                    label = "queueLocateAction",
+                )
                 Row(
                     modifier = Modifier.padding(end = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (selectedTab == 0) {
-                        TopBarGlassAction(imageVector = MiuixIcons.Symbol.AntiTracking.toImageVector(SymbolWeights.Light),
+                    Box(
+                        modifier = Modifier
+                            .then(if (locateVisible) Modifier else Modifier.clearAndSetSemantics {})
+                            .graphicsLayer {
+                                val progress = locateAlpha.value
+                                alpha = progress
+                                val scale = 0.92f + 0.08f * progress
+                                scaleX = scale
+                                scaleY = scale
+                            },
+                    ) {
+                        TopBarGlassAction(
+                            imageVector = MiuixIcons.Symbol.AntiTracking.toImageVector(SymbolWeights.Light),
                             description = "定位当前歌曲",
-                            enabled = uiState.index in uiState.queue.indices,
+                            enabled = locateVisible && uiState.index in uiState.queue.indices,
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                 scope.launch { listState.animateScrollToItem(uiState.index) }
                             },
                         )
+                    }
+                    if (selectedTab == 0) {
                         TopBarGlassAction(imageVector = MiuixIcons.Symbol.Delete.toTopBarVector(),
                             description = "清空队列",
                             enabled = uiState.queue.isNotEmpty(),
@@ -368,7 +420,7 @@ fun PlaybackQueueSheet(
                         ) {
                             itemsIndexed(
                                 shownQueue,
-                                key = { index, song -> queueSlotKeyAt(queueIds, index, song.id) },
+                                key = { index, _ -> queueKeys[index] },
                             ) { index, song ->
                                 val isCurrent = index == uiState.index
                                 QueueRow(
@@ -430,7 +482,7 @@ fun PlaybackQueueSheet(
                         ) {
                             itemsIndexed(
                                 shownHistory,
-                                key = { index, song -> queueSlotKeyAt(historyIds, index, song.id) },
+                                key = { index, _ -> historyKeys[index] },
                             ) { index, song ->
                                 QueueRow(
                                     song = song,
@@ -544,7 +596,8 @@ private fun RadioQueuePage(
         return
     }
 
-    val ids = items.map { it.id }
+    val ids = remember(items) { items.map { it.id } }
+    val keys = remember(ids) { queueSlotKeys(ids) }
     val currentId = if (radioState.station == station) {
         radioState.song?.id ?: items.firstOrNull()?.id
     } else {
@@ -561,10 +614,11 @@ private fun RadioQueuePage(
             bottom = QueueListBottomPadding,
         ),
     ) {
-        itemsIndexed(items, key = { index, item -> queueSlotKeyAt(ids, index, item.id) }) { index, item ->
+        itemsIndexed(items, key = { index, _ -> keys[index] }) { index, item ->
             val isCurrent = currentId != null && item.id == currentId
+            val song = remember(item) { item.toSong() }
             QueueRow(
-                song = item.toSong(),
+                song = song,
                 modifier = queueItemAnimationModifier(),
                 isCurrent = isCurrent,
                 showCurrentMarker = isCurrent,
@@ -592,12 +646,14 @@ private val QueueListBottomPadding
 
 private enum class QueueMoveAction { Up, Down }
 
-private fun queueSlotKeyAt(ids: List<String>, index: Int, id: String): String {
-    var seen = 0
-    for (i in 0 until index.coerceAtMost(ids.size)) {
-        if (ids[i] == id) seen++
+private fun queueSlotKeys(ids: List<String>): List<String> {
+    val seen = HashMap<String, Int>(ids.size.coerceAtMost(64))
+    return List(ids.size) { index ->
+        val id = ids[index]
+        val count = seen[id] ?: 0
+        seen[id] = count + 1
+        "$id#$count"
     }
-    return "$id#$seen"
 }
 
 @Composable
@@ -687,12 +743,7 @@ private fun QueueRow(
                 }
             }
         },
-        insideMargin = PaddingValues(
-            start = 16.dp,
-            top = 8.dp,
-            end = QueueRowHorizontalEndPadding,
-            bottom = 8.dp,
-        ),
+        insideMargin = QueueRowInsideMargin,
         onClick = onClick,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {

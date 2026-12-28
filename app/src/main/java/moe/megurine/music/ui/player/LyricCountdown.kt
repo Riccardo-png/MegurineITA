@@ -1,18 +1,29 @@
 package moe.megurine.music.ui.player
 
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import moe.megurine.music.music.lyrics.LYRIC_INTERLUDE_THRESHOLD_MS
 import moe.megurine.music.music.lyrics.LyricLine
 
@@ -115,48 +126,104 @@ internal fun lyricWaitingRevealBounds(
 @Composable
 internal fun LyricWaitingDots(
     waiting: LyricInterlude,
+    nextText: String,
     listState: LazyListState,
     rowOffset: (Int) -> Float,
+    placedWaitingIndex: Int?,
+    retentionReservePx: Int,
     position: () -> Float,
     fontSizeSp: Float,
+    fontWeight: Int,
     centered: Boolean,
     sideInsetPx: Float,
+    availableWidthPx: Float,
+    dotsCenterFromNextTop: Float,
+    waitHeightPx: Float,
     color: Color,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    Canvas(modifier = modifier.fillMaxSize()) {
-        val previousIndex = waiting.nextIndex - 1
-        val layout = listState.layoutInfo
-        val previousItem = if (previousIndex >= 0) {
-            layout.visibleItemsInfo.firstOrNull { it.index == previousIndex }
-        } else {
+    val layoutDirection = LocalLayoutDirection.current
+    val textMeasurer = rememberTextMeasurer()
+    val alignFraction = animateFloatAsState(
+        targetValue = if (centered) 1f else 0f,
+        animationSpec = tween(320, easing = FastOutSlowInEasing),
+        label = "waitingDotsAlignment",
+    )
+    val fontSizePx = with(density) { fontSizeSp.sp.toPx() }.coerceAtLeast(1f)
+    val desiredDiameter = with(density) {
+        (lyricWaitingDotSizeSp(fontSizeSp) + 2f).sp.toPx()
+    }.coerceAtLeast(0f)
+    val textStyle = remember(fontSizeSp, fontWeight) {
+        TextStyle(
+            fontSize = fontSizeSp.sp,
+            fontWeight = FontWeight(fontWeight),
+            lineHeight = (fontSizeSp * 1.43f).sp,
+        )
+    }
+    val widthConstraint = availableWidthPx.roundToInt().coerceAtLeast(1)
+    val shaped = remember(
+        nextText,
+        textStyle,
+        widthConstraint,
+        density,
+        layoutDirection,
+    ) {
+        if (nextText.isEmpty()) {
             null
+        } else {
+            textMeasurer.measure(
+                text = nextText,
+                style = textStyle,
+                overflow = TextOverflow.Visible,
+                softWrap = true,
+                maxLines = Int.MAX_VALUE,
+                constraints = Constraints(maxWidth = widthConstraint),
+                layoutDirection = layoutDirection,
+            )
         }
-        val nextItem = layout.visibleItemsInfo.firstOrNull { it.index == waiting.nextIndex }
-        val centerY = when {
-            previousItem != null -> previousItem.offset + previousItem.size + rowOffset(previousIndex)
-            nextItem != null -> nextItem.offset + rowOffset(waiting.nextIndex) - 16.dp.toPx()
-            else -> return@Canvas
-        }
+    }
+    Canvas(modifier = modifier.fillMaxSize()) {
+        if (placedWaitingIndex != waiting.nextIndex) return@Canvas
+        if (shaped == null || shaped.lineCount == 0 || size.width <= 0f) return@Canvas
+        val nextItem = listState.layoutInfo.visibleItemsInfo
+            .firstOrNull { it.index == waiting.nextIndex } ?: return@Canvas
         val timeMs = position()
         val visibility = waiting.visibility(timeMs)
-        if (visibility <= 0.001f || size.width <= 0f) return@Canvas
+        if (visibility <= 0.001f) return@Canvas
 
-        val fontSizePx = with(density) { fontSizeSp.sp.toPx() }.coerceAtLeast(1f)
-        val desiredDiameter = with(density) {
-            (lyricWaitingDotSizeSp(fontSizeSp) + 2f).sp.toPx()
-        }.coerceAtLeast(2f)
-        val advance = fontSizePx
-        val diameter = minOf(desiredDiameter, advance, size.width * 0.25f)
+        // LazyColumn is placed at -retentionReservePx by lyricRetentionLayout; the overlay
+        // shares the viewport box, so remove that offset to get next-row top in canvas space.
+        val centerY = nextItem.offset - retentionReservePx +
+            rowOffset(waiting.nextIndex) + dotsCenterFromNextTop
+        val lineLeft = shaped.getLineLeft(0)
+        val lineRight = shaped.getLineRight(0)
+        val rtl = shaped.getParagraphDirection(0) == ResolvedTextDirection.Rtl
+        val alignmentOffset =
+            ((availableWidthPx - (lineRight - lineLeft)) / 2f - lineLeft) * alignFraction.value
+        val positionedLeft = sideInsetPx + lineLeft + alignmentOffset
+        val positionedRight = sideInsetPx + lineRight + alignmentOffset
+        val advanceMagnitude = lyricWaitingDotAdvancePx(fontSizePx)
+            .coerceAtMost(availableWidthPx / 3f)
+        val advance = if (rtl) -advanceMagnitude else advanceMagnitude
+        val firstCell = if (advance < 0f) {
+            positionedRight + advance * 0.5f
+        } else {
+            positionedLeft + advance * 0.5f
+        }
+        val centers = lyricWaitingDotCenters(emptyList(), firstCell, advance)
+        val firstCenter = centers.min()
+        val lastCenter = centers.max()
+        val minSpacing = centers.sorted().zipWithNext { a, b -> b - a }.min()
+        val maxDiameter = minOf(desiredDiameter, waitHeightPx * 0.5f, minSpacing)
+        // Keep all three dots inside the viewport, even when the row is short.
+        val diameter = minOf(
+            maxDiameter,
+            2f * firstCenter,
+            2f * (size.width - lastCenter),
+        )
         if (diameter <= 0f) return@Canvas
         val radius = diameter * 0.5f
-        val groupWidth = advance * 3f
-        val cellStart = if (centered) {
-            (size.width - groupWidth) / 2f
-        } else {
-            sideInsetPx.coerceIn(0f, (size.width - groupWidth).coerceAtLeast(0f))
-        }
         val fade = lyricWaitingRevealBounds(
             diameter = diameter,
             progress = waiting.revealProgress(timeMs),
@@ -165,13 +232,17 @@ internal fun LyricWaitingDots(
         val activeColor = color
         val inactiveColor = color.copy(alpha = color.alpha * WaitingInactiveAlpha)
         val transitionScale = WaitingMinScale + (1f - WaitingMinScale) * visibility
-        val pivot = Offset(cellStart + groupWidth / 2f, centerY)
+        val pivot = Offset((firstCenter + lastCenter) * 0.5f, centerY)
+        val effectScale = (fontSizePx / 72f).coerceAtLeast(0f)
         scale(transitionScale, transitionScale, pivot) {
-            for (index in 0 until 3) {
-                val centerX = cellStart + advance * (index + 0.5f)
+            for (index in centers.indices) {
+                val centerX = centers[index]
                 val segmentStart = index * diameter
                 val segmentEnd = (index + 1) * diameter
-                val center = Offset(centerX, centerY)
+                val rise = lyricRevealFloatOffset(
+                    lyricGlyphRevealProgress(segmentStart, segmentEnd, fade),
+                ) * effectScale
+                val center = Offset(centerX, centerY + rise)
                 when {
                     fade.endX <= segmentStart -> drawCircle(
                         color = inactiveColor,
@@ -197,6 +268,24 @@ internal fun LyricWaitingDots(
                     )
                 }
             }
+        }
+    }
+}
+
+internal fun lyricWaitingDotAdvancePx(fontSizePx: Float): Float =
+    fontSizePx.coerceAtLeast(1f)
+
+internal fun lyricWaitingDotCenters(
+    glyphCenters: List<Float>,
+    firstCellCenter: Float,
+    cellAdvance: Float,
+): List<Float> {
+    val edge = if (cellAdvance < 0f) glyphCenters.minOrNull() else glyphCenters.maxOrNull()
+    return List(3) { index ->
+        glyphCenters.getOrNull(index) ?: if (edge != null) {
+            edge + (index - glyphCenters.lastIndex) * cellAdvance
+        } else {
+            firstCellCenter + index * cellAdvance
         }
     }
 }
