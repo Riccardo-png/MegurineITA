@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -290,6 +291,10 @@ fun PlayerLayer(
                     val landscapeImmersive = settings.immersiveCover &&
                         !tabletImmersive &&
                         windowWidthPx > windowHeightPx
+                    val compactWindowImmersive = settings.immersiveCover &&
+                        !tabletImmersive &&
+                        !landscapeImmersive &&
+                        with(density) { windowHeight.toDp() < 720.dp }
                     FlyingArtwork(
                         sheet = sheet,
                         bitmap = artwork,
@@ -299,6 +304,7 @@ fun PlayerLayer(
                         feather = settings.immersiveCover,
                         landscapeFeather = landscapeImmersive,
                         tabletFeather = tabletImmersive,
+                        compactWindowFeather = compactWindowImmersive,
 
                         spin = spin,
                     )
@@ -351,6 +357,7 @@ private fun FlyingArtwork(
     feather: Boolean,
     landscapeFeather: Boolean,
     tabletFeather: Boolean,
+    compactWindowFeather: Boolean,
     spin: Boolean,
 ) {
     val squircleEnabled = isSquircleEnabled()
@@ -498,6 +505,28 @@ private fun FlyingArtwork(
                                 size = Size(f.width, f.height),
                                 blendMode = BlendMode.DstIn,
                             )
+                            compactWindowFeather -> {
+                                drawRect(
+                                    brush = immersiveFeatherBrush(
+                                        amount,
+                                        startY = f.top,
+                                        endY = f.top + f.height,
+                                    ),
+                                    topLeft = Offset(f.left, f.top),
+                                    size = Size(f.width, f.height),
+                                    blendMode = BlendMode.DstIn,
+                                )
+                                drawRect(
+                                    brush = immersiveHorizontalFeatherBrush(
+                                        amount,
+                                        startX = f.left,
+                                        endX = f.left + f.width,
+                                    ),
+                                    topLeft = Offset(f.left, f.top),
+                                    size = Size(f.width, f.height),
+                                    blendMode = BlendMode.DstIn,
+                                )
+                            }
                             else -> drawRect(
                                 brush = immersiveFeatherBrush(
                                     amount,

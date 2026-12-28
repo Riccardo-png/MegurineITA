@@ -272,6 +272,12 @@ internal fun ImmersivePlayerLayout(
                             brush = immersiveFeatherBrush(feather),
                             blendMode = BlendMode.DstIn,
                         )
+                        if (compact) {
+                            drawRect(
+                                brush = immersiveHorizontalFeatherBrush(feather),
+                                blendMode = BlendMode.DstIn,
+                            )
+                        }
                     }
                 },
         ) {

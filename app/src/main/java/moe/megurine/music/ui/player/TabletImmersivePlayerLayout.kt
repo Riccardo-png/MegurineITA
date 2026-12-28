@@ -60,6 +60,7 @@ internal fun TabletImmersivePlayerLayout(
         val endPad = PlayerSideMargin + safeEnd
         val columnGap = 32.dp
         val paneWidth = ((screenWidth - startPad - endPad - columnGap) / 2f).coerceAtLeast(0.dp)
+        val controlWidth = paneWidth * 0.8f
         val coverMaxWidth = (startPad + paneWidth).coerceAtMost(screenWidth)
         val titleGap = 14.dp
         val titleTopPx = screenHeightPx -
@@ -162,7 +163,7 @@ internal fun TabletImmersivePlayerLayout(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = startPad, bottom = navBottom + 8.dp)
-                .width(paneWidth),
+                .width(controlWidth),
         ) {
             PlayerTransport(
                 state = state,
