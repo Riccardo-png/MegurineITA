@@ -22,6 +22,8 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Hyper音乐"
+rootProject.name = "Megurine"
 include(":app")
 include(":hidden-api")
+
+providers.gradleProperty("miuixLocalBuild").orNull?.let { includeBuild(it) }

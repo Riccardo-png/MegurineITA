@@ -201,7 +201,7 @@ fun PlayerLayer(
                                     CornerSize(corner),
                                     CornerSize(corner),
 
-                                    smoothing = 0f,
+                                    extension = 1f,
                                 ),
                                 enabled = advancedMaterial,
                             ),

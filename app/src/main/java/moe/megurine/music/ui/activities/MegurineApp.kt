@@ -131,9 +131,7 @@ import moe.megurine.music.ui.components.PlaylistJsonImportDialog
 import moe.megurine.music.ui.components.PlaylistLinkImportDialog
 import moe.megurine.music.ui.components.PlaylistPickerSheet
 import moe.megurine.music.ui.components.ProfileLayoutSheet
-import moe.megurine.music.ui.components.SelectionActionBar
 import moe.megurine.music.ui.components.SelectionBarState
-import moe.megurine.music.ui.components.rememberActionBarMotion
 import moe.megurine.music.ui.components.rememberDockPresence
 import moe.megurine.music.ui.components.SleepTimerSheet
 import moe.megurine.music.ui.components.SourceSwitchSheet
@@ -204,13 +202,16 @@ import moe.megurine.music.ui.utils.globalTabRowWidth
 import moe.megurine.music.ui.utils.isAppDarkTheme
 import moe.megurine.music.ui.utils.isLargeScreen
 import moe.megurine.music.ui.utils.isTabRowWidthLimited
+import moe.megurine.music.ui.utils.rememberBottomDockInset
 import moe.megurine.music.ui.utils.rememberWindowSizeDp
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassActionBar
 import top.yukonga.miuix.kmp.glass.GlassMotion
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRowDefaults
@@ -2112,34 +2113,29 @@ fun MegurineApp() {
                 }
                 val barSnapshot = selectionBar ?: barCache
                 val barVisible = selectionActive && barSnapshot != null
-                val barMotion = rememberActionBarMotion(barVisible)
-                val sinkPx = with(LocalDensity.current) { DockMotion.ActionSinkDp.dp.toPx() }
-                if (barMotion.rendered && barSnapshot != null) {
-                    SelectionActionBar(
-                        state = barSnapshot,
-                        backdrop = activeBackdrop,
-
-                        modifier = Modifier
-                            .padding(
-                                start = if (wideScreen) {
-                                    railInset() + 30.dp * railState.progress
-                                } else {
-                                    0.dp
-                                },
+                if (barSnapshot != null) {
+                    GlassActionBar(
+                        items = barSnapshot.actions.map { action ->
+                            GlassNavigationItem(
+                                icon = action.icon,
+                                label = action.label,
+                                contentDescription = action.label,
                             )
-                            .graphicsLayer {
-                                val o = barMotion.offset
-                                val f = barMotion.fade.coerceIn(0f, 1f)
-                                translationY = (1f - o) * sinkPx
-                                alpha = f
-                                val blur = (1f - f) * DockMotion.MaxBlurPx
-                                renderEffect = if (blur > 0.5f) {
-                                    BlurEffect(blur, blur, TileMode.Decal)
-                                } else {
-                                    null
-                                }
+                        },
+                        onAction = { index -> barSnapshot.actions.getOrNull(index)?.onClick?.invoke() },
+                        backdrop = activeBackdrop,
+                        visible = barVisible,
+                        defaultWindowInsetsPadding = false,
+                        enterDelayMillis = DockMotion.ShowDelayMs,
+                        contentColor = MiuixTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(
+                            start = if (wideScreen) {
+                                railInset() + 30.dp * railState.progress
+                            } else {
+                                0.dp
                             },
-                        widthFraction = BottomFloatingWidthFraction,
+                            bottom = (rememberBottomDockInset() - 0.5.dp).coerceAtLeast(0.dp),
+                        ),
                     )
                 }
             }
