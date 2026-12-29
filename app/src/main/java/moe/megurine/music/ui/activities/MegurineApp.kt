@@ -1106,12 +1106,16 @@ fun MegurineApp() {
                             as ProvidableCompositionLocal<Any?>
                     CompositionLocalProvider(barContext provides null) {
                         GlassSegmentedTabRow(
-                            tabs = LIBRARY_TAB_TITLES,
+                            tabs = LIBRARY_TAB_TITLES + listOf("Preferiti", "Playlist"),
                             selectedIndex = libraryTab,
                             onSelect = { index ->
                                 if (index != libraryTab) {
                                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                    libraryTab = index
+                                    when (index) {
+                                        3 -> navigateFromPlayer(MusicRoute.Favorites())
+                                        4 -> navigateFromPlayer(MusicRoute.Playlists())
+                                        else -> libraryTab = index
+                                    }
                                 }
                             },
                             backdrop = glassBackdrop,
