@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import moe.megurine.music.CrashReport
 import moe.megurine.music.music.playback.MiPlayAudioManager
 import moe.megurine.music.music.store.CoverLoader
 import moe.megurine.music.music.store.WallpaperManager
@@ -58,7 +57,6 @@ class MainActivity : ComponentActivity() {
         applyThemeAwareSystemBars()
         WallpaperManager.init(this)
         captureOpenIntent(intent)
-        CrashReport.showIfAny(this)
         setContent {
             MegurineTheme {
                 appActions = LocalAppActions.current
