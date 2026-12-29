@@ -186,7 +186,7 @@ object MusicLibrary {
 
         _settings.value = loadSettings()
         WebDavApi.init(context)
-        _defaultHomeTab.value = prefs.getInt(KEY_DEFAULT_HOME_TAB, 0).coerceIn(0, 1)
+        _defaultHomeTab.value = prefs.getInt(KEY_DEFAULT_HOME_TAB, 0).coerceIn(0, 3)
         _librarySort.value = loadLibrarySort()
 
         val generation = ++dataGeneration
@@ -422,7 +422,7 @@ object MusicLibrary {
         importPrefsJson(SETTINGS_SEARCH_HISTORY_PREFS, json.optJSONObject(SETTINGS_SEARCH_HISTORY_PREFS))
         SearchHistoryStore.reload()
         _settings.value = loadSettings()
-        _defaultHomeTab.value = prefs.getInt(KEY_DEFAULT_HOME_TAB, 0).coerceIn(0, 1)
+        _defaultHomeTab.value = prefs.getInt(KEY_DEFAULT_HOME_TAB, 0).coerceIn(0, 3)
         _librarySort.value = loadLibrarySort()
         decodeFollowedArtistsChecked(prefs.getString(KEY_FOLLOWED_ARTISTS, null)).let {
             if (!it.failed) _followedArtists.value = it.items
@@ -777,7 +777,7 @@ object MusicLibrary {
     }
 
     fun setDefaultHomeTab(tab: Int) {
-        val normalized = tab.coerceIn(0, 1)
+        val normalized = tab.coerceIn(0, 3)
         _defaultHomeTab.value = normalized
         prefs.edit().putInt(KEY_DEFAULT_HOME_TAB, normalized).apply()
     }

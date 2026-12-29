@@ -258,7 +258,7 @@ fun MegurineApp() {
     }
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    val selectedTab = remember { mutableIntStateOf(appActions.library.defaultHomeTab.value.coerceIn(0, 1)) }
+    val selectedTab = remember { mutableIntStateOf(appActions.library.defaultHomeTab.value.coerceIn(0, 3)) }
 
     val windowSize = rememberWindowSizeDp()
     val wideScreen = isLargeScreen(windowSize)
@@ -297,8 +297,8 @@ fun MegurineApp() {
     val navCornerRadius = rememberNavSystemCornerRadius()
 
     val pagerState = rememberPagerState(
-        initialPage = appActions.library.defaultHomeTab.value.coerceIn(0, 1),
-        pageCount = { 2 },
+        initialPage = appActions.library.defaultHomeTab.value.coerceIn(0, 3),
+        pageCount = { 4 },
     )
     val pagerFlingBehavior = PagerDefaults.flingBehavior(
         state = pagerState,
@@ -339,7 +339,9 @@ fun MegurineApp() {
 
     val searchOverlayProgress = rememberGlassSearchProgress(searchExpanded)
     val homeScrollBehavior = MiuixScrollBehavior()
+    val rankingScrollBehavior = MiuixScrollBehavior()
     val libraryScrollBehavior = MiuixScrollBehavior()
+    val profileScrollBehavior = MiuixScrollBehavior()
 
     val playerState = rememberPlayerState()
     ModernStandbyEffect(playerState)
@@ -403,12 +405,16 @@ fun MegurineApp() {
         selectedTab.intValue,
         dockTracking,
         homeScrollBehavior,
+        rankingScrollBehavior,
         libraryScrollBehavior,
+        profileScrollBehavior,
     ) {
         if (!dockTracking) return@LaunchedEffect
         val behavior = when (selectedTab.intValue) {
             0 -> homeScrollBehavior
-            else -> libraryScrollBehavior
+            1 -> rankingScrollBehavior
+            2 -> libraryScrollBehavior
+            else -> profileScrollBehavior
         }
         var lastOffset = behavior.state.contentOffset
         var accumulated = 0f
@@ -486,7 +492,7 @@ fun MegurineApp() {
     val librarySortAnchor = rememberGlassPopupAnchor()
     var librarySortMenuExpanded by remember { mutableStateOf(false) }
     LaunchedEffect(selectedTab.intValue, selectionActive) {
-        if (selectedTab.intValue != 1 || selectionActive) librarySortMenuExpanded = false
+        if (selectedTab.intValue != 2 || selectionActive) librarySortMenuExpanded = false
     }
     var showLinkImport by remember { mutableStateOf(false) }
     var linkImportBusy by remember { mutableStateOf(false) }
@@ -929,7 +935,9 @@ fun MegurineApp() {
                 when (pageTab) {
                     0 -> Unit
 
-                    1 -> Row(
+                    1 -> Unit
+
+                    2 -> Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -967,18 +975,19 @@ fun MegurineApp() {
                                 )
                             }
                         }
-                        TopBarSlotGlassButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                navigateFromPlayer(MusicRoute.SettingsHome())
-                            },
-                        ) {
-                            TopBarIcon(
-                                symbol = MiuixIcons.Symbol.Settings,
-                                contentDescription = "Impostazioni",
-                                tint = MiuixTheme.colorScheme.onSurface,
-                            )
-                        }
+                    }
+
+                    3 -> TopBarSlotGlassButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                            navigateFromPlayer(MusicRoute.SettingsHome())
+                        },
+                    ) {
+                        TopBarIcon(
+                            symbol = MiuixIcons.Symbol.Settings,
+                            contentDescription = "Impostazioni",
+                            tint = MiuixTheme.colorScheme.onSurface,
+                        )
                     }
                 }
             },
@@ -1011,7 +1020,9 @@ fun MegurineApp() {
         }
         val pageScrollBehavior = when (tab) {
             0 -> homeScrollBehavior
-            else -> libraryScrollBehavior
+            1 -> rankingScrollBehavior
+            2 -> libraryScrollBehavior
+            else -> profileScrollBehavior
         }
 
         val bottomContentCollapse = remember(pageScrollBehavior, wideScreen) {
@@ -1056,7 +1067,9 @@ fun MegurineApp() {
             advanced = advancedMaterial,
             strength = bandStrength,
             bottomContentHeight = when (tab) {
-                1 -> GlassSegmentedTabRowDefaults.Height + libraryTabTopPadding + libraryTabBottomPadding
+                1 -> GlassTabRowDefaults.Height + rankingTabTopPadding + rankingTabBottomPadding
+                2 -> GlassSegmentedTabRowDefaults.Height + libraryTabTopPadding + libraryTabBottomPadding
+                3 -> 12.dp
                 else -> null
             },
         ) {
@@ -1100,7 +1113,7 @@ fun MegurineApp() {
                 if (!selectionActive || selectedHere) topActionsContent(tab)
             },
             bottomContent = {
-                if (tab == 1) {
+                if (tab == 2) {
                     @Suppress("UNCHECKED_CAST")
                     val barContext = localGlassTopAppBarContext
                             as ProvidableCompositionLocal<Any?>
@@ -1158,7 +1171,7 @@ fun MegurineApp() {
 
                             flingBehavior = pagerFlingBehavior,
 
-                            beyondViewportPageCount = 1,
+                            beyondViewportPageCount = 3,
                             userScrollEnabled = !selectionActive,
                         ) { tab ->
 
@@ -1229,7 +1242,25 @@ fun MegurineApp() {
                                 )
                             }
 
-                            1 -> LibraryScreen(
+                                1 -> RankingScreen(
+                                onOpenBoard = { item ->
+                                    navigateFromPlayer(
+                                        MusicRoute.OnlinePlaylist(
+                                            playlistId = item.id,
+                                            playlistName = item.name,
+                                            initialCover = item.cover,
+                                        )
+                                    )
+                                },
+                                topInset = pagePadding.calculateTopPadding(),
+                                bottomInset = pagePadding.calculateBottomPadding(),
+                                active = selectedTab.intValue == 1 && !overlayVisible && !playerState.isExpanded,
+                                scrollBehavior = rankingScrollBehavior,
+                                contentStartInset = contentStartInset,
+                                contentEndInset = cutoutEnd,
+                            )
+
+                            2 -> LibraryScreen(
                                 selectedTab = libraryTab,
                                 localSortKey = libraryLocalSortKey,
                                 localSortDescending = libraryLocalSortDescending,
@@ -1277,6 +1308,57 @@ fun MegurineApp() {
                                 bottomInset = pagePadding.calculateBottomPadding(),
                                 contentStartInset = contentStartInset,
                                 contentEndInset = cutoutEnd,
+                            )
+
+                            3 -> ProfileScreen(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                onOpenFavorites = { navigateFromPlayer(MusicRoute.Favorites()) },
+                                onOpenAlbum = { album ->
+                                    navigateFromPlayer(
+                                        MusicRoute.Album(
+                                            name = album.name,
+                                            artist = album.artist,
+                                            albumId = album.id,
+                                            pluginId = album.pluginId,
+                                            albumMid = album.mid,
+                                            initialCover = album.cover,
+                                        ),
+                                    )
+                                },
+                                onOpenPlaylists = { navigateFromPlayer(MusicRoute.Playlists()) },
+                                onOpenPlaylist = { playlist ->
+                                    navigateFromPlayer(MusicRoute.PlaylistDetail(playlistId = playlist.id))
+                                },
+                                onOpenArtist = { artist ->
+                                    navigateFromPlayer(
+                                        MusicRoute.Artist(
+                                            name = artist.name,
+                                            id = artist.id,
+                                            pluginId = artist.pluginId,
+                                            initialCover = artist.avatar,
+                                        ),
+                                    )
+                                },
+                                onOpenFollowedArtists = {
+                                    navigateFromPlayer(MusicRoute.FollowedArtists())
+                                },
+
+                                onImportPlaylist = {
+                                    linkImportBusy = false
+                                    linkImportStatus = null
+                                    showLinkImport = true
+                                },
+                                onCreatePlaylist = {
+                                    createForSongs = emptyList()
+                                    showCreateDialog = true
+                                },
+                                onOpenCustomLayout = { showProfileLayoutSheet = true },
+                                topInset = pagePadding.calculateTopPadding(),
+                                scrollBehavior = profileScrollBehavior,
+                                contentStartInset = contentStartInset,
+                                contentEndInset = cutoutEnd,
+                                active = selectedTab.intValue == 3 && !overlayVisible && !playerState.isExpanded,
                             )
 
                             else -> Unit
@@ -1873,7 +1955,7 @@ fun MegurineApp() {
 
             val dockNavCollapsedWidth = dockSearchSize
 
-            val dockSearchTarget = if (selectedTab.intValue == 0) 1f else 0f
+            val dockSearchTarget = if (selectedTab.intValue <= 1) 1f else 0f
             val dockSearchSlotFraction by animateFloatAsState(
                 targetValue = dockSearchTarget,
                 animationSpec = GlassMotion.navShowHide(),

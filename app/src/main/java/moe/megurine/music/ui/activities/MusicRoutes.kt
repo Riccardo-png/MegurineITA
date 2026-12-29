@@ -1,7 +1,7 @@
 package moe.megurine.music.ui.activities
 import top.yukonga.miuix.kmp.nav.core.NavKey
 
-internal val TAB_TITLES = listOf("Home", "Libreria")
+internal val TAB_TITLES = listOf("Home", "Classifiche", "Libreria", "Profilo")
 internal val LIBRARY_TAB_TITLES = listOf("Locali", "Cloud", "Cartelle")
 
 internal const val PlayerPageShrink = 0.15f
