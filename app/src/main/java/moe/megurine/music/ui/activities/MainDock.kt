@@ -116,7 +116,7 @@ internal fun DockSlot(
 
     val searchSlot = (searchSize + gap) * searchFraction
     val navExpandedWidth = width?.let { w ->
-        (w - searchSlot).coerceAtLeast(navCollapsedWidth)
+        (w - searchSlot).coerceAtMost(w * 0.5f).coerceAtLeast(navCollapsedWidth)
     }
     val bottomDockInset = rememberBottomDockInset()
     val navWidth = if (navExpandedWidth != null) {
@@ -125,8 +125,14 @@ internal fun DockSlot(
         null
     }
 
+    // Spazio libero ai lati del gruppo barra + ricerca; si annulla quando la barra si chiude.
+    val sideSpace = if (width != null && navExpandedWidth != null) {
+        (width - searchSlot - navExpandedWidth).coerceAtLeast(0.dp) / 2
+    } else {
+        0.dp
+    }
     val navOffsetX = if (width != null && navWidth != null) {
-        (navWidth - width) / 2
+        (navWidth - width) / 2 + sideSpace * (1f - shrink)
     } else {
         0.dp
     }
@@ -153,7 +159,7 @@ internal fun DockSlot(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = dockInset, bottom = bottomDockInset)
+                    .padding(end = dockInset + sideSpace * (1f - shrink), bottom = bottomDockInset)
                     .size(searchSize)
                     .graphicsLayer {
                         val present = presence().coerceIn(0f, 1f)

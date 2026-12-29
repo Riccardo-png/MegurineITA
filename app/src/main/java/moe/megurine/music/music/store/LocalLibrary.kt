@@ -106,6 +106,16 @@ object LocalLibrary {
     private fun clean(value: String?): String? = value
         ?.trim()
         ?.takeIf { it.isNotBlank() && !it.equals(UNKNOWN_TAG, ignoreCase = true) }
+        ?.let(::repairText)
+
+    // Testo UTF-8 letto come Windows-1252 (es. "Youâ€™re"): si ripara solo se la conversione è valida.
+    private fun repairText(text: String): String {
+        if (listOf("Ã", "â€", "Â").none { it in text }) return text
+        val encoder = java.nio.charset.Charset.forName("windows-1252").newEncoder()
+        return runCatching {
+            Charsets.UTF_8.newDecoder().decode(encoder.encode(java.nio.CharBuffer.wrap(text))).toString()
+        }.getOrDefault(text)
+    }
 
     fun init(context: Context) {
         val app = context.applicationContext
@@ -269,7 +279,7 @@ object LocalLibrary {
                 val props = readAudioProps(app, uri)
                 if (isRawTier(props)) continue
                 val title = clean(if (titleCol >= 0) c.getString(titleCol) else null)
-                    ?: displayName.substringBeforeLast('.', displayName).ifBlank { "Brano sconosciuto" }
+                    ?: repairText(displayName.substringBeforeLast('.', displayName)).ifBlank { "Brano sconosciuto" }
                 val artist = clean(if (artistCol >= 0) c.getString(artistCol) else null)
                 val album = clean(if (albumCol >= 0) c.getString(albumCol) else null)
                 val folderRaw = if (folderCol >= 0) c.getString(folderCol).orEmpty() else ""
