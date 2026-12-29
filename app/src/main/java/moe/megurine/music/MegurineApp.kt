@@ -15,6 +15,7 @@ class MegurineApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        CrashReport.install(this)
         MusicLibrary.init(this)
 
         MusicFreePluginStore.preloadAsync()
