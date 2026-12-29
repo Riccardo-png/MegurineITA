@@ -21,7 +21,10 @@ object CrashReport {
         val file = File(context.filesDir, FILE)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching { file.writeText("Thread: ${thread.name}\n${error.stackTraceToString()}") }
+            try {
+                file.writeText("Thread: ${thread.name}\n${error.stackTraceToString()}")
+            } catch (_: java.io.IOException) {
+            }
             previous?.uncaughtException(thread, error)
         }
     }
