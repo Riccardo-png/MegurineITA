@@ -9,6 +9,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
 import java.io.File
+import java.io.IOException
 
 /** Salva l'errore di un crash e lo mostra all'avvio successivo. */
 object CrashReport {
@@ -23,10 +24,16 @@ object CrashReport {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
                 file.writeText("Thread: ${thread.name}\n${error.stackTraceToString()}")
-            } catch (_: java.io.IOException) {
+            } catch (_: IOException) {
             }
             previous?.uncaughtException(thread, error)
         }
+    }
+
+    private fun nativeDetails(exit: ApplicationExitInfo): String = try {
+        exit.traceInputStream?.use { Tombstone.describe(it.readBytes()) } ?: "Nessun dettaglio disponibile\n"
+    } catch (e: IOException) {
+        "Dettaglio non leggibile: ${e.message}\n"
     }
 
     fun showIfAny(activity: Activity) {
@@ -51,6 +58,7 @@ object CrashReport {
             append("Android ${Build.VERSION.RELEASE}, ${Build.MODEL}\n")
             if (exit != null) append("Motivo: ${exit.reason}, stato ${exit.status}, ${exit.description}\n")
             append(trace)
+            if (exit?.reason == ApplicationExitInfo.REASON_CRASH_NATIVE) append(nativeDetails(exit))
         }.take(MAX_CHARS)
         prefs.edit().putLong(KEY_SEEN, exit?.timestamp ?: System.currentTimeMillis()).apply()
         file.delete()
